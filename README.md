@@ -25,7 +25,7 @@ jadi cocokkan dengan pengumuman resmi.
 
 Neo soft brutalism: garis tepi tebal, bayangan keras, sudut membulat. Tiga tokoh dari bentuk soal figural menandai jenis tes:
 segi lima TWK, kotak TIU, lingkaran TKP. Font Gabarito dan Plus Jakarta Sans (SIL OFL, `assets/fonts/OFL.txt`).
-Warna diatur lewat variabel di awal `assets/app.css`; kontrasnya diuji otomatis.
+Warna diatur lewat variabel di awal `assets/app.css`; kontrasnya diuji otomatis. Tata letak diuji dari HP 320px sampai desktop, termasuk HP miring dan teks terbesar.
 
 ## Isi repo
 

@@ -84,6 +84,16 @@ skenario('target sentuh minimal 48px di HP', async (a) => {
     assert.deepEqual(kecil, [], r);
   }
 });
+for (const [nama, width, height, teks] of [['kecil 320', 320, 568, ''], ['kecil, teks terbesar', 320, 568, 'sangat-besar'], ['miring', 740, 360, '']]) {
+  skenario('HP ' + nama + ': latihan, kartu, dan CAT muat di layar', { viewport: { width, height }, hasTouch: true, isMobile: true }, async (a) => {
+    await a.buka('', { v: 2, set: { teks } });
+    for (const r of ['hari-ini', 'materi/pancasila/0', 'soal', 'soal/tryout', 'progres']) { await a.ke('#/' + r); await a.tidakMeluber(r); }
+    await a.ke('#/soal'); await a.p.tap('[data-topik=pelayanan-publik]'); await a.p.tap('.op'); await a.p.waitForSelector('.umpan'); await a.tidakMeluber('umpan');
+    await a.ke('#/kartu'); await a.p.tap('[data-act=mulai-kartu]'); await a.p.tap('[data-act=buka-kartu]'); await a.tidakMeluber('kartu');
+    await a.ke('#/soal/tryout'); await a.p.tap('[data-mode=mini]'); await a.p.waitForSelector('.cat-atas'); await a.tidakMeluber('cat');
+    await a.p.tap('[data-act=tryout-selesai]'); await a.tidakMeluber('dialog'); await a.p.tap('[data-act=tryout-kumpul]'); await a.p.waitForSelector('.total-besar'); await a.tidakMeluber('hasil');
+  });
+}
 skenario('ganti hari saat app terbuka', { jam: '2026-12-24T23:50:00' }, async (a) => {
   await a.buka();
   await a.p.clock.setFixedTime(new Date('2026-12-25T06:00:00'));

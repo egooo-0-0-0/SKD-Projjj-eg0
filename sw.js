@@ -1,7 +1,7 @@
 /* Service worker: simpan semua file app supaya bisa dipakai offline.
    Ganti VERSI setiap kali isi app berubah. Awalan 'temanskd-' wajib: situs lain di domain github.io yang sama
    berbagi tempat simpan, jadi hanya simpanan berawalan ini yang boleh dihapus. */
-var VERSI = 'temanskd-v1';
+var VERSI = 'temanskd-v2';
 var FILE = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/app.css', 'assets/app.js', 'assets/skd.js', 'assets/gen.js', 'assets/tokoh.js', 'assets/ikon.svg', 'assets/ikon-192.png',
