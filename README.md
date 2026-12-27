@@ -1,0 +1,52 @@
+# Teman SKD
+
+Web latihan SKD CPNS 2026 untuk semua peserta, apa pun formasi yang dilamar. Situs statis tanpa build step, bisa dipasang di HP
+dan dipakai offline setelah sekali dibuka. Bukan situs resmi pemerintah. Pegang selalu pengumuman di [sscasn.bkn.go.id](https://sscasn.bkn.go.id).
+
+## Isi
+
+| Menu | Isi |
+| --- | --- |
+| Hari ini | Latihan 5 atau 10 menit, hitung mundur ujian, rencana belajar 6 minggu dengan dua sesi pendek per hari, timer fokus. Rencana mulai dari hari pertama orang membuka web dan memendek sendiri kalau ujiannya kurang dari 6 minggu lagi. |
+| Materi | 19 bab (100 slide) TWK, TIU, TKP, dan strategi. Tiap bab diakhiri uji diri 5 soal. Ada buku PDF. |
+| Kartu | 121 kartu hafalan dengan jadwal ulang SM-2. |
+| Soal, mode santai | 556 soal (TWK 222, TIU 161, TKP 173) dengan pembahasan langsung, ditambah soal figural, deret, dan perbandingan yang dibuat otomatis. |
+| Soal, mode CAT | 5 sesi tryout tetap (550 soal terpisah), tryout penuh acak 110 soal / 100 menit, dan mini 37 soal / 34 menit. |
+| Log kesalahan | Terisi sendiri dari jawaban salah, ragu, dan tebakan. |
+| Progres | Grafik skor, akurasi per topik, tanggal ujian, tema, ukuran teks, ekspor/impor. |
+
+Progres disimpan di `localStorage` browser (kunci `temanskd`) dan tidak dikirim ke mana pun.
+
+Ambang batas (di `assets/skd.js`): umum TWK 65, TIU 80, TKP 166; cum laude dan diaspora total 311 dan TIU 85;
+disabilitas dan putra/putri Papua total 286 dan TIU 60. Angkanya dari ringkasan media tentang KepmenPANRB 674/2026,
+jadi cocokkan dengan pengumuman resmi.
+
+## Tampilan
+
+Neo soft brutalism: garis tepi tebal, bayangan keras, sudut membulat. Tiga tokoh dari bentuk soal figural menandai jenis tes:
+segi lima TWK, kotak TIU, lingkaran TKP. Font Gabarito dan Plus Jakarta Sans (SIL OFL, `assets/fonts/OFL.txt`).
+Warna diatur lewat variabel di awal `assets/app.css`; kontrasnya diuji otomatis.
+
+## Isi repo
+
+- `index.html`, `assets/app.css`, `assets/app.js`: app satu halaman.
+- `assets/skd.js`: skor, ambang batas, SM-2, pemendekan rencana. `assets/gen.js`: soal otomatis. `assets/tokoh.js`: tokoh.
+- `data/`: bank soal, sesi tryout, materi, kartu, rencana. `buku/`: buku PDF.
+
+## Mengubah isi
+
+1. Soal: ubah `data/soal-*.json` atau `data/tryout/`, lalu `python3 scripts/cek_soal.py` dan `python3 scripts/cek_tryout.py`.
+   TWK/TIU memakai `kunci` (indeks 0-4), TKP memakai `skor` (permutasi 1-5). Opsi diacak saat tampil.
+2. Materi atau kartu: ubah JSON-nya, lalu `python3 scripts/build_buku.py` (butuh `playwright` dan `pypdf`).
+3. Rencana: ubah `scripts/buat_rencana.py`, lalu jalankan.
+4. Naikkan `VERSI` di `sw.js` setiap menerbitkan perubahan.
+
+## Memeriksa
+
+```
+npm ci
+npm run lint
+npm run build
+npm test
+npm run e2e   # butuh Playwright
+```

@@ -1,0 +1,453 @@
+{
+ "minggu": [
+  {
+   "n": 1,
+   "judul": "Fondasi",
+   "fokus": "Kenali format SKD, konsep besar tiap tes, dan ukur titik awalmu."
+  },
+  {
+   "n": 2,
+   "judul": "Perluas",
+   "fokus": "Tuntaskan semua topik sekali jalan, lalu tryout penuh pertama."
+  },
+  {
+   "n": 3,
+   "judul": "Figural dan fokus 2026",
+   "fokus": "Kuasai soal gambar, terutama penalaran matriks, lalu mulai latihan fokus kisi-kisi 2026."
+  },
+  {
+   "n": 4,
+   "judul": "Perkuat yang lemah",
+   "fokus": "Perkuat topik dengan akurasi terendah dan topik yang paling berubah di kisi-kisi 2026."
+  },
+  {
+   "n": 5,
+   "judul": "Tryout rapat",
+   "fokus": "Tryout dua hari sekali untuk melatih tempo 100 menit."
+  },
+  {
+   "n": 6,
+   "judul": "Tajamkan dan pulihkan",
+   "fokus": "Kurangi beban, jaga kondisi, datang ke ujian dengan segar."
+  }
+ ],
+ "hari": [
+  {
+   "minggu": 1,
+   "s1": [
+    "sl:peta-skd",
+    "sl:cara-belajar"
+   ],
+   "s2": [
+    "to:mini"
+   ]
+  },
+  {
+   "minggu": 1,
+   "s1": [
+    "sl:pancasila",
+    "lt:pilar-negara:10"
+   ],
+   "s2": [
+    "sl:silogisme",
+    "lt:silogisme:10"
+   ]
+  },
+  {
+   "minggu": 1,
+   "s1": [
+    "kt:20",
+    "sl:uud",
+    "lt:pilar-negara:10"
+   ],
+   "s2": [
+    "sl:numerik",
+    "lt:berhitung:10"
+   ]
+  },
+  {
+   "minggu": 1,
+   "s1": [
+    "sl:tkp-dasar",
+    "lt:pelayanan-publik:10"
+   ],
+   "s2": [
+    "lt:deret:10",
+    "kt:20"
+   ]
+  },
+  {
+   "minggu": 1,
+   "s1": [
+    "sl:nkri-bti",
+    "lt:pilar-negara:10"
+   ],
+   "s2": [
+    "sl:soal-cerita",
+    "lt:soal-cerita:10"
+   ]
+  },
+  {
+   "minggu": 1,
+   "s1": [
+    "kt:30",
+    "sl:pola-asli"
+   ],
+   "s2": [
+    "rv",
+    "lt:fokus:10"
+   ]
+  },
+  {
+   "minggu": 1,
+   "s1": [
+    "sl:nib",
+    "lt:nasionalisme:10"
+   ],
+   "s2": [
+    "lt:perbandingan-kuantitatif:10"
+   ]
+  },
+  {
+   "minggu": 2,
+   "s1": [
+    "lt:integritas:10",
+    "kt:20"
+   ],
+   "s2": [
+    "sl:induktif-analitis",
+    "lt:analitis:10"
+   ]
+  },
+  {
+   "minggu": 2,
+   "s1": [
+    "sl:sejarah",
+    "lt:bela-negara:10"
+   ],
+   "s2": [
+    "sl:tkp-aspek",
+    "lt:jejaring-kerja:10"
+   ]
+  },
+  {
+   "minggu": 2,
+   "s1": [
+    "kt:20",
+    "sl:literasi-data",
+    "lt:soal-cerita:10"
+   ],
+   "s2": [
+    "lt:sosial-budaya:10"
+   ]
+  },
+  {
+   "minggu": 2,
+   "s1": [
+    "kt:20",
+    "sl:konstitusi",
+    "lt:pilar-negara:10"
+   ],
+   "s2": [
+    "lt:induktif:10"
+   ]
+  },
+  {
+   "minggu": 2,
+   "s1": [
+    "sl:bahasa",
+    "lt:bahasa:10"
+   ],
+   "s2": [
+    "lt:induktif:10",
+    "lt:silogisme:10"
+   ]
+  },
+  {
+   "minggu": 2,
+   "s1": [
+    "to:sesi-1"
+   ],
+   "s2": [
+    "rv"
+   ]
+  },
+  {
+   "minggu": 2,
+   "s1": [
+    "kt:20",
+    "lt:adaptasi-tik:10"
+   ],
+   "s2": [
+    "lt:profesionalisme:10"
+   ]
+  },
+  {
+   "minggu": 3,
+   "s1": [
+    "sl:figural",
+    "lt:figural-matriks:10"
+   ],
+   "s2": [
+    "lt:fokus:15"
+   ]
+  },
+  {
+   "minggu": 3,
+   "s1": [
+    "lt:anti-radikalisme:10",
+    "kt:20"
+   ],
+   "s2": [
+    "lt:figural-matriks:10"
+   ]
+  },
+  {
+   "minggu": 3,
+   "s1": [
+    "sl:ketatanegaraan",
+    "lt:campur-twk:15"
+   ],
+   "s2": [
+    "lt:figural-analogi:10",
+    "lt:deret:10"
+   ]
+  },
+  {
+   "minggu": 3,
+   "s1": [
+    "kt:20",
+    "lt:terlemah:15"
+   ],
+   "s2": [
+    "lt:analitis:10"
+   ]
+  },
+  {
+   "minggu": 3,
+   "s1": [
+    "to:sesi-2"
+   ],
+   "s2": [
+    "rv"
+   ]
+  },
+  {
+   "minggu": 3,
+   "s1": [
+    "kt:30"
+   ],
+   "s2": [
+    "lt:analitis:10",
+    "lt:soal-cerita:10"
+   ]
+  },
+  {
+   "minggu": 3,
+   "s1": [
+    "lt:terlemah:15"
+   ],
+   "s2": [
+    "lt:fokus:20"
+   ]
+  },
+  {
+   "minggu": 4,
+   "s1": [
+    "kt:20",
+    "lt:campur-tiu:15"
+   ],
+   "s2": [
+    "lt:campur-tkp:15"
+   ]
+  },
+  {
+   "minggu": 4,
+   "s1": [
+    "to:mini"
+   ],
+   "s2": [
+    "rv"
+   ]
+  },
+  {
+   "minggu": 4,
+   "s1": [
+    "lt:terlemah:20"
+   ],
+   "s2": [
+    "kt:20",
+    "lt:bahasa:10"
+   ]
+  },
+  {
+   "minggu": 4,
+   "s1": [
+    "lt:fokus:20"
+   ],
+   "s2": [
+    "lt:figural-serial:10"
+   ]
+  },
+  {
+   "minggu": 4,
+   "s1": [
+    "to:sesi-3"
+   ],
+   "s2": [
+    "rv"
+   ]
+  },
+  {
+   "minggu": 4,
+   "s1": [
+    "kt:30"
+   ],
+   "s2": [
+    "ek:Coba simulasi resmi di cat.bkn.go.id/simulasi supaya terbiasa dengan tampilan ujian"
+   ]
+  },
+  {
+   "minggu": 4,
+   "s1": [
+    "lt:terlemah:20"
+   ],
+   "s2": [
+    "lt:fokus:20"
+   ]
+  },
+  {
+   "minggu": 5,
+   "s1": [
+    "to:penuh"
+   ],
+   "s2": [
+    "rv"
+   ]
+  },
+  {
+   "minggu": 5,
+   "s1": [
+    "kt:20",
+    "lt:terlemah:20"
+   ],
+   "s2": [
+    "rv"
+   ]
+  },
+  {
+   "minggu": 5,
+   "s1": [
+    "to:penuh"
+   ],
+   "s2": [
+    "rv"
+   ]
+  },
+  {
+   "minggu": 5,
+   "s1": [
+    "kt:20",
+    "lt:campur:20"
+   ],
+   "s2": [
+    "lt:campur-tiu:10"
+   ]
+  },
+  {
+   "minggu": 5,
+   "s1": [
+    "to:penuh"
+   ],
+   "s2": [
+    "rv"
+   ]
+  },
+  {
+   "minggu": 5,
+   "s1": [
+    "kt:30"
+   ],
+   "s2": [
+    "ek:Istirahat aktif: jalan santai atau olahraga ringan"
+   ]
+  },
+  {
+   "minggu": 5,
+   "s1": [
+    "lt:terlemah:20"
+   ],
+   "s2": [
+    "lt:fokus:15"
+   ]
+  },
+  {
+   "minggu": 6,
+   "s1": [
+    "to:sesi-4",
+    "ek:Kerjakan tryout di jam yang sama dengan jadwal ujianmu"
+   ],
+   "s2": [
+    "rv"
+   ]
+  },
+  {
+   "minggu": 6,
+   "s1": [
+    "kt:20",
+    "lt:terlemah:15"
+   ],
+   "s2": [
+    "rv"
+   ]
+  },
+  {
+   "minggu": 6,
+   "s1": [
+    "kt:20",
+    "lt:fokus:15"
+   ],
+   "s2": [
+    "lt:bahasa:10"
+   ]
+  },
+  {
+   "minggu": 6,
+   "s1": [
+    "to:sesi-5"
+   ],
+   "s2": [
+    "rv"
+   ]
+  },
+  {
+   "minggu": 6,
+   "s1": [
+    "kt:30",
+    "sl:peta-skd"
+   ],
+   "s2": [
+    "rv"
+   ]
+  },
+  {
+   "minggu": 6,
+   "s1": [
+    "lt:campur:20"
+   ],
+   "s2": [
+    "kt:20"
+   ]
+  },
+  {
+   "minggu": 6,
+   "s1": [
+    "kt:20",
+    "lt:terlemah:10"
+   ],
+   "s2": [
+    "ek:Tidur cukup dan jaga kondisi menjelang ujian"
+   ]
+  }
+ ]
+}
