@@ -29,6 +29,7 @@
   --hijau: #08663D;
   --pita-kuning: #FFD24A; --pita-merah-muda: #FFA9CB; --pita-jingga: #FFBE7A; --pita-biru: #93D2FF; --pita-hijau: #8CE5BD; --pita-tinta: #1B2559;
   --twk-latar: #FFDCEA; --twk-tinta: #8A0F48; --tiu-latar: #D6EEFF; --tiu-tinta: #0A4A78; --tkp-latar: #FFE6C8; --tkp-tinta: #7A3E00;
+  --aksen: #FF6FA5;        /* bayangan panel Simulasi CAT */
   --tepi: #1B2559;         /* garis tepi dan bayangan keras */
   --judul: 'Gabarito', 'Trebuchet MS', system-ui, sans-serif;
   --sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -41,29 +42,30 @@
   --nav-h: 70px;
   color-scheme: light;
 }
+/* Palet gelap: navy #090040 latar, ungu #471396 pita, ungu terang #B13BFF garis dan bayangan, kuning #FFCC00 tombol utama */
 :root[data-tema="gelap"] {
-  --kertas: #10183A; --lembar: #1B2550; --tinta: #F4F6FF; --pudar: #BFC9EE;
-  --garis: #9DB8FF; --garis-tipis: #4A5A97; --garis-latar: #2A376F; --rule: #3B4985;
-  --benar: #7FE3B2; --benar-latar: #153F3A; --salah: #FFB0A3; --salah-latar: #4B2340;
-  --ragu: #FFD37A; --ragu-latar: #453A35; --isi: #9DB8FF; --teks-isi: #10183A;
-  --utama: #9DB8FF; --teks-utama: #10183A;
-  --stabilo: #5A4A12; --stabilo-tinta: #FFF0BC; --cat: #0A1029; --cat-tinta: #F4F6FF; --hijau: #14744E;
-  --pita-kuning: #7A4B00; --pita-merah-muda: #5F2549; --pita-jingga: #613A1C; --pita-biru: #1B4A75; --pita-hijau: #17523F; --pita-tinta: #FFFFFF;
-  --twk-latar: #5F2549; --twk-tinta: #FFD9E8; --tiu-latar: #1B4A75; --tiu-tinta: #D9EFFF; --tkp-latar: #613A1C; --tkp-tinta: #FFE3C4;
-  --tepi: #C9D5FF; color-scheme: dark;
+  --kertas: #090040; --lembar: #1C0A5E; --tinta: #FBF7FF; --pudar: #CFC0F5;
+  --garis: #D8A3FF; --garis-tipis: #6B3FC0; --garis-latar: #32128A; --rule: #3F2096;
+  --benar: #7FE3B2; --benar-latar: #0F4048; --salah: #FFB3AD; --salah-latar: #5A1450;
+  --ragu: #FFD95A; --ragu-latar: #4A2F3A; --isi: #FFCC00; --teks-isi: #090040;
+  --utama: #FFCC00; --teks-utama: #090040;
+  --stabilo: #FFCC00; --stabilo-tinta: #090040; --cat: #05002A; --cat-tinta: #FBF7FF; --hijau: #14744E;
+  --pita-kuning: #471396; --pita-merah-muda: #471396; --pita-jingga: #471396; --pita-biru: #471396; --pita-hijau: #471396; --pita-tinta: #FFFFFF;
+  --twk-latar: #651658; --twk-tinta: #FFD9E8; --tiu-latar: #1F3A8F; --tiu-tinta: #D9EFFF; --tkp-latar: #6A3512; --tkp-tinta: #FFE3C4;
+  --tepi: #B13BFF; --aksen: #FFCC00; color-scheme: dark;
 }
 /* Tema "Ikut sistem": nilainya harus sama dengan blok gelap di atas */
 @media (prefers-color-scheme: dark) {
   :root[data-tema="otomatis"] {
-  --kertas: #10183A; --lembar: #1B2550; --tinta: #F4F6FF; --pudar: #BFC9EE;
-  --garis: #9DB8FF; --garis-tipis: #4A5A97; --garis-latar: #2A376F; --rule: #3B4985;
-  --benar: #7FE3B2; --benar-latar: #153F3A; --salah: #FFB0A3; --salah-latar: #4B2340;
-  --ragu: #FFD37A; --ragu-latar: #453A35; --isi: #9DB8FF; --teks-isi: #10183A;
-  --utama: #9DB8FF; --teks-utama: #10183A;
-  --stabilo: #5A4A12; --stabilo-tinta: #FFF0BC; --cat: #0A1029; --cat-tinta: #F4F6FF; --hijau: #14744E;
-  --pita-kuning: #7A4B00; --pita-merah-muda: #5F2549; --pita-jingga: #613A1C; --pita-biru: #1B4A75; --pita-hijau: #17523F; --pita-tinta: #FFFFFF;
-  --twk-latar: #5F2549; --twk-tinta: #FFD9E8; --tiu-latar: #1B4A75; --tiu-tinta: #D9EFFF; --tkp-latar: #613A1C; --tkp-tinta: #FFE3C4;
-  --tepi: #C9D5FF; color-scheme: dark;
+  --kertas: #090040; --lembar: #1C0A5E; --tinta: #FBF7FF; --pudar: #CFC0F5;
+  --garis: #D8A3FF; --garis-tipis: #6B3FC0; --garis-latar: #32128A; --rule: #3F2096;
+  --benar: #7FE3B2; --benar-latar: #0F4048; --salah: #FFB3AD; --salah-latar: #5A1450;
+  --ragu: #FFD95A; --ragu-latar: #4A2F3A; --isi: #FFCC00; --teks-isi: #090040;
+  --utama: #FFCC00; --teks-utama: #090040;
+  --stabilo: #FFCC00; --stabilo-tinta: #090040; --cat: #05002A; --cat-tinta: #FBF7FF; --hijau: #14744E;
+  --pita-kuning: #471396; --pita-merah-muda: #471396; --pita-jingga: #471396; --pita-biru: #471396; --pita-hijau: #471396; --pita-tinta: #FFFFFF;
+  --twk-latar: #651658; --twk-tinta: #FFD9E8; --tiu-latar: #1F3A8F; --tiu-tinta: #D9EFFF; --tkp-latar: #6A3512; --tkp-tinta: #FFE3C4;
+  --tepi: #B13BFF; --aksen: #FFCC00; color-scheme: dark;
   }
 }
 
@@ -164,8 +166,8 @@ body[data-hal="progres"] { --pita: var(--pita-hijau); }
 .info-tahap p { color: var(--pudar); max-width: 60ch; }
 .papan-kiri .blok:last-child { margin-bottom: 0; }
 .papan-kanan { display: grid; gap: 20px; align-content: start; }
-.panel-cat { background: var(--cat); color: var(--cat-tinta); border: 2.5px solid var(--tepi); border-radius: var(--r-besar); box-shadow: 5px 5px 0 #FF6FA5; padding: 24px; display: grid; gap: 10px; }
-.panel-cat .btn { justify-self: start; margin-top: 6px; background: #FFD24A; color: #1B2559; border-color: var(--cat-tinta); box-shadow: none; }
+.panel-cat { background: var(--cat); color: var(--cat-tinta); border: 2.5px solid var(--tepi); border-radius: var(--r-besar); box-shadow: 5px 5px 0 var(--aksen); padding: 24px; display: grid; gap: 10px; }
+.panel-cat .btn { justify-self: start; margin-top: 6px; background: var(--stabilo); color: var(--stabilo-tinta); border-color: var(--cat-tinta); box-shadow: none; }
 .pintasan { display: grid; }
 .pintasan a { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 64px; padding: 10px 4px; text-decoration: none; font-weight: 700; border-bottom: 2px solid var(--rule); }
 .pintasan a:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
@@ -457,7 +459,7 @@ body.mode-ujian .toast { bottom: 96px; }
   .cat-bawah .btn:last-child { justify-self: end; }
 }
 dialog { border: 3px solid var(--tepi); box-shadow: 6px 6px 0 var(--tepi); border-radius: var(--r-besar); padding: 20px; max-width: 520px; width: calc(100% - 28px); background: var(--lembar); color: var(--tinta); max-height: 86vh; }
-dialog::backdrop { background: rgba(16, 24, 58, .65); }
+dialog::backdrop { background: rgba(9, 0, 64, .7); }
 .dlg-besar { max-width: 640px; }
 .dlg-besar .fig-matriks { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: min(100%, 66vh); margin-inline: auto; }
 .dlg-besar .fig-matriks .sel { width: auto; height: auto; aspect-ratio: 1; }

@@ -25,11 +25,11 @@ skenario('tema: bawaan terang walau sistem gelap, sakelar, bertahan setelah muat
   await a.buka();
   assert.deepEqual(await tema(), ['terang', 'rgb(238, 245, 255)', '#EEF5FF']);
   await a.klik('.tombol-tema');
-  assert.deepEqual(await tema(), ['gelap', 'rgb(16, 24, 58)', '#10183A']);
+  assert.deepEqual(await tema(), ['gelap', 'rgb(9, 0, 64)', '#090040']);
   await a.p.reload(); await a.p.waitForSelector('.papan');
   assert.equal((await tema())[0], 'gelap');
   await a.ke('#/progres'); await a.klik('[data-act=set-tema][data-v=otomatis]');
-  assert.deepEqual((await tema()).slice(0, 2), ['otomatis', 'rgb(16, 24, 58)']);
+  assert.deepEqual((await tema()).slice(0, 2), ['otomatis', 'rgb(9, 0, 64)']);
   await a.klik('.tombol-tema');
   assert.equal((await tema())[0], 'terang');
 });
