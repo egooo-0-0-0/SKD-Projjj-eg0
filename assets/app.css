@@ -3,7 +3,7 @@
    dan warna tokoh menandai jenis tes (merah muda TWK, biru TIU, jingga TKP).
    Gaya: neo soft brutalism. Garis tepi tebal, bayangan keras tanpa blur, warna blok, tetapi sudutnya membulat dan hurufnya ramah.
    Bayangan hanya untuk benda yang bisa ditekan dan panel utama, supaya halaman baca tetap tenang.
-   Inklusif: teks utama minimal 7:1, teks kedua dan label minimal 4,5:1 (diuji di tests/unit/kontras.test.js), target sentuh minimal 44px,
+   Inklusif: teks utama minimal 7:1, teks kedua dan label minimal 4,5:1 (diuji di tests/unit/kontras.test.js), target sentuh minimal 48px (nomor soal CAT di desktop lebih rapat),
    fokus dua warna yang terlihat di semua latar, dan status selalu punya tanda atau teks selain warna. */
 
 @font-face { font-family: 'Gabarito'; src: url('fonts/gabarito-latin-wght-normal.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
@@ -69,10 +69,10 @@
 
 /* ---------- Dasar ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { font-size: 17px; -webkit-text-size-adjust: 100%; }
+html { font-size: 18px; -webkit-text-size-adjust: 100%; }
 html[data-teks="kecil"] { font-size: 16px; }
-html[data-teks="besar"] { font-size: 19px; }
-html[data-teks="sangat-besar"] { font-size: 21px; }
+html[data-teks="besar"] { font-size: 20px; }
+html[data-teks="sangat-besar"] { font-size: 22px; }
 body {
   margin: 0; background: var(--kertas); color: var(--tinta);
   font-family: var(--sans); font-size: 1rem; line-height: 1.65;
@@ -83,7 +83,7 @@ h1, h2, h3, p, ul, ol, dl, figure { margin: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }
 a { color: var(--tinta); text-decoration-color: var(--garis); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 /* Cincin dua warna: selalu ada satu yang kontras dengan latar apa pun */
-:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; box-shadow: 0 0 0 3px var(--lembar); }
+:focus-visible { outline: 4px solid var(--tinta); outline-offset: 3px; box-shadow: 0 0 0 3px var(--lembar); }
 [tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none; box-shadow: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--tinta); color: var(--lembar); padding: 10px 14px; border-radius: var(--r); }
@@ -116,7 +116,7 @@ body[data-hal="soal"] { --pita: var(--pita-biru); }
 body[data-hal="progres"] { --pita: var(--pita-hijau); }
 @media (min-width: 900px) {
   .nav { position: sticky; inset: 0 0 auto 0; height: 72px; padding: 0 84px 0 max(24px, calc((100vw - 1120px) / 2 + 40px)); display: flex; align-items: center; gap: 6px; border-top: 0; border-bottom: 3px solid var(--tepi); }
-  .nav a { flex-direction: row; gap: 8px; padding: 0 16px; min-height: 46px; border-radius: 999px; font-size: .95rem; }
+  .nav a { flex-direction: row; gap: 8px; padding: 0 16px; min-height: 48px; border-radius: 999px; font-size: .95rem; }
   .nav a:hover { background: var(--garis-latar); color: var(--tinta); }
   .nav a[aria-current="page"], .nav a[aria-current="page"]:hover { background: var(--pita); color: var(--pita-tinta); box-shadow: 0 0 0 2.5px var(--tepi); }
   .nav a[aria-current="page"] .nav-ikon { background: none; box-shadow: none; }
@@ -127,7 +127,7 @@ body[data-hal="progres"] { --pita: var(--pita-hijau); }
 }
 
 /* ---------- Sakelar tema ---------- */
-.tombol-tema { box-shadow: 2px 2px 0 var(--tepi); display: none; position: absolute; top: 16px; right: 16px; z-index: 21; width: 46px; height: 46px; padding: 9px; border-radius: 50%; border: 2.5px solid var(--tepi); background: var(--lembar); cursor: pointer; }
+.tombol-tema { box-shadow: 2px 2px 0 var(--tepi); display: none; position: absolute; top: 16px; right: 16px; z-index: 21; width: 48px; height: 48px; padding: 9px; border-radius: 50%; border: 2.5px solid var(--tepi); background: var(--lembar); cursor: pointer; }
 .app:has(.kepala) .tombol-tema { display: block; }
 .app:has(.fokus) .tombol-tema { box-shadow: 2px 2px 0 var(--tepi); display: none; }
 .tombol-tema svg { display: block; width: 100%; height: 100%; }
@@ -237,14 +237,14 @@ h3 { font-size: 1.2rem; line-height: 1.25; }
 .btn-dua:hover { background: var(--garis-latar); }
 .btn-tenang { background: transparent; color: var(--tinta); box-shadow: none; }
 .btn-tenang:hover { background: var(--garis-latar); box-shadow: none; transform: none; }
-.btn-kecil { min-height: 44px; padding: 0 14px; font-size: .92rem; }
+.btn-kecil { min-height: 48px; padding: 0 14px; font-size: .92rem; }
 .btn-lebar { width: 100%; }
 .btn[disabled] { background: var(--rule); border-color: var(--rule); color: var(--pudar); box-shadow: none; transform: none; cursor: not-allowed; }
 .deret-btn { display: flex; gap: 10px; flex-wrap: wrap; }
 .deret-btn > .btn { flex: 1 1 auto; }
 
 .chip {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 46px; padding: 0 16px;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 16px;
   border: 2px solid var(--tepi); border-radius: 999px; background: var(--lembar); cursor: pointer; font-weight: 600; font-size: .92rem;
 }
 .chip[aria-pressed="true"] { border-color: var(--tinta); background: var(--tinta); color: var(--lembar); }
@@ -254,7 +254,7 @@ h3 { font-size: 1.2rem; line-height: 1.25; }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 2.5px solid var(--tepi); border-radius: var(--r); box-shadow: var(--bayang-kecil); overflow: hidden; margin-bottom: 18px; }
 .seg { background: var(--lembar); }
 .seg button { min-height: 48px; border: 0; background: transparent; font-weight: 700; cursor: pointer; }
-.seg button:focus-visible { outline-offset: -5px; box-shadow: none; }
+.seg button:focus-visible { outline-offset: -6px; box-shadow: none; }
 .seg button[aria-pressed="true"] { background: var(--tinta); color: var(--lembar); }
 
 /* ---------- Bulatan (ciri LJK) ---------- */
@@ -296,7 +296,7 @@ h3 { font-size: 1.2rem; line-height: 1.25; }
 /* Fokus timer */
 .fokus { position: sticky; top: 0; z-index: 15; margin: -20px -18px 20px; padding: 10px 18px; background: var(--tinta); color: var(--lembar); display: flex; align-items: center; gap: 12px; }
 .fokus .waktu { font-family: var(--mono); font-size: 1.35rem; font-weight: 600; }
-.fokus .btn { box-shadow: none; margin: 0; min-height: 44px; padding: 0 12px; border-color: var(--lembar); background: transparent; color: var(--lembar); }
+.fokus .btn { box-shadow: none; margin: 0; min-height: 48px; padding: 0 12px; border-color: var(--lembar); background: transparent; color: var(--lembar); }
 .fokus .ket { flex: 1; font-size: .9rem; }
 @media (min-width: 900px) { .fokus { top: 72px; margin: -32px -40px 32px; padding: 12px 40px; } }
 
@@ -330,7 +330,7 @@ th, td { text-align: left; vertical-align: top; padding: 9px 10px 9px 0; border-
 th { font-size: .86rem; color: var(--pudar); font-weight: 700; border-bottom: 2px solid var(--garis); }
 td:first-child { font-weight: 600; white-space: nowrap; }
 table.bungkus td:first-child { white-space: normal; }
-.tabel-wrap:focus-visible { outline: 3px solid var(--garis); outline-offset: 2px; }
+.tabel-wrap:focus-visible { outline: 4px solid var(--garis); outline-offset: 2px; }
 /* Tabel yang tidak muat di layar ditumpuk: tiap baris jadi satu blok, label kolom tampil di atas isinya.
    Kelas "tumpuk" dipasang oleh app.js hanya kalau tabel memang lebih lebar dari layar. */
 table.tumpuk thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -369,7 +369,7 @@ table.tumpuk td + td::before { content: attr(data-k); display: block; font-size:
 .op input { position: absolute; opacity: 0; pointer-events: none; }
 .op:not([aria-disabled]):hover { box-shadow: var(--bayang-kecil); }
 .op[aria-disabled]:not(.benar):not(.salah):not(.sedang) { border-color: var(--garis-tipis); }
-.op:has(input:focus-visible) { outline: 3px solid var(--tinta); outline-offset: 3px; }
+.op:has(input:focus-visible) { outline: 4px solid var(--tinta); outline-offset: 3px; }
 .op input:checked + .bul { background: var(--isi); border-color: var(--isi); color: var(--teks-isi); }
 .op:has(input:checked) { box-shadow: var(--bayang-kecil); }
 .op .teks { padding-top: 4px; }
@@ -430,7 +430,7 @@ body.mode-ujian .toast { bottom: 96px; }
 .cat-bawah [data-act="cat-simpan"] { background: var(--utama); border-color: var(--utama); color: var(--teks-utama); }
 .btn-ragu[aria-pressed="true"] { background: var(--ragu-latar); color: var(--ragu); border-color: var(--ragu); }
 .grid-nomor { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; }
-.grid-nomor button { position: relative; min-height: 44px; padding: 0; border-radius: 8px; border: 2px solid var(--salah); font-family: var(--mono); font-weight: 600; cursor: pointer; }
+.grid-nomor button { position: relative; min-height: 48px; padding: 0; border-radius: 8px; border: 2px solid var(--salah); font-family: var(--mono); font-weight: 600; cursor: pointer; }
 /* Merah bergaris tepi untuk yang belum, hijau penuh untuk yang sudah: tetap bisa dibedakan tanpa melihat warna */
 .grid-nomor button.belum { background: var(--salah-latar); color: var(--salah); }
 .grid-nomor button.dijawab { background: var(--hijau); color: #FFFFFF; border-color: var(--hijau); }
@@ -537,7 +537,7 @@ dialog::backdrop { background: rgba(16, 24, 58, .65); }
 .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
 .field label { font-weight: 600; font-size: .95rem; }
 .field input, .field select { width: 100%; min-width: 0; min-height: 48px; border: 2px solid var(--pudar); border-radius: var(--r); background: var(--lembar); padding: 0 14px; }
-.field input:focus-visible, .field select:focus-visible { border-color: var(--garis); outline: 3px solid var(--tinta); outline-offset: 2px; }
+.field input:focus-visible, .field select:focus-visible { border-color: var(--garis); outline: 4px solid var(--tinta); outline-offset: 2px; }
 .dua-kolom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: end; }
 .toggle { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; font-weight: 600; }
 .toggle input { flex: none; width: 24px; height: 24px; accent-color: var(--utama); }
@@ -567,6 +567,6 @@ hr.putus { border: 0; border-top: 2px solid var(--rule); margin: 22px 0; }
 /* Mode kontras tinggi Windows menghapus warna latar, jadi pilihan dan status diberi garis */
 @media (forced-colors: active) {
   .btn, .chip[aria-pressed="true"], .seg button[aria-pressed="true"], .nav a[aria-current="page"], .label-tes, .umpan, .blok { border: 2px solid; }
-  .op:has(input:checked) { outline: 3px solid Highlight; }
+  .op:has(input:checked) { outline: 4px solid Highlight; }
   .trek .isi-trek, .trek .pg { forced-color-adjust: none; }
 }

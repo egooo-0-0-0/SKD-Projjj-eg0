@@ -76,11 +76,11 @@ skenario('rencana mengikuti hari mulai dan tanggal ujian tiap orang', { jam: '20
   await a.ke('#/progres'); await a.p.fill('#s-mulai', '2027-01-08'); await a.ke('#/hari-ini');
   await a.jumlah('.hari-bul', 42); await a.jumlah('.hari-bul.lewat', 2);
 });
-skenario('target sentuh minimal 44px di HP', async (a) => {
+skenario('target sentuh minimal 48px di HP', async (a) => {
   await a.buka();
   for (const r of ['hari-ini', 'materi', 'kartu', 'soal', 'soal/tryout', 'progres', 'log']) {
     await a.ke('#/' + r);
-    const kecil = await a.p.$$eval('button, .btn, .nav a:not(.merek), select, input:not([type=checkbox]):not([type=file])', (e) => e.filter((x) => x.offsetParent && x.getBoundingClientRect().height < 43.9).map((x) => x.outerHTML.slice(0, 90)));
+    const kecil = await a.p.$$eval('button, .btn, .nav a:not(.merek), select, input:not([type=checkbox]):not([type=file])', (e) => e.filter((x) => x.offsetParent && x.getBoundingClientRect().height < 47.9).map((x) => x.outerHTML.slice(0, 90)));
     assert.deepEqual(kecil, [], r);
   }
 });
