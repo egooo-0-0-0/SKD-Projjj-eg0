@@ -1,6 +1,7 @@
 /* Pembuat soal otomatis: figural (serial, analogi, matriks), deret angka, dan perbandingan kuantitatif.
    Setiap fungsi mengembalikan objek soal dengan format yang sama seperti bank soal.
-   Opsi figural berupa objek "gambar" yang digambar oleh Gen.svg(). */
+   Opsi figural berupa objek "gambar" yang digambar oleh Gen.svg().
+   level: 1 Medium, 2 Hard, 3 Extra. Hanya soal figural yang punya pembuat untuk level 2 dan 3. */
 (function () {
   'use strict';
 
@@ -21,6 +22,7 @@
   /* Kunci visual: dua gambar yang terlihat sama harus punya kunci yang sama. */
   function key(o) {
     var f = JSON.parse(JSON.stringify(o));
+    if (f.jenis === 'tumpuk') return ['tumpuk', f.kiri, f.isi, f.kanan, f.depan].join('|');
     if (f.jenis === 'bentuk') {
       if (f.bentuk === 'lingkaran') f.rot = 0;
       if (f.bentuk === 'persegi' || f.bentuk === 'belahketupat') f.rot = (f.rot || 0) % 90;
@@ -59,6 +61,15 @@
         var x = 50 - (n - 1) * 7 + i * 14;
         out += '<circle cx="' + x + '" cy="88" r="4.5" fill="currentColor"/>';
       }
+    } else if (f.jenis === 'tumpuk') {
+      // Dua bentuk saling menutup: yang digambar terakhir berada di depan dan diberi alas supaya garis di belakangnya tertutup
+      var satu = function (bentuk, isi, geser) {
+        var d = poly(bentuk), garis = ' stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>';
+        var alat = function (warna, tepi) { return (d ? '<path d="' + d + '" ' : '<circle cx="50" cy="50" r="28" ') + warna + (tepi ? garis : '/>'); };
+        return '<g transform="translate(' + geser + ') scale(.82)">' + alat('class="alas"') + alat('fill="' + (isi === 'penuh' ? 'currentColor' : isi === 'arsir' ? 'url(#' + id + ')' : 'none') + '"', true) + '</g>';
+      };
+      var kiri = satu(f.kiri, f.isi, '-6 -4'), kanan = satu(f.kanan, 'arsir', '24 22');
+      out += f.depan === 'kiri' ? kanan + kiri : kiri + kanan;
     } else {
       var p = poly(f.bentuk);
       var tr = f.rot ? ' transform="rotate(' + f.rot + ' 50 50)"' : '';
@@ -94,6 +105,7 @@
     var opsi = shuffle(r, [benar].concat(salah));
     return { opsi: opsi, kunci: opsi.indexOf(benar) };
   }
+  function sebut(x) { return [].concat(x).join(', ').replace('belahketupat', 'belah ketupat'); }
 
   /* ---------- Serial ---------- */
   function serial(seed) {
@@ -158,7 +170,7 @@
       id: 'gen-analogi-' + seed, subtes: 'TIU', topik: 'figural-analogi',
       q: 'Gambar pertama berubah menjadi gambar kedua. Terapkan perubahan yang sama pada gambar ketiga.', fig: { pola: 'analogi', gambar: [A, B, C] },
       opsi: p.opsi, kunci: p.kunci,
-      bahas: 'Perubahan dari gambar pertama ke kedua: ' + aturan.nama + '. Bentuk tidak berubah, jadi jawabannya tetap ' + C.bentuk + ' dengan perubahan yang sama.'
+      bahas: 'Perubahan dari gambar pertama ke kedua: ' + aturan.nama + '. Bentuk tidak berubah, jadi jawabannya tetap ' + sebut(C.bentuk) + ' dengan perubahan yang sama.'
     };
   }
 
@@ -192,8 +204,108 @@
       id: 'gen-matriks-' + seed, subtes: 'TIU', topik: 'figural-matriks',
       q: 'Gambar mana yang tepat mengisi kotak kosong?', fig: { pola: 'matriks', gambar: soal },
       opsi: p.opsi, kunci: p.kunci,
-      bahas: 'Setiap baris memuat tiga bentuk berbeda (' + bentuk.join(', ') + '). Setiap kolom punya ' + (kolomPakai === 'isi' ? 'isian yang sama' : 'jumlah titik yang sama') + '. Kotak kosong adalah pertemuan aturan baris ketiga dan kolom ketiga.'
+      bahas: 'Setiap baris memuat tiga bentuk berbeda (' + sebut(bentuk) + '). Setiap kolom punya ' + (kolomPakai === 'isi' ? 'isian yang sama' : 'jumlah titik yang sama') + '. Kotak kosong adalah pertemuan aturan baris ketiga dan kolom ketiga.'
     };
+  }
+
+  /* ---------- Figural level Hard dan Extra ---------- */
+  function putar(a) { return ((a % 360) + 360) % 360; }
+  function salinan(x) { return JSON.parse(JSON.stringify(x)); }
+  // Pengecoh hanya meleset di satu sifat, jadi semua sifat harus diperiksa.
+  function melesetSatu(maksTitik) {
+    return function (r, v) {
+      var a = int(r, 0, 2);
+      if (a === 0) v.rot = putar(v.rot + pick(r, [45, 90, 180, 270, 315]));
+      else if (a === 1) v.titik = Math.max(1, Math.min(maksTitik, v.titik + pick(r, [-1, 1])));
+      else v.isi = pick(r, FILLS.filter(function (x) { return x !== v.isi; }));
+      return v;
+    };
+  }
+  function arahTeks(dir) { return dir > 0 ? 'searah jarum jam' : 'berlawanan arah jarum jam'; }
+  function serialSulit(level) {
+    return function (seed) {
+      var r = rng(seed), dir = pick(r, [1, -1]), rot = pick(r, [0, 45, 90, 135, 180, 225, 270, 315]);
+      var isi = shuffle(r, FILLS), naik = r() < 0.5, titik = naik ? pick(r, [1, 2]) : pick(r, [3, 4]);
+      var a = pick(r, [45, 90, 135]), b = pick(r, [45, 90, 135, 180].filter(function (x) { return x !== a; }));
+      var langkah = level === 2 ? [a, b, a, b] : pick(r, [[45, 90, 135, 180], [180, 135, 90, 45]]);
+      var ubah = naik ? [2, -1, 2, -1] : [-2, 1, -2, 1], f = [];
+      for (var i = 0; i < 5; i++) {
+        f.push({ jenis: 'panah', rot: putar(rot), isi: isi[i % 3], titik: titik });
+        rot += dir * langkah[i]; titik += ubah[i];
+      }
+      var p = pack(r, f[4], variants(r, f[4], melesetSatu(5), 4));
+      return {
+        id: 'gen-serial' + (level === 2 ? 'hard' : 'extra') + '-' + seed, subtes: 'TIU', topik: 'figural-serial', level: level,
+        q: 'Gambar mana yang melanjutkan pola berikut?', fig: { pola: 'serial', gambar: f.slice(0, 4) }, opsi: p.opsi, kunci: p.kunci,
+        bahas: (level === 2 ? 'Putaran panah bergantian ' + a + '° dan ' + b + '° ' : 'Putaran panah berubah teratur: ' + langkah[0] + '°, ' + langkah[1] + '°, ' + langkah[2] + '°, lalu ' + langkah[3] + '° ')
+          + arahTeks(dir) + '. Titik bergantian ' + (naik ? '+2 dan −1' : '−2 dan +1') + '. Isian berulang ' + isi.join(' → ') + '. Periksa ketiga sifat itu satu per satu.'
+      };
+    };
+  }
+  function analogiSulit(level) {
+    return function (seed) {
+      var r = rng(seed), dir = pick(r, [1, -1]);
+      var sudut = level === 2 ? pick(r, [90, 180]) : pick(r, [45, 135]), beda = level === 2 ? pick(r, [1, -1]) : pick(r, [2, -2]);
+      var isi = shuffle(r, FILLS), rots = shuffle(r, [0, 45, 90, 135, 180, 225, 270, 315]);
+      var awal = shuffle(r, beda > 0 ? [1, 2, 3] : [5 - 2, 4, 5]);
+      function dasar(i) { return { jenis: 'panah', rot: rots[i], isi: isi[0], titik: awal[i] }; }
+      function terap(x) { x = salinan(x); x.rot = putar(x.rot + dir * sudut); x.isi = isi[1]; x.titik += beda; return x; }
+      var A = dasar(0), C = dasar(1), benar = terap(C);
+      // Pengecoh pertama: arah putarnya terbalik. Untuk 180° arah tidak berpengaruh, jadi dipakai 90°.
+      var balik = salinan(benar); balik.rot = putar(C.rot - dir * (sudut === 180 ? 90 : sudut));
+      var salah = [balik].concat(variants(r, benar, melesetSatu(5), 5).filter(function (v) { return key(v) !== key(balik); }).slice(0, 3));
+      var p = pack(r, benar, salah);
+      return {
+        id: 'gen-analogi' + (level === 2 ? 'hard' : 'extra') + '-' + seed, subtes: 'TIU', topik: 'figural-analogi', level: level,
+        q: 'Gambar pertama berubah menjadi gambar kedua. Terapkan perubahan yang sama pada gambar ketiga.', fig: { pola: 'analogi', gambar: [A, terap(A), C] },
+        opsi: p.opsi, kunci: p.kunci,
+        bahas: 'Ada tiga perubahan sekaligus: panah berputar ' + sudut + '°' + (sudut === 180 ? '' : ' ' + arahTeks(dir)) + ', isian ' + isi[0] + ' menjadi ' + isi[1] + ', dan titik ' + (beda > 0 ? 'bertambah ' : 'berkurang ') + Math.abs(beda) + '. Terapkan ketiganya pada gambar ketiga, bukan meniru gambar kedua.'
+      };
+    };
+  }
+  // Kotak kosong bisa di mana saja, jadi arah baca (baris atau kolom) harus dipilih dulu.
+  function soalMatriks(r, jenis, seed, level, sel, kosong, ubah, bahas) {
+    var p = pack(r, sel[kosong], variants(r, sel[kosong], ubah, 4));
+    return {
+      id: 'gen-' + jenis + '-' + seed, subtes: 'TIU', topik: 'figural-matriks', level: level,
+      q: 'Gambar mana yang tepat mengisi kotak kosong?', fig: { pola: 'matriks', kosong: kosong, gambar: sel.filter(function (x, i) { return i !== kosong; }) },
+      opsi: p.opsi, kunci: p.kunci, bahas: bahas
+    };
+  }
+  function lain(r, daftar, x) { return pick(r, daftar.filter(function (y) { return y !== x; })); }
+  function matriksHard(seed) {
+    var r = rng(seed), bentuk = shuffle(r, ['lingkaran', 'persegi', 'segitiga', 'belahketupat']).slice(0, 3), isi = shuffle(r, FILLS), g = pick(r, [1, 2]), sel = [], n = int(r, 0, 8);
+    for (var b = 0; b < 3; b++) for (var k = 0; k < 3; k++) sel.push({ jenis: 'bentuk', bentuk: bentuk[(b * g + k) % 3], isi: isi[(b * (3 - g) + k) % 3], rot: 0, titik: 0 });
+    return soalMatriks(r, 'matrikshard', seed, 2, sel, n, function (r, v) {
+      if (r() < 0.5) v.bentuk = lain(r, bentuk, v.bentuk); else v.isi = lain(r, isi, v.isi);
+      return v;
+    }, 'Dua aturan berjalan bersamaan. Setiap baris dan kolom memuat tiga bentuk berbeda (' + sebut(bentuk) + ') dan tiga isian berbeda (' + isi.join(', ') + '). Di baris kotak kosong, yang belum muncul adalah ' + sebut(sel[n].bentuk) + ' dengan isian ' + sel[n].isi + '.');
+  }
+  function matriksExtra(seed) {
+    var r = rng(seed);
+    return r() < 0.5 ? matriksPutar(r, seed) : matriksTumpuk(r, seed);
+  }
+  function matriksPutar(r, seed) {
+    var isi = shuffle(r, FILLS), g = pick(r, [1, 2]), awal = pick(r, [0, 45, 90, 135, 180, 225, 270, 315]);
+    var kol = pick(r, [45, 90, 135]), bar = lain(r, [45, 90, 135], kol);
+    var t = shuffle(r, [[1, 1], [1, 2], [2, 1], [2, 2], [1, 3], [3, 1]]).slice(0, 3), sel = [];
+    for (var b = 0; b < 3; b++) for (var k = 0; k < 3; k++) sel.push({ jenis: 'panah', rot: putar(awal + k * kol + b * bar), isi: isi[(b * g + k) % 3], titik: k < 2 ? t[b][k] : t[b][0] + t[b][1] });
+    return soalMatriks(r, 'matriksextra', seed, 3, sel, 8, melesetSatu(5),
+      'Ada tiga aturan. Panah berputar ' + kol + '° searah jarum jam tiap pindah kolom. Titik di kolom ketiga adalah jumlah titik kolom pertama dan kedua, jadi ' + t[2][0] + ' + ' + t[2][1] + ' = ' + sel[8].titik + '. Setiap baris memuat tiga isian berbeda, sehingga yang tersisa adalah ' + sel[8].isi + '.');
+  }
+  function matriksTumpuk(r, seed) {
+    var kiri = shuffle(r, ['lingkaran', 'persegi', 'segitiga']), kanan = shuffle(r, ['belahketupat', 'segilima', 'persegi']), g = pick(r, [1, 2]), h = pick(r, [1, 2]);
+    var depan = pick(r, [['kiri', 'kanan', 'kiri'], ['kanan', 'kiri', 'kanan'], ['kiri', 'kiri', 'kanan'], ['kanan', 'kiri', 'kiri']]), sel = [], n = int(r, 0, 8);
+    for (var b = 0; b < 3; b++) for (var k = 0; k < 3; k++) sel.push({ jenis: 'tumpuk', kiri: kiri[(b * g + k) % 3], isi: (b * h + k) % 3 === 0 ? 'penuh' : 'kosong', kanan: kanan[b], depan: depan[k] });
+    var x = sel[n];
+    return soalMatriks(r, 'matriksextra', seed, 3, sel, n, function (r, v) {
+      var a = int(r, 0, 3);
+      if (a === 0) v.kiri = lain(r, kiri, v.kiri);
+      else if (a === 1) v.isi = v.isi === 'penuh' ? 'kosong' : 'penuh';
+      else if (a === 2) v.depan = v.depan === 'kiri' ? 'kanan' : 'kiri';
+      else v.kanan = lain(r, kanan, v.kanan);
+      return v;
+    }, 'Pisahkan yang tetap dan yang berubah. Bentuk kanan selalu arsir dan sama dalam satu baris: ' + sebut(x.kanan) + '. Bentuk kiri berganti tanpa berulang dalam satu baris: ' + sebut(x.kiri) + '. Dalam tiap baris, bentuk kiri putih dua kali dan hitam satu kali, jadi di sini ' + (x.isi === 'penuh' ? 'hitam' : 'putih') + '. Urutan tumpuk sama dalam satu kolom: yang di depan bentuk ' + x.depan + '.');
   }
 
   /* ---------- Deret angka ---------- */
@@ -285,7 +397,12 @@
     };
   }
 
-  var PEMBUAT = { 'serial': serial, 'analogi': analogi, 'matriks': matriks, 'deret': deret, 'banding': banding };
+  var PEMBUAT = {
+    'serial': serial, 'analogi': analogi, 'matriks': matriks, 'deret': deret, 'banding': banding,
+    'serialhard': serialSulit(2), 'serialextra': serialSulit(3), 'analogihard': analogiSulit(2), 'analogiextra': analogiSulit(3),
+    'matrikshard': matriksHard, 'matriksextra': matriksExtra
+  };
+  var NAMA = { 'figural-serial': 'serial', 'figural-analogi': 'analogi', 'figural-matriks': 'matriks', 'deret': 'deret', 'perbandingan-kuantitatif': 'banding' };
   window.Gen = {
     // Soal otomatis selalu sama untuk seed yang sama, jadi cukup id-nya yang disimpan di log kesalahan.
     dariId: function (id) {
@@ -293,13 +410,9 @@
       return m && Object.prototype.hasOwnProperty.call(PEMBUAT, m[1]) ? PEMBUAT[m[1]](+m[2]) : null;
     },
     svg: svg,
-    buat: function (topik, seed) {
-      if (topik === 'figural-serial') return serial(seed);
-      if (topik === 'figural-analogi') return analogi(seed);
-      if (topik === 'figural-matriks') return matriks(seed);
-      if (topik === 'deret') return deret(seed);
-      if (topik === 'perbandingan-kuantitatif') return banding(seed);
-      return null;
+    buat: function (topik, seed, level) {
+      var f = PEMBUAT[NAMA[topik] + ({ 2: 'hard', 3: 'extra' }[level] || '')];
+      return f ? f(seed) : null;
     }
   };
 })();

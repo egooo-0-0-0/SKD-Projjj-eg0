@@ -13,6 +13,19 @@ skenario('tiap topik 10 soal, campuran selalu memuat 3 tes', async (a) => {
   for (const t of await a.p.$$eval('.chip[data-topik]', (e) => e.map((x) => x.dataset.topik))) { await mulai(a, t); assert.equal((await a.latihan()).length, 10, t); }
   for (const n of [5, 10, 15]) { await mulai(a, 'campur', n); assert.equal(new Set(await a.latihan()).size, 3, 'campur ' + n); }
 });
+skenario('tingkat soal: Medium, Hard, dan Extra hanya memuat tingkat yang dipilih', async (a) => {
+  await a.buka('#/soal');
+  for (const nama of ['Medium', 'Hard', 'Extra']) {
+    await a.ke('#/soal'); await a.klik(`.seg >> text="${nama}"`);
+    for (const topik of ['silogisme', 'deret', 'figural-matriks', 'bahasa', 'anti-radikalisme', 'campur']) {
+      await mulai(a, topik, 5); await a.p.waitForSelector('.op');
+      const label = [];
+      await a.latihan(async () => label.push(await a.teks('.label-tes .lencana')));
+      assert.deepEqual(label, Array(5).fill(nama), topik);
+    }
+  }
+  assert.equal((await a.simpanan()).set.level, 3);
+});
 for (const viewport of [undefined, PC]) skenario('perbandingan kuantitatif: tabel 2 dan 3 data' + (viewport ? ' (desktop)' : ' (HP)'), viewport ? { viewport } : {}, async (a) => {
   await a.buka(); await mulai(a, 'perbandingan-kuantitatif', 20);
   const baris = new Set();
@@ -20,7 +33,9 @@ for (const viewport of [undefined, PC]) skenario('perbandingan kuantitatif: tabe
   assert.match(await a.teks('.label-tes'), /Fokus 2026/);
   while (await a.p.locator('.op').count()) {
     const n = await a.p.locator('main .tabel-wrap tbody tr').count();
-    assert.ok(n === 2 || n === 3, 'baris ' + n); baris.add(n);
+    // Soal kecukupan data memakai dua pernyataan (1) dan (2), bukan tabel
+    if (n) baris.add(n); else assert.match(await a.teks('main'), /\(1\)[\s\S]+\(2\)/);
+    assert.ok([0, 2, 3].includes(n), 'baris ' + n);
     await a.tidakMeluber('tabel');
     await a.klik('.op'); await a.klik('[data-act=lanjut-latihan]');
   }
@@ -63,7 +78,7 @@ skenario('umpan balik TKP bertingkat: 5 dan 4 hijau, 3 kuning, 2 dan 1 merah', a
 skenario('log: salah otomatis masuk, tebak dan ragu bisa ditandai, soal otomatis ikut', async (a) => {
   await a.buka(); await mulai(a, 'figural-matriks', 20); await a.latihan();
   const n = (await a.simpanan()).salah.length;
-  assert.ok(n > 5 && (await a.simpanan()).salah.every((id) => id.startsWith('gen-matriks-')));
+  assert.ok(n > 5 && (await a.simpanan()).salah.every((id) => /^gen-matriks(hard|extra)?-/.test(id)));
   assert.match(await a.teks('main'), new RegExp(n + ' soal masuk log'));
   await a.klik('main [data-topik=ulang]'); await a.p.waitForSelector('.fig-matriks');
   // Jawab benar tetapi menebak: tetap di log dengan tanda Tebak
@@ -74,7 +89,7 @@ skenario('log: salah otomatis masuk, tebak dan ragu bisa ditandai, soal otomatis
   await a.klik('[data-act=hapus-log]'); await a.jumlah('.log details', n - 1);
   await mulai(a, 'silogisme', 5); await a.p.waitForSelector('.op');
   const teks = await a.teks('.soal-teks'), q = Object.values(bank).find((x) => x.q === teks);
-  await a.klik(`.op:has-text("${q.opsi[q.kunci].replace(/"/g, '\\"')}")`);
+  await a.p.locator('.op', { has: a.p.getByText(q.opsi[q.kunci], { exact: true }) }).click();
   await a.p.waitForSelector('.umpan.ok'); assert.ok(!(await a.simpanan()).salah.includes(q.id));
   await a.klik('[data-act=yakin][data-v=tebak]');
   assert.deepEqual((await a.simpanan()).log[q.id], { y: 'tebak' });

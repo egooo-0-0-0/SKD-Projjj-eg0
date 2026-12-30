@@ -56,3 +56,49 @@ test('perbandingan: teks tabel menghasilkan nilai yang dipakai kunci', () => {
     g.tabel.baris.forEach((b, j) => assert.equal(hitung(b[1]), g.nilai[j], g.id + ' ' + b[1]));
   }
 });
+
+// Dihitung ulang dari gambar yang dilihat peserta: hanya satu opsi yang memenuhi pola.
+const putar = (a) => ((a % 360) + 360) % 360;
+test('figural Hard dan Extra: 5 opsi unik, level benar, bisa dibuat ulang dari id', () => {
+  for (const t of TOPIK.slice(0, 3)) for (const level of [2, 3]) for (let i = 1; i <= 3000; i++) {
+    const g = Gen.buat(t, i * 700001, level);
+    assert.equal(new Set(g.opsi.map((x) => JSON.stringify(x))).size, 5, g.id);
+    assert.ok(g.kunci >= 0 && g.kunci < 5, g.id);
+    assert.equal(g.level, level); assert.equal(g.topik, t);
+    if (i < 200) assert.deepEqual(Gen.dariId(g.id), g);
+  }
+  assert.equal(Gen.buat('deret', 5, 3), null);
+});
+test('serial Hard: putaran, titik, dan isian mengikuti pola yang terlihat', () => {
+  for (let i = 1; i <= 1000; i++) {
+    const g = Gen.buat('figural-serial', i * 500009, 2), f = g.fig.gambar;
+    const beda = (a, b) => putar(b.rot - a.rot);
+    const cocok = g.opsi.filter((o) => beda(f[3], o) === beda(f[1], f[2]) && o.isi === f[1].isi && o.titik - f[3].titik === f[2].titik - f[1].titik);
+    assert.deepEqual(cocok, [g.opsi[g.kunci]], g.id);
+  }
+});
+test('analogi Hard dan Extra: perubahan pertama berlaku sama pada gambar ketiga', () => {
+  for (const level of [2, 3]) for (let i = 1; i <= 1000; i++) {
+    const g = Gen.buat('figural-analogi', i * 500009, level), [a, b, c] = g.fig.gambar;
+    const cocok = g.opsi.filter((o) => putar(o.rot - c.rot) === putar(b.rot - a.rot) && o.titik - c.titik === b.titik - a.titik && o.isi === b.isi);
+    assert.deepEqual(cocok, [g.opsi[g.kunci]], g.id);
+    for (const x of [a, b, c, ...cocok]) assert.ok(x.titik >= 1 && x.titik <= 5, g.id);
+  }
+});
+test('matriks Hard dan Extra: hanya satu opsi yang melengkapi baris dan kolom', () => {
+  let tumpuk = 0;
+  for (const level of [2, 3]) for (let i = 1; i <= 1500; i++) {
+    const g = Gen.buat('figural-matriks', i * 500009, level), n = g.fig.kosong;
+    const cocok = g.opsi.filter((o) => {
+      const s = g.fig.gambar.slice(); s.splice(n, 0, o);
+      const baris = [0, 1, 2].map((b) => s.slice(b * 3, b * 3 + 3)), kolom = [0, 1, 2].map((k) => [s[k], s[k + 3], s[k + 6]]);
+      const beda3 = (a, f) => new Set(a.map(f)).size === 3, sama = (a, f) => new Set(a.map(f)).size === 1;
+      if (o.jenis === 'tumpuk') return baris.every((b) => beda3(b, (x) => x.kiri) && sama(b, (x) => x.kanan) && b.filter((x) => x.isi === 'penuh').length === 1) && kolom.every((k) => sama(k, (x) => x.depan));
+      if (o.jenis === 'bentuk') return baris.concat(kolom).every((a) => beda3(a, (x) => x.bentuk) && beda3(a, (x) => x.isi));
+      return baris.every((b) => b[0].titik + b[1].titik === b[2].titik && beda3(b, (x) => x.isi) && putar(b[2].rot - b[1].rot) === putar(baris[0][1].rot - baris[0][0].rot));
+    });
+    if (g.opsi[0].jenis === 'tumpuk') tumpuk++;
+    assert.deepEqual(cocok, [g.opsi[g.kunci]], g.id);
+  }
+  assert.ok(tumpuk > 500, String(tumpuk));
+});

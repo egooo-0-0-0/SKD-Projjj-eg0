@@ -76,11 +76,12 @@ function skenario(nama, opsi, jalan) {
         assert.deepEqual(o, [], `${di} meluber`);
       },
       // Kerjakan latihan sampai habis dengan opsi pertama; mengembalikan subtes tiap soal
-      async latihan() {
+      async latihan(tiapSoal) {
         const tes = [];
         await p.waitForSelector('.op');
         while (await p.locator('.op').count()) {
           tes.push((await a.teks('.label-tes')).split(':')[0]);
+          if (tiapSoal) await tiapSoal();
           await a.klik('.op');
           await a.klik('[data-act=lanjut-latihan]');
         }

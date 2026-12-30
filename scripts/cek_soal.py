@@ -4,11 +4,15 @@
 Jalankan dari folder repo:  python3 scripts/cek_soal.py
 Keluar dengan kode 1 kalau ada yang salah.
 """
+import collections
 import itertools
 import json
 import sys
 from fractions import Fraction
 from pathlib import Path
+
+from cek_bukti_tiu import periksa
+from cek_tiu_tambahan import cek as cek_tiu_tambahan
 
 ROOT = Path(__file__).resolve().parent.parent
 TOPIK = {
@@ -42,6 +46,8 @@ def cek_file(nama, subtes):
             err(f"{sid}: opsi harus 5, ada {len(opsi)}")
         if len(set(o.strip() for o in opsi)) != len(opsi):
             err(f"{sid}: ada opsi kembar")
+        if s.get("level", 1) not in (1, 2, 3):
+            err(f"{sid}: level harus 1 (Medium), 2 (Hard), atau 3 (Extra)")
         if not s.get("q") or not s.get("bahas"):
             err(f"{sid}: q atau bahas kosong")
         if "tabel" in s:
@@ -362,6 +368,25 @@ b = tabel_dari("tiu-i13")
 angka = lambda t: float(t.split()[0].replace("Rp", "").replace(",", "."))
 rata = [angka(r[1]) * 1e12 / (angka(r[2]) * 1e6) for r in b]  # rupiah per transaksi
 assert round(rata[0], -3) == 570000 and round(rata[1], -3) == 186000 and rata[1] < rata[0]
+
+# ---- Tambahan Desember 2026 ----
+cek_tiu_tambahan(tiu, err)
+bukti = json.loads((ROOT / "scripts" / "bukti_tiu.json").read_text(encoding="utf-8"))
+for sid, b in bukti.items():
+    if sid not in tiu:
+        err(f"{sid}: ada bukti, tetapi soalnya tidak ada")
+        continue
+    for pesan in periksa(tiu[sid], b):
+        err(f"{sid}: {pesan}")
+
+# ---- Setiap topik punya cukup soal di setiap level ----
+MINIMAL = 20
+for bank, subtes in ((twk, "TWK"), (tiu, "TIU"), (tkp, "TKP")):
+    jumlah_level = collections.Counter((s["topik"], s.get("level", 1)) for s in bank.values())
+    for topik in TOPIK[subtes]:
+        for level in (1, 2, 3):
+            if jumlah_level[topik, level] < MINIMAL:
+                err(f"{subtes} {topik} level {level}: baru {jumlah_level[topik, level]} soal, minimal {MINIMAL}")
 
 # ---- Bias panjang opsi: jawaban terbaik jangan selalu kalimat terpanjang ----
 def persen_terpanjang(bank, tkp=False):

@@ -8,6 +8,6 @@ module.exports = [
   js.configs.recommended,
   { rules: { 'no-unused-vars': ['error', { caughtErrors: 'none' }], eqeqeq: ['error', 'always', { null: 'ignore' }] } },
   { files: ['assets/*.js'], languageOptions: { sourceType: 'script', ecmaVersion: 2018, globals: { ...g(BROWSER), Gen: 'readonly', Skd: 'readonly', Tokoh: 'readonly', module: 'readonly' } } },
-  { files: ['sw.js'], languageOptions: { sourceType: 'script', ecmaVersion: 2018, globals: g('self caches fetch location URL Promise') } },
+  { files: ['sw.js'], languageOptions: { sourceType: 'script', ecmaVersion: 2018, globals: g('self caches fetch location URL Promise Response setTimeout clearTimeout') } },
   { files: ['tests/**/*.js', 'scripts/*.js', 'eslint.config.js'], languageOptions: { sourceType: 'commonjs', ecmaVersion: 2023, globals: { ...g(NODE), ...g(BROWSER), Gen: 'readonly' } } }
 ];

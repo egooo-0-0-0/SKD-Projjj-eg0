@@ -390,6 +390,7 @@ table.tumpuk td + td::before { content: attr(data-k); display: block; font-size:
 .opsi.figural .op { align-items: center; }
 
 .fig { display: block; width: 100%; height: 100%; color: var(--tinta); }
+.fig .alas { fill: var(--lembar); }
 .fig-soal { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
 .fig-soal .sel { width: 84px; height: 84px; border: 2px solid var(--rule); border-radius: var(--r); background: var(--lembar); padding: 4px; }
 .fig-soal .panah-ke { font-size: 1.4rem; color: var(--pudar); }

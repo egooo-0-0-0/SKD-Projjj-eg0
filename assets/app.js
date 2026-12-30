@@ -26,6 +26,8 @@
   var BARU26 = FOKUS.concat(['perbandingan-kuantitatif']);
   var KOMPOSISI = Skd.KOMPOSISI, nilaiJawab = Skd.nilaiJawab;
   var KILAT = { 5: 5, 10: 9 }; // menit: jumlah soal
+  // Level soal latihan. Tryout acak, rencana harian, dan sesi kilat tidak memakai Extra karena tingkatnya di atas tes asli.
+  var LEVEL = { 1: 'Medium', 2: 'Hard', 3: 'Extra' }, SEMUA_LEVEL = [1, 2, 3], LEVEL_UJIAN = [1, 2];
   var D = { bank: {}, perTopik: {}, sesi: [], sesiById: {}, materi: null, kartu: null, rencana: null };
   var S = muat();
   var sesi = null;
@@ -101,7 +103,7 @@
     ambil('data/tryout/indeks.json'), ambil('data/tryout/sesi-1.json'), ambil('data/tryout/sesi-2.json'), ambil('data/tryout/sesi-3.json'), ambil('data/tryout/sesi-4.json'), ambil('data/tryout/sesi-5.json')])
     .then(function (r) {
       [r[0], r[1], r[2]].forEach(function (f) {
-        f.soal.forEach(function (q) { q.subtes = f.subtes; masukBank(q); (D.perTopik[q.topik] = D.perTopik[q.topik] || []).push(q.id); });
+        f.soal.forEach(function (q) { q.subtes = f.subtes; q.level = q.level || 1; masukBank(q); (D.perTopik[q.topik] = D.perTopik[q.topik] || []).push(q.id); });
       });
       // Soal sesi tryout sengaja tidak masuk perTopik: kalau muncul di latihan, skor sesinya jadi semu
       r.slice(7).forEach(function (f) {
@@ -234,30 +236,31 @@
     q.tabel = { kepala: ['Data', 'Nilai'], baris: data };
     q.q = sisa.join('\n').replace(/\n{3,}/g, '\n\n').trim();
   }
-  function itemGen(topik) { return { g: Gen.buat(topik, seed()) }; }
+  function itemGen(topik, level) { return { g: Gen.buat(topik, seed(), level) }; }
   function tampil(item) {
-    if (item.g) { var g = item.g; return { id: g.id, subtes: 'TIU', topik: g.topik, q: g.q, fig: g.fig, tabel: g.tabel, opsi: g.opsi, kunci: g.kunci, bahas: g.bahas }; }
+    if (item.g) { var g = item.g; return { id: g.id, subtes: 'TIU', topik: g.topik, q: g.q, fig: g.fig, tabel: g.tabel, opsi: g.opsi, kunci: g.kunci, bahas: g.bahas, level: g.level || 1 }; }
     var b = D.bank[item.r];
     if (!b) return null;
-    var o = { id: b.id, subtes: b.subtes, topik: b.topik, tingkat: b.tingkat, q: b.q, fig: b.fig, tabel: b.tabel, opsi: item.p.map(function (i) { return b.opsi[i]; }), bahas: b.bahas };
+    var o = { id: b.id, subtes: b.subtes, topik: b.topik, tingkat: b.tingkat, level: b.level, q: b.q, fig: b.fig, tabel: b.tabel, opsi: item.p.map(function (i) { return b.opsi[i]; }), bahas: b.bahas };
     if (b.subtes === 'TKP') o.skor = item.p.map(function (i) { return b.skor[i]; });
     else o.kunci = item.p.indexOf(b.kunci);
     return o;
   }
-  function pilihBank(topik, n, kecuali) {
-    var ids = (D.perTopik[topik] || []).filter(function (id) { return !kecuali || !kecuali[id]; });
+  function pilihBank(topik, n, kecuali, level) {
+    var ids = (D.perTopik[topik] || []).filter(function (id) { return (!kecuali || !kecuali[id]) && level.indexOf(D.bank[id].level) >= 0; });
     ids = acak(ids).sort(function (a, b) { var ra = S.riwayat[a], rb = S.riwayat[b]; return (ra ? ra.n : 0) - (rb ? rb.n : 0); });
     return ids.slice(0, n);
   }
-  function itemsTopik(topik, n, kecuali) {
+  function itemsTopik(topik, n, kecuali, level) {
     var out = [];
-    if (GEN[topik]) { for (var i = 0; i < n; i++) out.push(itemGen(topik)); return out; }
-    var ids = pilihBank(topik, SEBAGIAN_GEN[topik] ? Math.ceil(n / 2) : n, kecuali);
-    ids.forEach(function (id) { out.push(itemBank(id)); });
-    if (SEBAGIAN_GEN[topik]) while (out.length < n) out.push(itemGen(topik));
+    if (GEN[topik]) { var lv = acak(level); for (var i = 0; i < n; i++) out.push(itemGen(topik, lv[i % lv.length])); return out; }
+    // Pembuat otomatis untuk deret dan perbandingan hanya ada di level Medium
+    var gen = SEBAGIAN_GEN[topik] && level.indexOf(1) >= 0 ? Math.floor(n / (level.length + 1)) : 0;
+    pilihBank(topik, n - gen, kecuali, level).forEach(function (id) { out.push(itemBank(id)); });
+    while (gen-- > 0) out.push(itemGen(topik, 1));
     return out;
   }
-  function itemsLatihan(topik, n) {
+  function itemsLatihan(topik, n, level) {
     var items = [];
     if (topik === 'ulang') {
       var ids = S.salah.slice(0, n);
@@ -283,18 +286,18 @@
       n -= items.length;
       daftar = topikTerlemah(null, 2).concat(FOKUS).filter(function (t, i, a) { return a.indexOf(t) === i; });
     }
-    else return itemsTopik(topik, n);
+    else return acak(itemsTopik(topik, n, null, level));
     if (topik !== 'campur' && topik !== 'terlemah') daftar = acak(daftar);
     var per = {};
     for (var i = 0; i < n; i++) { var t = daftar[i % daftar.length]; per[t] = (per[t] || 0) + 1; }
-    Object.keys(per).forEach(function (t) { items = items.concat(itemsTopik(t, per[t], kecuali)); });
+    Object.keys(per).forEach(function (t) { items = items.concat(itemsTopik(t, per[t], kecuali, level)); });
     return acak(items);
   }
   function itemsTryout(mode) {
     var K = KOMPOSISI[mode], items = [];
     ['TWK', 'TIU', 'TKP'].forEach(function (sub) {
       var bagian = [];
-      Object.keys(K[sub]).forEach(function (t) { bagian = bagian.concat(itemsTopik(t, K[sub][t])); });
+      Object.keys(K[sub]).forEach(function (t) { bagian = bagian.concat(itemsTopik(t, K[sub][t], null, LEVEL_UJIAN)); });
       items = items.concat(acak(bagian));
     });
     return items;
@@ -308,9 +311,10 @@
   function isiFigur(fig) {
     var g = fig.gambar;
     if (fig.pola === 'matriks') {
-      var s = '<div class="fig-matriks" role="img" aria-label="Matriks tiga kali tiga dengan satu kotak kosong di kanan bawah">';
-      g.forEach(function (f, i) { s += '<div class="sel">' + Gen.svg(f, 'Kotak ' + (i + 1)) + '</div>'; });
-      return s + '<div class="sel kosong" aria-hidden="true">?</div></div>';
+      var n = fig.kosong === undefined ? 8 : fig.kosong;
+      var kotak = g.map(function (f, i) { return '<div class="sel">' + Gen.svg(f, 'Kotak ' + (i < n ? i + 1 : i + 2)) + '</div>'; });
+      kotak.splice(n, 0, '<div class="sel kosong" aria-hidden="true">?</div>');
+      return '<div class="fig-matriks" role="img" aria-label="Matriks tiga kali tiga, kotak ke-' + (n + 1) + ' kosong">' + kotak.join('') + '</div>';
     }
     if (fig.pola === 'analogi') {
       return '<div class="fig-soal"><div class="sel">' + Gen.svg(g[0], 'Gambar pertama') + '</div><span class="panah-ke" aria-hidden="true">→</span><div class="sel">' + Gen.svg(g[1], 'Gambar kedua') + '</div><span class="panah-ke" aria-hidden="true">sama seperti</span><div class="sel">' + Gen.svg(g[2], 'Gambar ketiga') + '</div><span class="panah-ke" aria-hidden="true">→ ?</span></div>';
@@ -343,7 +347,7 @@
   }
 
   function labelTes(q) {
-    return '<span class="label-tes tes-' + q.subtes + '">' + Tokoh.kepala(q.subtes) + '<span>' + q.subtes + ': ' + esc(namaTopik(q.topik)) + '</span>' + (BARU26.indexOf(q.topik) >= 0 ? ' <span class="tag26">Fokus 2026</span>' : '') + '</span>';
+    return '<span class="label-tes tes-' + q.subtes + '">' + Tokoh.kepala(q.subtes) + '<span>' + q.subtes + ': ' + esc(namaTopik(q.topik)) + '</span>' + (LEVEL[q.level] ? ' <span class="lencana netral">' + LEVEL[q.level] + '</span>' : '') + (BARU26.indexOf(q.topik) >= 0 ? ' <span class="tag26">Fokus 2026</span>' : '') + '</span>';
   }
   var POLA_TKP = {
     5: 'Menuntaskan inti masalah saat itu juga, sesuai aturan, dan memikirkan orang lain atau perbaikan ke depan.',
@@ -707,6 +711,8 @@
     h += '<button class="btn btn-dua" data-act="latihan" data-topik="campur">Campuran semua tes</button>';
     h += '<button class="btn btn-dua" data-act="latihan" data-topik="terlemah">Topik terlemahku</button>';
     h += '<button class="btn btn-dua" data-act="latihan" data-topik="ulang"' + (S.salah.length ? '' : ' disabled') + '>Ulangi yang salah (' + S.salah.length + ')</button><a class="btn btn-tenang" href="#/log">Buka log kesalahan</a></div>';
+    var lv = LEVEL[S.set.level] ? S.set.level : 0;
+    h += '<p class="label-sesi" id="l-level">Tingkat soal</p><div class="seg" role="group" aria-labelledby="l-level">' + [0, 1, 2, 3].map(function (x) { return '<button data-act="set-level" data-v="' + x + '" aria-pressed="' + (x === lv) + '">' + (LEVEL[x] || 'Semua') + '</button>'; }).join('') + '</div>';
     h += '<div class="field" style="margin:14px 0 0"><label for="n-latihan">Jumlah soal per sesi</label><select id="n-latihan" data-act="n-latihan">' + [5, 10, 15, 20].map(function (x) { return '<option value="' + x + '"' + (x === n ? ' selected' : '') + '>' + x + ' soal</option>'; }).join('') + '</select></div></div>';
     ['TWK', 'TIU', 'TKP'].forEach(function (sub) {
       h += '<div class="blok blok-tes tes-' + sub + '"><div class="blok-kepala"><h2>' + Tokoh.kepala(sub) + sub + '</h2><button class="btn btn-tenang btn-kecil" data-act="latihan" data-topik="campur-' + sub.toLowerCase() + '">Campur ' + sub + '</button></div><div class="chips">';
@@ -716,7 +722,7 @@
       });
       h += '</div></div>';
     });
-    h += '<p class="catatan">Persen di samping topik adalah akurasimu. Tanda 2026: bentuk soalnya baru atau ditekankan di kisi-kisi 2026. Soal figural serta sebagian deret dan perbandingan kuantitatif dibuat otomatis, jadi tidak pernah habis.</p>';
+    h += '<p class="catatan">Persen di samping topik adalah akurasimu. Tanda 2026: bentuk soalnya baru atau ditekankan di kisi-kisi 2026. Soal figural serta sebagian deret dan perbandingan kuantitatif dibuat otomatis, jadi tidak pernah habis. Medium kira-kira setara soal ujian yang umum, Hard butuh beberapa langkah, Extra di atas tes asli. Tingkat ditentukan app ini, bukan aturan resmi.</p>';
     return h;
   }
   function ukuranSesi() { return '110 soal, ' + (S.set.tanpaBatas ? 'tanpa batas waktu' : KOMPOSISI.penuh[S.set.waktu130 ? 'menitKhusus' : 'menit'] + ' menit'); }
@@ -768,8 +774,8 @@
   }
 
   /* Latihan */
-  function mulaiLatihan(topik, n, dari) {
-    var items = itemsLatihan(topik, n);
+  function mulaiLatihan(topik, n, dari, level) {
+    var items = itemsLatihan(topik, n, level || LEVEL_UJIAN);
     if (!items.length) { toast('Belum ada soal salah yang perlu diulang.'); return; }
     sesi = { jenis: 'latihan', topik: topik, items: items, i: 0, jawab: [], dari: dari, tgl: hariIni() };
     go('#/latihan');
@@ -1173,7 +1179,8 @@
     if (a === 'buka-kartu') { sesi.buka = true; vKartuMain(); var bk = main.querySelector('[data-act="nilai-kartu"]'); if (bk) bk.focus(); return; }
     if (a === 'nilai-kartu') return nilaiKartu(+el.getAttribute('data-q'));
     if (a === 'tab-soal') return go(el.getAttribute('data-tab') === 'tryout' ? '#/soal/tryout' : '#/soal');
-    if (a === 'latihan') return mulaiLatihan(el.getAttribute('data-topik'), S.set.nLatihan || 10, null);
+    if (a === 'latihan') return mulaiLatihan(el.getAttribute('data-topik'), S.set.nLatihan || 10, null, LEVEL[S.set.level] ? [S.set.level] : SEMUA_LEVEL);
+    if (a === 'set-level') { S.set.level = +el.getAttribute('data-v'); simpan(); vSoal([]); main.querySelector('[data-act="set-level"][aria-pressed="true"]').focus(); return; }
     if (a === 'lanjut-latihan') { sesi.i++; return rute(); }
     if (a === 'keluar-latihan') { sesi = null; return; }
     if (a === 'mulai-tryout') return mulaiTryout(el.getAttribute('data-mode'), tugasTryout(el.getAttribute('data-mode')));

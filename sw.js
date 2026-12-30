@@ -1,7 +1,7 @@
 /* Service worker: simpan semua file app supaya bisa dipakai offline.
    Ganti VERSI setiap kali isi app berubah. Awalan 'temanskd-' wajib: situs lain di domain github.io yang sama
    berbagi tempat simpan, jadi hanya simpanan berawalan ini yang boleh dihapus. */
-var VERSI = 'temanskd-v7';
+var VERSI = 'temanskd-v8';
 // Halaman utama disimpan sebagai './', bukan 'index.html': Cloudflare mengalihkan /index.html ke /,
 // dan browser menolak jawaban hasil pengalihan untuk membuka halaman.
 var FILE = [
@@ -24,18 +24,21 @@ self.addEventListener('activate', function (e) {
     return Promise.all(ks.filter(function (k) { return k.indexOf('temanskd-') === 0 && k !== VERSI; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
-/* Jaringan dulu supaya materi terbaru langsung masuk; kalau offline, pakai simpanan. */
+/* Jaringan dulu supaya materi terbaru langsung masuk. Kalau offline, atau belum ada jawaban setelah 4 detik, pakai simpanan. */
+var BATAS_MS = 4000;
 self.addEventListener('fetch', function (e) {
   var u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin || /\.apk$/.test(u.pathname)) return; // APK tidak perlu disimpan di HP dua kali
-  e.respondWith(
-    fetch(e.request).then(function (r) {
-      if (r && r.ok) { var salin = r.clone(); caches.open(VERSI).then(function (c) { c.put(e.request, salin); }); }
-      return r;
-    }).catch(function () {
-      return caches.open(VERSI).then(function (c) {
-        return c.match(e.request, { ignoreSearch: true }).then(function (m) { return m || c.match('./'); });
-      });
-    })
-  );
+  var jaringan = fetch(e.request).then(function (r) {
+    if (r && r.ok) { var salin = r.clone(); caches.open(VERSI).then(function (c) { c.put(e.request, salin); }); }
+    return r;
+  });
+  function simpanan() { return caches.open(VERSI).then(function (c) { return c.match(e.request, { ignoreSearch: true }); }); }
+  e.respondWith(new Promise(function (selesai) {
+    var waktu = setTimeout(function () { simpanan().then(function (m) { if (m) selesai(m); }); }, BATAS_MS);
+    jaringan.then(function (r) { clearTimeout(waktu); selesai(r); }, function () {
+      clearTimeout(waktu);
+      simpanan().then(function (m) { return m || caches.match('./'); }).then(function (m) { selesai(m || Response.error()); });
+    });
+  }));
 });
