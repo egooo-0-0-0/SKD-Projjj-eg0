@@ -35,8 +35,7 @@
   {
    "minggu": 1,
    "s1": [
-    "sl:peta-skd",
-    "sl:cara-belajar"
+    "sl:peta-skd"
    ],
    "s2": [
     "to:mini"
@@ -61,7 +60,7 @@
     "lt:pilar-negara:10"
    ],
    "s2": [
-    "sl:numerik",
+    "sl:berhitung",
     "lt:berhitung:10"
    ]
   },
@@ -69,17 +68,18 @@
    "minggu": 1,
    "s1": [
     "sl:tkp-dasar",
+    "sl:pelayanan-publik",
     "lt:pelayanan-publik:10"
    ],
    "s2": [
-    "lt:deret:10",
-    "kt:20"
+    "sl:deret",
+    "lt:deret:10"
    ]
   },
   {
    "minggu": 1,
    "s1": [
-    "sl:nkri-bti",
+    "sl:nkri",
     "lt:pilar-negara:10"
    ],
    "s2": [
@@ -91,53 +91,44 @@
    "minggu": 1,
    "s1": [
     "kt:30",
-    "sl:pola-asli"
+    "sl:bhinneka"
    ],
    "s2": [
     "rv",
-    "lt:fokus:10"
+    "sl:jejaring-kerja",
+    "lt:jejaring-kerja:10"
    ]
   },
   {
    "minggu": 1,
    "s1": [
-    "sl:nib",
+    "sl:nasionalisme",
     "lt:nasionalisme:10"
    ],
    "s2": [
+    "sl:perbandingan",
     "lt:perbandingan-kuantitatif:10"
    ]
   },
   {
    "minggu": 2,
    "s1": [
-    "lt:integritas:10",
-    "kt:20"
+    "sl:integritas",
+    "lt:integritas:10"
    ],
    "s2": [
-    "sl:induktif-analitis",
+    "sl:analitis",
     "lt:analitis:10"
    ]
   },
   {
    "minggu": 2,
    "s1": [
-    "sl:sejarah",
+    "sl:bela-negara",
     "lt:bela-negara:10"
    ],
    "s2": [
-    "sl:tkp-aspek",
-    "lt:jejaring-kerja:10"
-   ]
-  },
-  {
-   "minggu": 2,
-   "s1": [
-    "kt:20",
-    "sl:literasi-data",
-    "lt:soal-cerita:10"
-   ],
-   "s2": [
+    "sl:sosial-budaya",
     "lt:sosial-budaya:10"
    ]
   },
@@ -145,18 +136,31 @@
    "minggu": 2,
    "s1": [
     "kt:20",
-    "sl:konstitusi",
-    "lt:pilar-negara:10"
+    "sl:bahasa",
+    "lt:bahasa:10"
    ],
    "s2": [
+    "sl:induktif",
     "lt:induktif:10"
    ]
   },
   {
    "minggu": 2,
    "s1": [
-    "sl:bahasa",
-    "lt:bahasa:10"
+    "sl:adaptasi-tik",
+    "lt:adaptasi-tik:10"
+   ],
+   "s2": [
+    "sl:figural-serial",
+    "lt:figural-serial:10"
+   ]
+  },
+  {
+   "minggu": 2,
+   "s1": [
+    "kt:20",
+    "sl:profesionalisme",
+    "lt:profesionalisme:10"
    ],
    "s2": [
     "lt:induktif:10",
@@ -176,16 +180,17 @@
    "minggu": 2,
    "s1": [
     "kt:20",
-    "lt:adaptasi-tik:10"
+    "sl:anti-radikalisme",
+    "lt:anti-radikalisme:10"
    ],
    "s2": [
-    "lt:profesionalisme:10"
+    "lt:fokus:10"
    ]
   },
   {
    "minggu": 3,
    "s1": [
-    "sl:figural",
+    "sl:figural-matriks",
     "lt:figural-matriks:10"
    ],
    "s2": [
@@ -195,8 +200,8 @@
   {
    "minggu": 3,
    "s1": [
-    "lt:anti-radikalisme:10",
-    "kt:20"
+    "kt:20",
+    "lt:bahasa:10"
    ],
    "s2": [
     "lt:figural-matriks:10"
@@ -205,12 +210,11 @@
   {
    "minggu": 3,
    "s1": [
-    "sl:ketatanegaraan",
-    "lt:campur-twk:15"
+    "sl:figural-analogi",
+    "lt:figural-analogi:10"
    ],
    "s2": [
-    "lt:figural-analogi:10",
-    "lt:deret:10"
+    "lt:campur-twk:15"
    ]
   },
   {

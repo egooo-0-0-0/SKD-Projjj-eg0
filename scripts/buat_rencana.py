@@ -16,26 +16,27 @@ import json
 from pathlib import Path
 
 H = [
+    # Semua bab harus ada di 17 hari pertama, karena hari itu tidak pernah dilepas saat rencana dipendekkan (lihat LEPAS di assets/skd.js)
     # Minggu 1: fondasi
-    (["sl:peta-skd", "sl:cara-belajar"], ["to:mini"]),
+    (["sl:peta-skd"], ["to:mini"]),
     (["sl:pancasila", "lt:pilar-negara:10"], ["sl:silogisme", "lt:silogisme:10"]),
-    (["kt:20", "sl:uud", "lt:pilar-negara:10"], ["sl:numerik", "lt:berhitung:10"]),
-    (["sl:tkp-dasar", "lt:pelayanan-publik:10"], ["lt:deret:10", "kt:20"]),
-    (["sl:nkri-bti", "lt:pilar-negara:10"], ["sl:soal-cerita", "lt:soal-cerita:10"]),
-    (["kt:30", "sl:pola-asli"], ["rv", "lt:fokus:10"]),
-    (["sl:nib", "lt:nasionalisme:10"], ["lt:perbandingan-kuantitatif:10"]),
+    (["kt:20", "sl:uud", "lt:pilar-negara:10"], ["sl:berhitung", "lt:berhitung:10"]),
+    (["sl:tkp-dasar", "sl:pelayanan-publik", "lt:pelayanan-publik:10"], ["sl:deret", "lt:deret:10"]),
+    (["sl:nkri", "lt:pilar-negara:10"], ["sl:soal-cerita", "lt:soal-cerita:10"]),
+    (["kt:30", "sl:bhinneka"], ["rv", "sl:jejaring-kerja", "lt:jejaring-kerja:10"]),
+    (["sl:nasionalisme", "lt:nasionalisme:10"], ["sl:perbandingan", "lt:perbandingan-kuantitatif:10"]),
     # Minggu 2: perluas
-    (["lt:integritas:10", "kt:20"], ["sl:induktif-analitis", "lt:analitis:10"]),
-    (["sl:sejarah", "lt:bela-negara:10"], ["sl:tkp-aspek", "lt:jejaring-kerja:10"]),
-    (["kt:20", "sl:literasi-data", "lt:soal-cerita:10"], ["lt:sosial-budaya:10"]),
-    (["kt:20", "sl:konstitusi", "lt:pilar-negara:10"], ["lt:induktif:10"]),
-    (["sl:bahasa", "lt:bahasa:10"], ["lt:induktif:10", "lt:silogisme:10"]),
+    (["sl:integritas", "lt:integritas:10"], ["sl:analitis", "lt:analitis:10"]),
+    (["sl:bela-negara", "lt:bela-negara:10"], ["sl:sosial-budaya", "lt:sosial-budaya:10"]),
+    (["kt:20", "sl:bahasa", "lt:bahasa:10"], ["sl:induktif", "lt:induktif:10"]),
+    (["sl:adaptasi-tik", "lt:adaptasi-tik:10"], ["sl:figural-serial", "lt:figural-serial:10"]),
+    (["kt:20", "sl:profesionalisme", "lt:profesionalisme:10"], ["lt:induktif:10", "lt:silogisme:10"]),
     (["to:sesi-1"], ["rv"]),
-    (["kt:20", "lt:adaptasi-tik:10"], ["lt:profesionalisme:10"]),
+    (["kt:20", "sl:anti-radikalisme", "lt:anti-radikalisme:10"], ["lt:fokus:10"]),
     # Minggu 3: figural dan campuran
-    (["sl:figural", "lt:figural-matriks:10"], ["lt:fokus:15"]),
-    (["lt:anti-radikalisme:10", "kt:20"], ["lt:figural-matriks:10"]),
-    (["sl:ketatanegaraan", "lt:campur-twk:15"], ["lt:figural-analogi:10", "lt:deret:10"]),
+    (["sl:figural-matriks", "lt:figural-matriks:10"], ["lt:fokus:15"]),
+    (["kt:20", "lt:bahasa:10"], ["lt:figural-matriks:10"]),
+    (["sl:figural-analogi", "lt:figural-analogi:10"], ["lt:campur-twk:15"]),
     (["kt:20", "lt:terlemah:15"], ["lt:analitis:10"]),
     (["to:sesi-2"], ["rv"]),
     (["kt:30"], ["lt:analitis:10", "lt:soal-cerita:10"]),

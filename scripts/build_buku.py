@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Menyusun buku/Buku-Materi-SKD-2026.pdf dari data/materi.json, data/kartu.json, dan data/rencana.json.
+"""Menyusun buku/Buku-Materi-SKD-2026.pdf dari data/materi.json dan data/kartu.json.
 
 Ukuran halaman 100 x 178 mm (rasio layar ponsel), jadi nyaman dibaca di HP tanpa zoom
 dan tetap bisa dicetak (dua halaman per lembar A4). Dua kali render: render pertama
@@ -23,7 +23,6 @@ OUT = ROOT / "buku" / "Buku-Materi-SKD-2026.pdf"
 FONT = (ROOT / "assets" / "fonts").as_uri()
 M = json.loads((ROOT / "data" / "materi.json").read_text(encoding="utf-8"))
 K = json.loads((ROOT / "data" / "kartu.json").read_text(encoding="utf-8"))
-R = json.loads((ROOT / "data" / "rencana.json").read_text(encoding="utf-8"))
 e = html.escape
 
 CSS = """
@@ -101,9 +100,9 @@ def susun(halaman):
           " Soal dan ringkasan ditulis baru.</p></section>")
     h += "<section class='hal'><h2 class='bagian'>Cara memakai buku ini</h2>"
     h += poin([
-        "Baca satu bab dalam sekali duduk, 5–8 menit. Konsep besarnya ada di awal tiap bagian.",
+        "Tiap bab mengikuti satu materi di kisi-kisi dan dibuka dengan bunyi resminya. Baca satu bab dalam sekali duduk, 5–8 menit.",
         "Setelah membaca, langsung kerjakan latihan topik itu di app. Menjawab soal membuat ingatan lebih awet daripada membaca ulang.",
-        "Lampiran A berisi semua kartu hafalan. Tutup kolom kanan dengan jari, tebak, lalu buka.",
+        "Lampiran berisi semua kartu hafalan. Tutup kolom kanan dengan jari, tebak, lalu buka.",
         "Isi buku ini sama dengan slide di menu Materi pada app, jadi kamu bisa berpindah kapan saja.",
     ])
     h += "<h2 class='bagian' style='margin-top:6mm'>Daftar isi</h2><ul class='toc'>"
@@ -114,7 +113,7 @@ def susun(halaman):
             sebelum = b["subtes"]
         n = halaman.get(f"bab-{i}", "")
         h += f"<li><span class='t'>{i}. {e(b['judul'])}</span><span class='n'>{n}</span></li>"
-    for key, judul in (("lamp-a", "Lampiran A. Kartu hafalan"), ("lamp-b", "Lampiran B. Rencana 6 minggu"), ("lamp-c", "Sumber")):
+    for key, judul in (("lamp-a", "Lampiran: kartu hafalan"), ("lamp-c", "Sumber")):
         h += f"<li><span class='t'>{judul}</span><span class='n'>{halaman.get(key, '')}</span></li>"
     h += "</ul></section>"
 
@@ -138,15 +137,12 @@ def susun(halaman):
             h += "</div>"
         h += "</section>"
 
-    h += "<section class='bab'><p class='bab-no'>LAMPIRAN A</p><h2>Kartu hafalan</h2><p class='ringkas'>Tutup kolom kanan, tebak, lalu buka.</p>"
+    h += "<section class='bab'><p class='bab-no'>LAMPIRAN</p><h2>Kartu hafalan</h2><p class='ringkas'>Tutup kolom kanan, tebak, lalu buka.</p>"
     for d in K["dek"]:
         rows = [[k["depan"], k["belakang"]] for k in K["kartu"] if k["dek"] == d["id"]]
         h += f"<h3 class='dek'>{e(d['judul'])}</h3>" + tabel({"kepala": ["Pertanyaan", "Jawaban"], "baris": rows}, "kartu-tabel")
     h += "</section>"
-    h += "<section class='bab'><p class='bab-no'>LAMPIRAN B</p><h2>Rencana 6 minggu</h2><p class='ringkas'>Dua sesi pendek per hari. Rincian harian ada di app, menu Hari ini.</p>"
-    h += tabel({"kepala": ["Minggu", "Fokus"], "baris": [[f"{w['n']}. {w['judul']}", w["fokus"]] for w in R["minggu"]]})
-    h += "<p class='catatan'>Setelah minggu ke-6, app memberi tugas pemeliharaan (tryout dan topik terlemah) sampai sehari sebelum SKD.</p></section>"
-    h += "<section class='bab'><p class='bab-no'>SUMBER</p><h2>Sumber</h2><p class='ringkas'>Rujukan materi dan cara belajar.</p><ul>"
+    h += "<section class='bab'><p class='bab-no'>SUMBER</p><h2>Sumber</h2><p class='ringkas'>Rujukan kisi-kisi dan materi.</p><ul>"
     for s in M["sumber"]:
         h += f"<li>{e(s['judul'])}" + (f"<br><span class='catatan'>{e(s['url'])}</span>" if s['url'] else "") + "</li>"
     h += "</ul></section></body></html>"
@@ -173,7 +169,7 @@ def cari_halaman(pdf):
             if f"BAB {i} |" in t and n > 2:
                 hasil[f"bab-{i}"] = n
                 break
-    for key, kata in (("lamp-a", "LAMPIRAN A"), ("lamp-b", "LAMPIRAN B"), ("lamp-c", "SUMBER")):
+    for key, kata in (("lamp-a", "LAMPIRAN"), ("lamp-c", "SUMBER")):
         for n, t in enumerate(teks, 1):
             if t.strip().startswith(kata) or f" {kata} " in f" {t} "[:60]:
                 hasil[key] = n
@@ -192,7 +188,7 @@ with sync_playwright() as p:
     render(pg, susun(halaman), OUT)
     halaman2, total = cari_halaman(OUT)
     b.close()
-kurang = [k for k in [f"bab-{i}" for i in range(1, len(M["bab"]) + 1)] + ["lamp-a", "lamp-b", "lamp-c"] if k not in halaman2]
+kurang = [k for k in [f"bab-{i}" for i in range(1, len(M["bab"]) + 1)] + ["lamp-a", "lamp-c"] if k not in halaman2]
 if halaman != halaman2 or kurang:
     print("PERINGATAN: nomor halaman daftar isi bergeser atau tidak ditemukan:", kurang or (halaman, halaman2))
 print(f"OK: {OUT.relative_to(ROOT)}, {total} halaman, {OUT.stat().st_size // 1024} KB")

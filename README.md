@@ -8,8 +8,8 @@ dan dipakai offline setelah sekali dibuka. Bukan situs resmi pemerintah. Pegang 
 | Menu | Isi |
 | --- | --- |
 | Hari ini | Latihan 5 atau 10 menit, hitung mundur ujian, rencana belajar 6 minggu dengan dua sesi pendek per hari, timer fokus. Rencana mulai dari hari pertama orang membuka web dan memendek sendiri kalau ujiannya kurang dari 6 minggu lagi. |
-| Materi | 19 bab (100 slide) TWK, TIU, TKP, dan strategi. Tiap bab diakhiri uji diri 5 soal. Ada buku PDF. |
-| Kartu | 121 kartu hafalan dengan jadwal ulang SM-2. |
+| Materi | 26 bab (121 slide) yang mengikuti 21 materi di kisi-kisi KepmenPANRB 674/2026. Tiap bab diakhiri uji diri 5 soal. Ada buku PDF. |
+| Kartu | 102 kartu hafalan dengan jadwal ulang SM-2. |
 | Soal, mode santai | 556 soal (TWK 222, TIU 161, TKP 173) dengan pembahasan langsung, ditambah soal figural, deret, dan perbandingan yang dibuat otomatis. |
 | Soal, mode CAT | 5 sesi tryout tetap (550 soal terpisah), tryout penuh acak 110 soal / 100 menit, dan mini 37 soal / 34 menit. |
 | Log kesalahan | Terisi sendiri dari jawaban salah, ragu, dan tebakan. |
@@ -18,8 +18,8 @@ dan dipakai offline setelah sekali dibuka. Bukan situs resmi pemerintah. Pegang 
 Progres disimpan di `localStorage` browser (kunci `temanskd`) dan tidak dikirim ke mana pun.
 
 Ambang batas (di `assets/skd.js`): umum TWK 65, TIU 80, TKP 166; cum laude dan diaspora total 311 dan TIU 85;
-disabilitas dan putra/putri Papua total 286 dan TIU 60. Angkanya dari ringkasan media tentang KepmenPANRB 674/2026,
-jadi cocokkan dengan pengumuman resmi.
+disabilitas dan putra/putri Papua total 286 dan TIU 60. Angkanya dari Lampiran II KepmenPANRB 674/2026;
+tetap cek pengumuman resmi kalau ada perubahan.
 
 ## Tampilan
 

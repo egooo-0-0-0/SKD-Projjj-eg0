@@ -12,7 +12,7 @@ for (const [nama, viewport] of [['HP 390x844', HP], ['desktop 1280x800', PC]]) f
     }
   });
 }
-skenario('19 bab dan semua slide terbuka', async (a) => {
+skenario('Semua bab dan semua slide terbuka', async (a) => {
   await a.buka();
   for (const b of materi) for (let i = 0; i <= b.slide.length; i++) {
     await a.p.evaluate((h) => { location.hash = h; }, `#/materi/${b.id}/${i}`);
