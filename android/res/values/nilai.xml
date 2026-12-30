@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nama">Teman SKD</string>
+    <color name="latar">#EEF5FF</color>
+    <color name="ikon_latar">#FFD24A</color>
+    <style name="Tema" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/latar</item>
+        <item name="android:colorAccent">#2447D6</item>
+    </style>
+</resources>

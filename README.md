@@ -33,10 +33,18 @@ Warna diatur lewat variabel di awal `assets/app.css`; kontrasnya diuji otomatis.
 - Cloudflare Workers: `npx wrangler deploy`, dengan setelan di `wrangler.jsonc`. Hanya app yang diunggah, daftarnya di `.assetsignore`.
   Lewat dashboard: sambungkan repo ini, kosongkan build command, isi deploy command `npx wrangler deploy`.
 
+## Aplikasi Android
+
+`scripts/build_apk.sh keluaran.apk` menyusun APK dari `android/` dan isi web. Syaratnya ditulis di awal skrip.
+Aplikasi membuka alamat Cloudflare supaya isinya ikut terbaru. Kalau gagal dibuka, dipakai isi yang dibawa APK.
+Jadi perubahan soal atau materi cukup di-push; APK baru hanya perlu kalau isi `android/` berubah.
+Berkas kunci tanda tangan tidak ada di repo. Tanpa kunci yang sama, APK baru tidak bisa memperbarui yang sudah terpasang.
+
 ## Isi repo
 
 - `index.html`, `assets/app.css`, `assets/app.js`: app satu halaman.
 - `assets/skd.js`: skor, ambang batas, SM-2, pemendekan rencana. `assets/gen.js`: soal otomatis. `assets/tokoh.js`: tokoh.
+- `android/`: pembungkus Android.
 - `data/`: bank soal, sesi tryout, materi, kartu, rencana. `buku/`: buku PDF.
 
 ## Mengubah isi

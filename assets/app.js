@@ -79,6 +79,7 @@
     if (S.set.teks) el.setAttribute('data-teks', S.set.teks); else el.removeAttribute('data-teks');
     var gelap = temaGelap(), t = document.querySelector('.tombol-tema');
     document.querySelector('meta[name="theme-color"]').setAttribute('content', getComputedStyle(el).getPropertyValue('--kertas').trim());
+    if (window.AndroidSKD) window.AndroidSKD.warna(document.querySelector('meta[name="theme-color"]').getAttribute('content'));
     t.setAttribute('aria-label', gelap ? 'Ganti ke tema terang' : 'Ganti ke tema gelap');
   }
   function temaGelap() { return S.set.tema === 'gelap' || (S.set.tema === 'otomatis' && window.matchMedia('(prefers-color-scheme: dark)').matches); }
@@ -1187,6 +1188,7 @@
     if (a === 'set-teks') { S.set.teks = el.getAttribute('data-v'); simpan(); terapkanTampilan(); return vProgres(); }
     if (a === 'set-fokus') { S.set.fokus = +el.getAttribute('data-v'); simpan(); return vProgres(); }
     if (a === 'ekspor') {
+      if (window.AndroidSKD) return window.AndroidSKD.simpan('progres-teman-skd-' + hariIni() + '.json', JSON.stringify(S));
       var blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
       var url = URL.createObjectURL(blob), link = document.createElement('a');
       link.href = url; link.download = 'progres-teman-skd-' + hariIni() + '.json'; document.body.appendChild(link); link.click(); link.remove();
@@ -1197,6 +1199,11 @@
       if (confirm('Hapus semua progres di browser ini? Ini tidak bisa dibatalkan. Ekspor dulu kalau ingin menyimpan cadangan.')) { localStorage.removeItem(KEY); S = muat(); terapkanTampilan(); toast('Semua progres dihapus.'); vProgres(); }
       return;
     }
+  });
+  // Di aplikasi Android, tautan unduh ditangani aplikasinya (android/src).
+  if (window.AndroidSKD) document.addEventListener('click', function (e) {
+    var el = e.target.closest('a[download][href^="buku/"]');
+    if (el) { e.preventDefault(); window.AndroidSKD.simpanBuku(el.getAttribute('href').slice(5)); }
   });
   document.addEventListener('change', function (e) {
     var el = e.target;
