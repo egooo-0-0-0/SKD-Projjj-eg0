@@ -13,10 +13,12 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.JsResult;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ServiceWorkerClient;
 import android.webkit.ServiceWorkerController;
 import android.webkit.SslErrorHandler;
@@ -50,6 +52,9 @@ public class Utama extends Activity {
     private static final String AWAL = "https://" + HOST + "/";
     private static final long BATAS_TUNGGU = 8000;
     private static final int MINTA_SIMPAN = 1, MINTA_BUKA = 2;
+    private static final long BATAS_ULANG = 20000;
+
+    private static long terakhirMati = -BATAS_ULANG;
 
     private final Handler utas = new Handler(Looper.getMainLooper());
     private final Runnable terlaluLama = this::pakaiLokal;
@@ -100,6 +105,7 @@ public class Utama extends Activity {
     }
 
     private void warnai(int warna) {
+        if (web == null) return;
         akar.setBackgroundColor(warna);
         web.setBackgroundColor(warna);
         boolean terang = Color.red(warna) * 0.299 + Color.green(warna) * 0.587 + Color.blue(warna) * 0.114 > 140;
@@ -112,9 +118,17 @@ public class Utama extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(tanda);
     }
 
+    private void buangWeb() {
+        utas.removeCallbacks(terlaluLama);
+        if (web == null) return;
+        akar.removeView(web);
+        web.destroy();
+        web = null;
+    }
+
     private void pakaiLokal() {
         utas.removeCallbacks(terlaluLama);
-        if (lokal) return;
+        if (lokal || web == null) return;
         lokal = true;
         web.stopLoading();
         web.loadUrl(AWAL);
@@ -193,6 +207,19 @@ public class Utama extends Activity {
         public void onReceivedSslError(WebView v, SslErrorHandler h, SslError e) {
             h.cancel();
             pakaiLokal();
+        }
+
+        /** Android bisa mematikan proses halaman, misalnya saat memori penuh. Tanpa ini aplikasinya ikut tertutup. */
+        @Override
+        public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+            buangWeb();
+            long kini = SystemClock.elapsedRealtime();
+            boolean berulang = kini - terakhirMati < BATAS_ULANG;
+            terakhirMati = kini;
+            if (berulang) pesan("Halaman gagal dibuka. Perbarui Android System WebView di Play Store, lalu coba lagi.");
+            else startActivity(new Intent(Utama.this, Utama.class));
+            finish();
+            return true;
         }
     }
 
@@ -299,33 +326,31 @@ public class Utama extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web.canGoBack()) web.goBack();
+        if (web != null && web.canGoBack()) web.goBack();
         else super.onBackPressed();
     }
 
     @Override
     protected void onSaveInstanceState(Bundle b) {
         super.onSaveInstanceState(b);
-        web.saveState(b);
+        if (web != null) web.saveState(b);
     }
 
     @Override
     protected void onPause() {
         super.onPause();
-        web.onPause();
+        if (web != null) web.onPause();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        web.onResume();
+        if (web != null) web.onResume();
     }
 
     @Override
     protected void onDestroy() {
-        utas.removeCallbacks(terlaluLama);
-        akar.removeView(web);
-        web.destroy();
+        buangWeb();
         super.onDestroy();
     }
 }
