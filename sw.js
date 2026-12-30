@@ -1,7 +1,7 @@
 /* Service worker: simpan semua file app supaya bisa dipakai offline.
    Ganti VERSI setiap kali isi app berubah. Awalan 'temanskd-' wajib: situs lain di domain github.io yang sama
    berbagi tempat simpan, jadi hanya simpanan berawalan ini yang boleh dihapus. */
-var VERSI = 'temanskd-v6';
+var VERSI = 'temanskd-v7';
 // Halaman utama disimpan sebagai './', bukan 'index.html': Cloudflare mengalihkan /index.html ke /,
 // dan browser menolak jawaban hasil pengalihan untuk membuka halaman.
 var FILE = [
@@ -26,7 +26,8 @@ self.addEventListener('activate', function (e) {
 });
 /* Jaringan dulu supaya materi terbaru langsung masuk; kalau offline, pakai simpanan. */
 self.addEventListener('fetch', function (e) {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  var u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin || /\.apk$/.test(u.pathname)) return; // APK tidak perlu disimpan di HP dua kali
   e.respondWith(
     fetch(e.request).then(function (r) {
       if (r && r.ok) { var salin = r.clone(); caches.open(VERSI).then(function (c) { c.put(e.request, salin); }); }

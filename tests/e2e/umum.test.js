@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const { bersamaan, skenario, assert, data, bank, HP, PC } = require('./bantu.js');
 const materi = data('materi.json').bab, rencana = data('rencana.json').hari;
 
@@ -75,6 +77,25 @@ skenario('rencana mengikuti hari mulai dan tanggal ujian tiap orang', { jam: '20
   await a.p.fill('#s-skd', '2027-02-21'); await a.ke('#/hari-ini'); await a.jumlah('.hari-bul', 41);
   await a.ke('#/progres'); await a.p.fill('#s-mulai', '2027-01-08'); await a.ke('#/hari-ini');
   await a.jumlah('.hari-bul', 42); await a.jumlah('.hari-bul.lewat', 2);
+});
+const UA_ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';
+const TOMBOL_APK = 'a[href="unduh/teman-skd.apk"]';
+skenario('tombol APK di browser Android bisa diunduh', { userAgent: UA_ANDROID }, async (a) => {
+  await a.buka(); await a.jumlah(TOMBOL_APK, 1); await a.tidakMeluber('unduh');
+  const [unduhan] = await Promise.all([a.p.waitForEvent('download'), a.klik(TOMBOL_APK)]);
+  assert.equal(unduhan.suggestedFilename(), 'teman-skd.apk');
+  const isi = fs.readFileSync(await unduhan.path());
+  assert.ok(isi.equals(fs.readFileSync(path.join(__dirname, '../../unduh/teman-skd.apk'))));
+  await a.ke('#/progres'); await a.jumlah(TOMBOL_APK, 1);
+});
+skenario('tombol APK: di komputer hanya di Progres', async (a) => {
+  await a.buka(); await a.p.waitForSelector('.papan'); await a.jumlah(TOMBOL_APK, 0);
+  await a.ke('#/progres'); await a.jumlah(TOMBOL_APK, 1);
+});
+skenario('tombol APK tidak muncul di dalam aplikasi', { userAgent: UA_ANDROID }, async (a) => {
+  await a.p.addInitScript(() => { window.AndroidSKD = { warna() {} }; });
+  await a.buka(); await a.p.waitForSelector('.papan'); await a.jumlah(TOMBOL_APK, 0);
+  await a.ke('#/progres'); await a.p.waitForSelector('#impor', { state: 'attached' }); await a.jumlah(TOMBOL_APK, 0);
 });
 skenario('target sentuh minimal 48px di HP', async (a) => {
   await a.buka();

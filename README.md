@@ -38,6 +38,7 @@ Warna diatur lewat variabel di awal `assets/app.css`; kontrasnya diuji otomatis.
 `scripts/build_apk.sh keluaran.apk` menyusun APK dari `android/` dan isi web. Syaratnya ditulis di awal skrip.
 Aplikasi membuka alamat Cloudflare supaya isinya ikut terbaru. Kalau gagal dibuka, dipakai isi yang dibawa APK.
 Jadi perubahan soal atau materi cukup di-push; APK baru hanya perlu kalau isi `android/` berubah.
+APK yang dibagikan ada di `unduh/teman-skd.apk`; kalau diganti, sesuaikan ukurannya di `htmlUnduhApk` (`assets/app.js`).
 Berkas kunci tanda tangan tidak ada di repo. Tanpa kunci yang sama, APK baru tidak bisa memperbarui yang sudah terpasang.
 
 ## Isi repo

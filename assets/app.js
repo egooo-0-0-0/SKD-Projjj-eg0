@@ -512,7 +512,15 @@
       h += '<div class="legenda"><span><i class="p"></i>Semua tugas selesai</span><span><i class="s"></i>Sebagian</span><span><i></i>Belum</span></div>';
       h += '<p class="catatan" style="margin-top:10px">Bolong sehari bukan masalah. Lanjutkan dari hari ini, jangan mengejar tugas yang terlewat.</p></section>';
     }
+    if (!window.AndroidSKD && /Android/.test(navigator.userAgent)) h += htmlUnduhApk();
     render(h + '</div>');
+  }
+  // Tidak ditampilkan di dalam aplikasinya sendiri.
+  function htmlUnduhApk() {
+    return '<section class="blok papan-penuh" aria-labelledby="h-apk"><div class="blok-kepala"><h2 id="h-apk">Aplikasi Android</h2><span class="ket">878 KB, Android 7 ke atas</span></div>'
+      + '<p style="margin-bottom:12px">Bisa dipakai tanpa internet sejak pertama kali dibuka.</p>'
+      + '<a class="btn btn-lebar" href="unduh/teman-skd.apk" download="teman-skd.apk">Unduh aplikasi (APK)</a>'
+      + '<p class="catatan" style="margin-top:12px">Aplikasi ini belum ada di Play Store, jadi Android akan meminta izin memasang dari browser. Sudah punya progres di sini? Ekspor dari menu Progres, lalu impor di aplikasi.</p></section>';
   }
   function lembarHari(t, hari) {
     var h = '<div class="lembar-hari" role="group" aria-label="Progres harian ' + hari.length + ' hari">';
@@ -1037,6 +1045,7 @@
     h += '<hr class="putus"><h3 style="margin-bottom:6px">Data progres</h3><p class="catatan" style="margin-bottom:12px">Progres hanya tersimpan di browser ini. Ekspor untuk cadangan atau pindah ke perangkat lain.</p>';
     h += '<div class="deret-btn"><button class="btn btn-dua" data-act="ekspor">Ekspor data</button><label class="btn btn-dua" for="impor">Impor data</label><input type="file" id="impor" accept="application/json" class="sr-only" data-act="impor"><button class="btn btn-tenang" data-act="hapus-semua">Hapus semua progres</button></div>';
     h += '<hr class="putus"><a href="#/tentang">Tentang app, sumber materi, dan cara kerja</a></section>';
+    if (!window.AndroidSKD) h += htmlUnduhApk();
     render(h);
     pasangGrafik(penuh);
     if (arg && arg[0] === 'atur') setTimeout(function () { var s = document.getElementById('s-skd'); if (s) { s.scrollIntoView({ block: 'center' }); s.focus({ preventScroll: true }); } }, 0);
