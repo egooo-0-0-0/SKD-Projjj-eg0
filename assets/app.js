@@ -26,8 +26,9 @@
   var BARU26 = FOKUS.concat(['perbandingan-kuantitatif']);
   var KOMPOSISI = Skd.KOMPOSISI, nilaiJawab = Skd.nilaiJawab;
   var KILAT = { 5: 5, 10: 9 }; // menit: jumlah soal
-  // Tingkat soal bank. Semua latihan mencampur ketiganya; tryout acak tidak memakai Extra karena tingkatnya di atas tes asli.
-  var LEVEL = { 1: 'Medium', 2: 'Hard', 3: 'Extra' }, SEMUA_LEVEL = [1, 2, 3], LEVEL_UJIAN = [1, 2];
+  // Tingkat soal bank: 1 Medium, 2 Hard, 3 Extra. Hanya untuk mengatur campuran soal, tidak ditampilkan.
+  // Semua latihan mencampur ketiganya; tryout acak tidak memakai Extra karena tingkatnya di atas tes asli.
+  var SEMUA_LEVEL = [1, 2, 3], LEVEL_UJIAN = [1, 2];
   var D = { bank: {}, perTopik: {}, sesi: [], sesiById: {}, materi: null, kartu: null, rencana: null };
   var S = muat();
   var sesi = null;
@@ -371,7 +372,7 @@
   }
 
   function labelTes(q) {
-    return '<span class="label-tes tes-' + q.subtes + '">' + Tokoh.kepala(q.subtes) + '<span>' + q.subtes + ': ' + esc(namaTopik(q.topik)) + '</span>' + (LEVEL[q.level] ? ' <span class="lencana netral">' + LEVEL[q.level] + '</span>' : '') + (BARU26.indexOf(q.topik) >= 0 ? ' <span class="tag26">Fokus 2026</span>' : '') + '</span>';
+    return '<span class="label-tes tes-' + q.subtes + '">' + Tokoh.kepala(q.subtes) + '<span>' + q.subtes + ': ' + esc(namaTopik(q.topik)) + '</span>' + (BARU26.indexOf(q.topik) >= 0 ? ' <span class="tag26">Fokus 2026</span>' : '') + '</span>';
   }
   var POLA_TKP = {
     5: 'Menuntaskan inti masalah saat itu juga, sesuai aturan, dan memikirkan orang lain atau perbaikan ke depan.',
@@ -744,7 +745,7 @@
       });
       h += '</div></div>';
     });
-    h += '<p class="catatan">Persen di samping topik adalah akurasimu. Tanda 2026: bentuk soalnya baru atau ditekankan di kisi-kisi 2026. Soal figural serta sebagian deret dan perbandingan kuantitatif dibuat otomatis, jadi tidak pernah habis. Tiap sesi mencampur tiga tingkat: Medium kira-kira setara soal ujian yang umum, Hard butuh beberapa langkah, Extra di atas tes asli. Tingkat ditentukan app ini, bukan aturan resmi.</p>';
+    h += '<p class="catatan">Persen di samping topik adalah akurasimu. Tanda 2026: bentuk soalnya baru atau ditekankan di kisi-kisi 2026. Soal figural serta sebagian deret dan perbandingan kuantitatif dibuat otomatis, jadi tidak pernah habis.</p>';
     return h;
   }
   function ukuranSesi() { return '110 soal, ' + (S.set.tanpaBatas ? 'tanpa batas waktu' : KOMPOSISI.penuh[S.set.waktu130 ? 'menitKhusus' : 'menit'] + ' menit'); }

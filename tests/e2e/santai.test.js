@@ -14,14 +14,28 @@ skenario('tiap topik 10 soal, campuran selalu memuat 3 tes', async (a) => {
   for (const n of [5, 10, 15]) { await mulai(a, 'campur', n); assert.equal(new Set(await a.latihan()).size, 3, 'campur ' + n); }
 });
 skenario('tingkat soal: tercampur merata, urutannya acak, paling banyak tiga beruntun', async (a) => {
+  // Tingkat tidak ditampilkan di app, jadi uji ini menitipkan tandanya di teks soal
+  await a.p.route('**/data/soal-t*.json', async (r) => {
+    const f = await (await r.fetch()).json();
+    f.soal.forEach((q) => { q.q += ' [L' + (q.level || 1) + ']'; });
+    await r.fulfill({ json: f });
+  });
+  await a.p.route('**/assets/gen.js*', async (r) => {
+    const body = await (await r.fetch()).text();
+    await r.fulfill({ contentType: 'text/javascript', body: body + ';(function () { var asli = Gen.buat; Gen.buat = function () { var g = asli.apply(Gen, arguments); g.q += " [L" + (g.level || 1) + "]"; return g; }; })();' });
+  });
   await a.buka('#/soal');
   assert.equal(await a.p.locator('[data-act=set-level]').count(), 0, 'tidak ada tombol tingkat');
+  assert.doesNotMatch(await a.teks('main'), /Medium|Hard|Extra/);
   const pola = new Set();
   for (const topik of ['silogisme', 'deret', 'figural-matriks', 'bahasa', 'anti-radikalisme', 'campur', 'campur-tiu']) {
     await mulai(a, topik, 10);
     const urut = [];
-    await a.latihan(async () => urut.push((await a.teks('.label-tes .lencana'))[0]));
-    for (const l of 'MHE') assert.ok(urut.filter((x) => x === l).length >= 2, topik + ' ' + urut.join(''));
+    await a.latihan(async () => {
+      urut.push((await a.teks('main')).match(/\[L(\d)\]/)[1]);
+      assert.doesNotMatch(await a.teks('main'), /Medium|Hard|Extra/, 'tingkat tidak ditampilkan');
+    });
+    for (const l of '123') assert.ok(urut.filter((x) => x === l).length >= 2, topik + ' ' + urut.join(''));
     assert.doesNotMatch(urut.join(''), /(.)\1\1\1/, topik);
     pola.add(urut.join(''));
   }
