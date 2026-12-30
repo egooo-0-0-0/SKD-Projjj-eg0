@@ -1,0 +1,8 @@
+# Hanya berkas app yang diunggah ke Cloudflare. Sisanya tidak ikut.
+/*
+!/index.html
+!/manifest.webmanifest
+!/sw.js
+!/assets
+!/buku
+!/data

@@ -27,6 +27,12 @@ Neo soft brutalism: garis tepi tebal, bayangan keras, sudut membulat. Tiga tokoh
 segi lima TWK, kotak TIU, lingkaran TKP. Font Gabarito dan Plus Jakarta Sans (SIL OFL, `assets/fonts/OFL.txt`).
 Warna diatur lewat variabel di awal `assets/app.css`; kontrasnya diuji otomatis. Tata letak diuji dari HP 320px sampai desktop, termasuk HP miring dan teks terbesar.
 
+## Terbit
+
+- GitHub Pages: terbit sendiri setiap push ke branch utama.
+- Cloudflare Workers: `npx wrangler deploy`, dengan setelan di `wrangler.jsonc`. Hanya app yang diunggah, daftarnya di `.assetsignore`.
+  Lewat dashboard: sambungkan repo ini, kosongkan build command, isi deploy command `npx wrangler deploy`.
+
 ## Isi repo
 
 - `index.html`, `assets/app.css`, `assets/app.js`: app satu halaman.

@@ -1,0 +1,9 @@
+{
+  // Deploy ke Cloudflare Workers sebagai situs statis: npx wrangler deploy
+  // "name" harus sama dengan nama Worker di dashboard Cloudflare.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "teman-skd",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": { "directory": "./" }
+}
