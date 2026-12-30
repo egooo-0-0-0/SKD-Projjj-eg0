@@ -10,7 +10,7 @@ dan dipakai offline setelah sekali dibuka. Bukan situs resmi pemerintah. Pegang 
 | Hari ini | Latihan 5 atau 10 menit, hitung mundur ujian, rencana belajar 6 minggu dengan dua sesi pendek per hari, timer fokus. Rencana mulai dari hari pertama orang membuka web dan memendek sendiri kalau ujiannya kurang dari 6 minggu lagi. |
 | Materi | 26 bab (121 slide) yang mengikuti 21 materi di kisi-kisi KepmenPANRB 674/2026. Tiap bab diakhiri uji diri 5 soal. Ada buku PDF. |
 | Kartu | 102 kartu hafalan dengan jadwal ulang SM-2. |
-| Soal, mode santai | 1.636 soal (TWK 522, TIU 581, TKP 533) dengan pembahasan langsung, ditambah soal figural, deret, dan perbandingan yang dibuat otomatis. Tiap sesi mencampur tingkat Medium, Hard, dan Extra. |
+| Soal, mode santai | 2.536 soal (TWK 772, TIU 931, TKP 833) dengan pembahasan langsung, ditambah soal figural, deret, dan perbandingan yang dibuat otomatis. Tiap sesi mencampur tingkat Medium, Hard, dan Extra. |
 | Soal, mode CAT | 5 sesi tryout tetap (550 soal terpisah), tryout penuh acak 110 soal / 100 menit, dan mini 37 soal / 34 menit. |
 | Log kesalahan | Terisi sendiri dari jawaban salah, ragu, dan tebakan. |
 | Progres | Grafik skor, akurasi per topik, tanggal ujian, tema, ukuran teks, ekspor/impor. |
@@ -52,7 +52,7 @@ Berkas kunci tanda tangan tidak ada di repo. Tanpa kunci yang sama, APK baru tid
 
 1. Soal: ubah `data/soal-*.json` atau `data/tryout/`, lalu `python3 scripts/cek_soal.py` dan `python3 scripts/cek_tryout.py`.
    TWK/TIU memakai `kunci` (indeks 0-4), TKP memakai `skor` (permutasi 1-5). Opsi diacak saat tampil.
-   `level`: 1 Medium (boleh tidak ditulis), 2 Hard, 3 Extra. Tiap topik minimal 20 soal per level. Tingkat ini penilaian penyusun, bukan aturan resmi.
+   `level`: 1 Medium (boleh tidak ditulis), 2 Hard, 3 Extra. Tiap topik minimal 35 soal per level. Tingkat ini penilaian penyusun, bukan aturan resmi.
    Kunci soal TIU baru dibuktikan lewat rumus di `scripts/bukti_tiu.json`; cara menulisnya ada di awal `scripts/cek_bukti_tiu.py`.
 2. Materi atau kartu: ubah JSON-nya, lalu `python3 scripts/build_buku.py` (butuh `playwright` dan `pypdf`).
 3. Rencana: ubah `scripts/buat_rencana.py`, lalu jalankan.

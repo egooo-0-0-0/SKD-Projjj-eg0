@@ -380,7 +380,7 @@ for sid, b in bukti.items():
         err(f"{sid}: {pesan}")
 
 # ---- Setiap topik punya cukup soal di setiap level ----
-MINIMAL = 20
+MINIMAL = 35
 for bank, subtes in ((twk, "TWK"), (tiu, "TIU"), (tkp, "TKP")):
     jumlah_level = collections.Counter((s["topik"], s.get("level", 1)) for s in bank.values())
     for topik in TOPIK[subtes]:
