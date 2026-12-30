@@ -13,18 +13,19 @@ skenario('tiap topik 10 soal, campuran selalu memuat 3 tes', async (a) => {
   for (const t of await a.p.$$eval('.chip[data-topik]', (e) => e.map((x) => x.dataset.topik))) { await mulai(a, t); assert.equal((await a.latihan()).length, 10, t); }
   for (const n of [5, 10, 15]) { await mulai(a, 'campur', n); assert.equal(new Set(await a.latihan()).size, 3, 'campur ' + n); }
 });
-skenario('tingkat soal: Medium, Hard, dan Extra hanya memuat tingkat yang dipilih', async (a) => {
+skenario('tingkat soal: tercampur merata, urutannya acak, paling banyak tiga beruntun', async (a) => {
   await a.buka('#/soal');
-  for (const nama of ['Medium', 'Hard', 'Extra']) {
-    await a.ke('#/soal'); await a.klik(`.seg >> text="${nama}"`);
-    for (const topik of ['silogisme', 'deret', 'figural-matriks', 'bahasa', 'anti-radikalisme', 'campur']) {
-      await mulai(a, topik, 5); await a.p.waitForSelector('.op');
-      const label = [];
-      await a.latihan(async () => label.push(await a.teks('.label-tes .lencana')));
-      assert.deepEqual(label, Array(5).fill(nama), topik);
-    }
+  assert.equal(await a.p.locator('[data-act=set-level]').count(), 0, 'tidak ada tombol tingkat');
+  const pola = new Set();
+  for (const topik of ['silogisme', 'deret', 'figural-matriks', 'bahasa', 'anti-radikalisme', 'campur', 'campur-tiu']) {
+    await mulai(a, topik, 10);
+    const urut = [];
+    await a.latihan(async () => urut.push((await a.teks('.label-tes .lencana'))[0]));
+    for (const l of 'MHE') assert.ok(urut.filter((x) => x === l).length >= 2, topik + ' ' + urut.join(''));
+    assert.doesNotMatch(urut.join(''), /(.)\1\1\1/, topik);
+    pola.add(urut.join(''));
   }
-  assert.equal((await a.simpanan()).set.level, 3);
+  assert.ok(pola.size >= 6, 'urutan harus berbeda tiap sesi: ' + [...pola].join(' '));
 });
 for (const viewport of [undefined, PC]) skenario('perbandingan kuantitatif: tabel 2 dan 3 data' + (viewport ? ' (desktop)' : ' (HP)'), viewport ? { viewport } : {}, async (a) => {
   await a.buka(); await mulai(a, 'perbandingan-kuantitatif', 20);
