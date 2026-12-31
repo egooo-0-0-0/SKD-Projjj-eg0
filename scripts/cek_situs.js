@@ -24,6 +24,8 @@ for (const f of fs.readdirSync(path.join(ROOT, 'data'), { recursive: true })) if
 const simpan = new Set([...baca('sw.js').match(/var FILE = \[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]));
 simpan.forEach((f) => catat('sw.js', f));
 for (const m of baca('assets/app.js').matchAll(/ambil\('([^']+)'\)/g)) if (!simpan.has(m[1])) salah.push(`sw.js: ${m[1]} belum masuk daftar offline`);
+// Berkas sesi dimuat dengan nama yang disusun saat jalan, jadi diperiksa dari isi foldernya
+for (const f of fs.readdirSync(path.join(ROOT, 'data/tryout'))) if (!simpan.has('data/tryout/' + f)) salah.push(`sw.js: data/tryout/${f} belum masuk daftar offline`);
 for (const m of baca('index.html').matchAll(/(?:script src|stylesheet" href)="([^"]+)"/g)) if (!simpan.has(m[1])) salah.push(`sw.js: ${m[1]} belum masuk daftar offline`);
 
 if (salah.length) { console.error(salah.join('\n')); process.exit(1); }

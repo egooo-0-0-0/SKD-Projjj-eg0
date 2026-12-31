@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Cek 5 sesi tryout di data/tryout/: jumlah soal, kisi-kisi 2026, kunci, dan panjang opsi.
+"""Cek sesi tryout di data/tryout/: jumlah soal, kisi-kisi 2026, campuran tingkat, kunci, dan kemiripan dengan bank latihan.
 
 Jalankan dari folder repo:  python3 scripts/cek_tryout.py
 Keluar dengan kode 1 kalau ada yang salah.
 """
 import json
-import re
 import sys
 from collections import Counter
 from pathlib import Path
+
+from cek_bukti_tiu import periksa
+from cek_kriteria import beruntun, kembar, kriteria
 
 ROOT = Path(__file__).resolve().parent.parent
 D = ROOT / "data" / "tryout"
@@ -22,47 +24,41 @@ KISI = {
             "adaptasi-tik": 7, "profesionalisme": 8, "anti-radikalisme": 7},
 }
 GAMBAR = {"serial": 4, "analogi": 3, "matriks": 8}
-# Sudah tidak ada di kisi-kisi 2026
-USANG = re.compile(r"\b(sinonim|antonim|analogi kata|ketidaksamaan|padanan kata|lawan kata)\b", re.I)
-salah = []
-sama = {}
+salah, sama, semua = [], {}, []
 terpanjang, total = Counter(), Counter()
 
 
-def kunci_gambar(o):
-    rot, titik = o["rot"] % 360, o["titik"]
-    if o["jenis"] == "bentuk":
-        if o["bentuk"] == "lingkaran":
-            rot = 0
-        elif o["bentuk"] in ("persegi", "belahketupat"):
-            rot %= 90
-        if o["isi"] == "penuh":
-            titik = 0
-    return (o["jenis"], o.get("bentuk", ""), rot, o["isi"], titik)
+def baca(f):
+    return json.loads(f.read_text(encoding="utf-8"))
 
 
-indeks = json.loads((D / "indeks.json").read_text(encoding="utf-8"))
+indeks = baca(D / "indeks.json")
+bukti = baca(ROOT / "scripts" / "bukti_tryout.json")
 for info in indeks["sesi"]:
-    d = json.loads((D / info["berkas"]).read_text(encoding="utf-8"))
-    nama, soal = d["id"], d["soal"]
+    d = baca(D / info["berkas"])
+    nama, soal, urut = d["id"], d["soal"], int(d["id"].split("-")[1])
+    if d["edisi"] != indeks["edisi"]:
+        salah.append(f"{nama}: edisi berbeda dengan indeks")
     if [s["no"] for s in soal] != list(range(1, 111)):
         salah.append(f"{nama}: nomor harus 1-110 berurutan")
     for sub, topik in KISI.items():
         bag = [s for s in soal if s["subtes"] == sub]
         if Counter(s["topik"] for s in bag) != Counter(topik):
             salah.append(f"{nama}: jumlah soal per topik {sub} tidak sesuai kisi-kisi")
-        if [sum(s["tingkat"] == t for s in bag) for t in (1, 2, 3)] != info["tingkat"][sub]:
+        jumlah = [sum(s["tingkat"] == t for s in bag) for t in (1, 2, 3, 4)]
+        if jumlah != info["tingkat"][sub]:
             salah.append(f"{nama}: jumlah tingkat {sub} tidak cocok dengan indeks")
+        if max(jumlah) - min(jumlah) > 2:
+            salah.append(f"{nama}: tingkat {sub} tidak rata {jumlah}")
+        if beruntun([s["tingkat"] for s in bag]) > 3:
+            salah.append(f"{nama}: tingkat {sub} yang sama lebih dari tiga kali beruntun")
     for s in soal:
         sid, op = s["id"], s["opsi"]
         gambar = isinstance(op[0], dict)
-        unik = {kunci_gambar(o) for o in op} if gambar else {o.strip() for o in op}
-        if len(op) != 5 or len(unik) != 5:
+        if not sid.startswith(f"to{urut:02d}-"):
+            salah.append(f"{sid}: awalan id harus to{urut:02d}-")
+        if len(op) != 5 or len({json.dumps(o) for o in op}) != 5:
             salah.append(f"{sid}: opsi harus 5 dan semuanya berbeda")
-        if len(s["q"]) < 8 or len(s["bahas"]) < 20:
-            salah.append(f"{sid}: soal atau pembahasan terlalu pendek")
-        if USANG.search(s["q"]):
-            salah.append(f"{sid}: memakai materi yang sudah tidak diuji")
         if s["subtes"] == "TKP":
             if sorted(s["skor"]) != [1, 2, 3, 4, 5]:
                 salah.append(f"{sid}: skor TKP harus 1-5")
@@ -71,22 +67,34 @@ for info in indeks["sesi"]:
             baik = s["kunci"]
             if baik not in range(5):
                 salah.append(f"{sid}: kunci di luar rentang")
+        salah += [f"{sid}: {p}" for p in kriteria(s, s["subtes"], s["tingkat"])]
         if "fig" in s and len(s["fig"]["gambar"]) != GAMBAR[s["fig"]["pola"]]:
             salah.append(f"{sid}: jumlah gambar salah")
         if "tabel" in s and any(len(b) != len(s["tabel"]["kepala"]) for b in s["tabel"]["baris"]):
             salah.append(f"{sid}: tabel tidak rapi")
+        if sid in bukti:
+            salah += [f"{sid}: {p}" for p in periksa(s, bukti.pop(sid))]
+        elif s["subtes"] == "TIU" and s["topik"] not in ("induktif",) and "fig" not in s and "kode" not in s:
+            salah.append(f"{sid}: belum punya bukti hitungan di scripts/bukti_tryout.json")
         tanda = json.dumps([s["q"], s.get("fig"), sorted(map(str, op))], ensure_ascii=False)
         if tanda in sama:
             salah.append(f"{sid}: sama dengan {sama[tanda]}")
         sama[tanda] = sid
+        semua.append({**s, "subtes_": s["subtes"]})
         if not gambar:
             pj = [len(o) for o in op]
             total[s["subtes"]] += 1
             terpanjang[s["subtes"]] += pj[baik] == max(pj) and pj.count(max(pj)) == 1
 
+salah += [f"{sid}: ada bukti, tetapi soalnya tidak ada" for sid in bukti]
+lama = [{**s, "subtes_": f.upper()} for f in ("twk", "tiu", "tkp") for s in baca(ROOT / "data" / f"soal-{f}.json")["soal"]]
+lama += [{**s, "subtes_": s["subtes"]} for s in baca(D / "arsip-1.json")["soal"]]
+salah += [f"{a}: hampir sama dengan {b}" for a, b in kembar(semua, lama)]
 for sub in total:
     p = 100 * terpanjang[sub] // total[sub]
-    print(f"{sub}: jawaban terbaik = opsi terpanjang pada {p}% soal" + ("  PERINGATAN: di atas 40%" if p > 40 else ""))
+    print(f"{sub}: jawaban terbaik = opsi terpanjang pada {p}% soal")
+    if p > 40:
+        salah.append(f"{sub}: jawaban terbaik terlalu sering menjadi opsi terpanjang ({p}%)")
 if salah:
     print("\n".join(salah))
     sys.exit(1)

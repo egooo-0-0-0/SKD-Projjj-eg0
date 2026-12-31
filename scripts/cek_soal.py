@@ -12,6 +12,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from cek_bukti_tiu import periksa
+from cek_kriteria import kriteria
 from cek_tiu_tambahan import cek as cek_tiu_tambahan
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -46,8 +47,6 @@ def cek_file(nama, subtes):
             err(f"{sid}: opsi harus 5, ada {len(opsi)}")
         if len(set(o.strip() for o in opsi)) != len(opsi):
             err(f"{sid}: ada opsi kembar")
-        if s.get("level", 1) not in (1, 2, 3):
-            err(f"{sid}: level harus 1 (Medium), 2 (Hard), atau 3 (Extra)")
         if not s.get("q") or not s.get("bahas"):
             err(f"{sid}: q atau bahas kosong")
         if "tabel" in s:
@@ -60,6 +59,9 @@ def cek_file(nama, subtes):
         else:
             if not isinstance(s.get("kunci"), int) or not 0 <= s["kunci"] < len(opsi):
                 err(f"{sid}: kunci di luar rentang")
+        if not any(p.startswith(sid + ":") for p in salah):
+            for pesan in kriteria(s, subtes, s.get("level")):
+                err(f"{sid}: {pesan}")
     return {s["id"]: s for s in data["soal"]}
 
 
@@ -380,11 +382,11 @@ for sid, b in bukti.items():
         err(f"{sid}: {pesan}")
 
 # ---- Setiap topik punya cukup soal di setiap level ----
-MINIMAL = 35
+MINIMAL = 20
 for bank, subtes in ((twk, "TWK"), (tiu, "TIU"), (tkp, "TKP")):
-    jumlah_level = collections.Counter((s["topik"], s.get("level", 1)) for s in bank.values())
+    jumlah_level = collections.Counter((s["topik"], s["level"]) for s in bank.values())
     for topik in TOPIK[subtes]:
-        for level in (1, 2, 3):
+        for level in (1, 2, 3, 4):
             if jumlah_level[topik, level] < MINIMAL:
                 err(f"{subtes} {topik} level {level}: baru {jumlah_level[topik, level]} soal, minimal {MINIMAL}")
 

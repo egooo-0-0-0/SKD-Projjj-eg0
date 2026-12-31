@@ -118,10 +118,10 @@ const MATRIKS = {
 
 const LAMA = ['serial', 'serialhard', 'serialextra', 'analogi', 'analogihard', 'analogiextra', 'matriks', 'matrikshard', 'matriksextra'];
 const semua = [];
-for (const jenis of ['serial', 'analogi', 'matriks']) for (const level of [1, 2, 3]) for (const n of Gen.pola('figural-' + jenis, level)) semua.push([n, jenis, level]);
+for (const jenis of ['serial', 'analogi', 'matriks']) for (const level of [1, 2, 3, 4]) for (const n of Gen.pola('figural-' + jenis, level)) semua.push([n, jenis, level]);
 
-test('tiap tingkat punya minimal 5 pola, dan semua pola baru punya pemeriksa', () => {
-  for (const jenis of ['serial', 'analogi', 'matriks']) for (const level of [1, 2, 3]) assert.ok(Gen.pola('figural-' + jenis, level).length >= 5, jenis + level);
+test('tiap tingkat punya minimal 4 pola, dan semua pola baru punya pemeriksa', () => {
+  for (const jenis of ['serial', 'analogi', 'matriks']) for (const level of [1, 2, 3, 4]) assert.ok(Gen.pola('figural-' + jenis, level).length >= 4, jenis + level);
   const diperiksa = [['serial', SERIAL], ['analogi', ANALOGI], ['matriks', MATRIKS]].flatMap(([j, o]) => Object.keys(o).map((k) => j + k));
   assert.deepEqual(semua.map((x) => x[0]).filter((n) => !LAMA.includes(n)).sort(), diperiksa.sort());
 });

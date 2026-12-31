@@ -1,161 +1,28 @@
 {
- "versi": "2026-12-26",
+ "versi": "2026-12-31",
+ "edisi": 2,
  "acuan": "KepmenPANRB 674/2026",
- "catatan": "tingkat: 1 mudah, 2 sedang, 3 sulit. Pembagian tingkat dan jumlah soal per topik adalah keputusan app ini, karena kisi-kisi resmi tidak mengaturnya. Soal ini terpisah dari bank latihan agar skor tryout tidak semu.",
- "level": {
-  "setara": "Setara kisi-kisi",
-  "di-atas": "Di atas tes asli"
- },
+ "catatan": "tingkat: 1 mudah, 2 sedang, 3 sulit, 4 sangat sulit; tiap sesi memuat keempatnya kira-kira sama banyak. Pembagian tingkat dan jumlah soal per topik adalah keputusan app ini, karena kisi-kisi resmi tidak mengaturnya. Soal ini terpisah dari bank latihan agar skor tryout tidak semu. edisi naik setiap kali soal sesi diganti; hasil dari edisi lama tidak menandai sesi selesai.",
  "ambang": {
   "TWK": 65,
   "TIU": 80,
   "TKP": 166
  },
  "sesi": [
-  {
-   "id": "sesi-1",
-   "nama": "Sesi 1",
-   "berkas": "sesi-1.json",
-   "level": "setara",
-   "menit": 100,
-   "jumlah": {
-    "TWK": 30,
-    "TIU": 35,
-    "TKP": 45
-   },
-   "tingkat": {
-    "TWK": [
-     8,
-     16,
-     6
-    ],
-    "TIU": [
-     11,
-     17,
-     7
-    ],
-    "TKP": [
-     12,
-     24,
-     9
-    ]
-   }
-  },
-  {
-   "id": "sesi-2",
-   "nama": "Sesi 2",
-   "berkas": "sesi-2.json",
-   "level": "setara",
-   "menit": 100,
-   "jumlah": {
-    "TWK": 30,
-    "TIU": 35,
-    "TKP": 45
-   },
-   "tingkat": {
-    "TWK": [
-     8,
-     16,
-     6
-    ],
-    "TIU": [
-     11,
-     17,
-     7
-    ],
-    "TKP": [
-     12,
-     24,
-     9
-    ]
-   }
-  },
-  {
-   "id": "sesi-3",
-   "nama": "Sesi 3",
-   "berkas": "sesi-3.json",
-   "level": "setara",
-   "menit": 100,
-   "jumlah": {
-    "TWK": 30,
-    "TIU": 35,
-    "TKP": 45
-   },
-   "tingkat": {
-    "TWK": [
-     8,
-     16,
-     6
-    ],
-    "TIU": [
-     11,
-     17,
-     7
-    ],
-    "TKP": [
-     12,
-     24,
-     9
-    ]
-   }
-  },
-  {
-   "id": "sesi-4",
-   "nama": "Sesi 4",
-   "berkas": "sesi-4.json",
-   "level": "di-atas",
-   "menit": 100,
-   "jumlah": {
-    "TWK": 30,
-    "TIU": 35,
-    "TKP": 45
-   },
-   "tingkat": {
-    "TWK": [
-     5,
-     14,
-     11
-    ],
-    "TIU": [
-     3,
-     17,
-     15
-    ],
-    "TKP": [
-     6,
-     21,
-     18
-    ]
-   }
-  },
-  {
-   "id": "sesi-5",
-   "nama": "Sesi 5",
-   "berkas": "sesi-5.json",
-   "level": "di-atas",
-   "menit": 100,
-   "jumlah": {
-    "TWK": 30,
-    "TIU": 35,
-    "TKP": 45
-   },
-   "tingkat": {
-    "TWK": [
-     5,
-     14,
-     11
-    ],
-    "TIU": [
-     3,
-     17,
-     15
-    ],
-    "TKP": [
-     6,
-     21,
-     18
-    ]
-   }
-  }
+  {"id": "sesi-1", "nama": "Sesi 1", "berkas": "sesi-1.json", "menit": 100, "jumlah": {"TWK": 30, "TIU": 35, "TKP": 45}, "tingkat": {"TWK": [8, 8, 7, 7], "TIU": [9, 8, 9, 9], "TKP": [11, 11, 12, 11]}},
+  {"id": "sesi-2", "nama": "Sesi 2", "berkas": "sesi-2.json", "menit": 100, "jumlah": {"TWK": 30, "TIU": 35, "TKP": 45}, "tingkat": {"TWK": [8, 8, 7, 7], "TIU": [9, 8, 9, 9], "TKP": [12, 11, 11, 11]}},
+  {"id": "sesi-3", "nama": "Sesi 3", "berkas": "sesi-3.json", "menit": 100, "jumlah": {"TWK": 30, "TIU": 35, "TKP": 45}, "tingkat": {"TWK": [7, 7, 8, 8], "TIU": [9, 8, 9, 9], "TKP": [11, 11, 11, 12]}},
+  {"id": "sesi-4", "nama": "Sesi 4", "berkas": "sesi-4.json", "menit": 100, "jumlah": {"TWK": 30, "TIU": 35, "TKP": 45}, "tingkat": {"TWK": [7, 7, 8, 8], "TIU": [8, 9, 9, 9], "TKP": [11, 12, 11, 11]}},
+  {"id": "sesi-5", "nama": "Sesi 5", "berkas": "sesi-5.json", "menit": 100, "jumlah": {"TWK": 30, "TIU": 35, "TKP": 45}, "tingkat": {"TWK": [8, 8, 7, 7], "TIU": [9, 9, 9, 8], "TKP": [11, 11, 11, 12]}},
+  {"id": "sesi-6", "nama": "Sesi 6", "berkas": "sesi-6.json", "menit": 100, "jumlah": {"TWK": 30, "TIU": 35, "TKP": 45}, "tingkat": {"TWK": [7, 7, 8, 8], "TIU": [9, 9, 9, 8], "TKP": [11, 11, 12, 11]}},
+  {"id": "sesi-7", "nama": "Sesi 7", "berkas": "sesi-7.json", "menit": 100, "jumlah": {"TWK": 30, "TIU": 35, "TKP": 45}, "tingkat": {"TWK": [7, 8, 8, 7], "TIU": [9, 9, 9, 8], "TKP": [11, 11, 12, 11]}},
+  {"id": "sesi-8", "nama": "Sesi 8", "berkas": "sesi-8.json", "menit": 100, "jumlah": {"TWK": 30, "TIU": 35, "TKP": 45}, "tingkat": {"TWK": [8, 7, 7, 8], "TIU": [9, 8, 9, 9], "TKP": [12, 11, 11, 11]}},
+  {"id": "sesi-9", "nama": "Sesi 9", "berkas": "sesi-9.json", "menit": 100, "jumlah": {"TWK": 30, "TIU": 35, "TKP": 45}, "tingkat": {"TWK": [7, 8, 8, 7], "TIU": [9, 9, 8, 9], "TKP": [11, 11, 12, 11]}},
+  {"id": "sesi-10", "nama": "Sesi 10", "berkas": "sesi-10.json", "menit": 100, "jumlah": {"TWK": 30, "TIU": 35, "TKP": 45}, "tingkat": {"TWK": [7, 8, 8, 7], "TIU": [9, 9, 8, 9], "TKP": [11, 12, 11, 11]}},
+  {"id": "sesi-11", "nama": "Sesi 11", "berkas": "sesi-11.json", "menit": 100, "jumlah": {"TWK": 30, "TIU": 35, "TKP": 45}, "tingkat": {"TWK": [7, 8, 8, 7], "TIU": [9, 9, 8, 9], "TKP": [11, 11, 12, 11]}},
+  {"id": "sesi-12", "nama": "Sesi 12", "berkas": "sesi-12.json", "menit": 100, "jumlah": {"TWK": 30, "TIU": 35, "TKP": 45}, "tingkat": {"TWK": [8, 7, 7, 8], "TIU": [8, 9, 9, 9], "TKP": [11, 11, 12, 11]}},
+  {"id": "sesi-13", "nama": "Sesi 13", "berkas": "sesi-13.json", "menit": 100, "jumlah": {"TWK": 30, "TIU": 35, "TKP": 45}, "tingkat": {"TWK": [8, 7, 7, 8], "TIU": [9, 9, 8, 9], "TKP": [12, 11, 11, 11]}},
+  {"id": "sesi-14", "nama": "Sesi 14", "berkas": "sesi-14.json", "menit": 100, "jumlah": {"TWK": 30, "TIU": 35, "TKP": 45}, "tingkat": {"TWK": [7, 7, 8, 8], "TIU": [8, 9, 9, 9], "TKP": [11, 12, 11, 11]}},
+  {"id": "sesi-15", "nama": "Sesi 15", "berkas": "sesi-15.json", "menit": 100, "jumlah": {"TWK": 30, "TIU": 35, "TKP": 45}, "tingkat": {"TWK": [8, 8, 7, 7], "TIU": [8, 9, 9, 9], "TKP": [11, 11, 11, 12]}}
  ]
 }

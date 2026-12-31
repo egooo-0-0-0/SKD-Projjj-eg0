@@ -1,7 +1,8 @@
 /* Pembuat soal otomatis: figural (serial, analogi, matriks), deret angka, dan perbandingan kuantitatif.
    Setiap fungsi mengembalikan objek soal dengan format yang sama seperti bank soal.
    Opsi figural berupa objek "gambar" yang digambar oleh Gen.svg().
-   level: 1 Medium, 2 Hard, 3 Extra. Hanya soal figural yang punya pembuat untuk level 2 dan 3.
+   Tingkat: 1 mudah (satu aturan), 2 sedang, 3 sulit (dua atau tiga sifat berubah bersamaan), 4 sangat sulit
+   (aturan berlapis; pada matriks, aturan baris dan kolom sekaligus). Tingkat tiap pola ada di POLA di bawah.
    Pola figural lain ada di figural.js, yang mendaftar lewat Gen.daftar(). */
 (function () {
   'use strict';
@@ -212,7 +213,7 @@
     };
   }
 
-  /* ---------- Figural level Hard dan Extra ---------- */
+  /* ---------- Figural dengan beberapa aturan ---------- */
   function putar(a) { return ((a % 360) + 360) % 360; }
   function salinan(x) { return JSON.parse(JSON.stringify(x)); }
   // Pengecoh hanya meleset di satu sifat, jadi semua sifat harus diperiksa.
@@ -239,7 +240,7 @@
       }
       var p = pack(r, f[4], variants(r, f[4], melesetSatu(5), 4));
       return {
-        id: 'gen-serial' + (level === 2 ? 'hard' : 'extra') + '-' + seed, subtes: 'TIU', topik: 'figural-serial', level: level,
+        id: 'gen-serial' + (level === 2 ? 'hard' : 'extra') + '-' + seed, subtes: 'TIU', topik: 'figural-serial',
         q: 'Gambar mana yang melanjutkan pola berikut?', fig: { pola: 'serial', gambar: f.slice(0, 4) }, opsi: p.opsi, kunci: p.kunci,
         bahas: (level === 2 ? 'Putaran panah bergantian ' + a + '° dan ' + b + '° ' : 'Putaran panah berubah teratur: ' + langkah[0] + '°, ' + langkah[1] + '°, ' + langkah[2] + '°, lalu ' + langkah[3] + '° ')
           + arahTeks(dir) + '. Titik bergantian ' + (naik ? '+2 dan −1' : '−2 dan +1') + '. Isian berulang ' + isi.join(' → ') + '. Periksa ketiga sifat itu satu per satu.'
@@ -260,7 +261,7 @@
       var salah = [balik].concat(variants(r, benar, melesetSatu(5), 5).filter(function (v) { return key(v) !== key(balik); }).slice(0, 3));
       var p = pack(r, benar, salah);
       return {
-        id: 'gen-analogi' + (level === 2 ? 'hard' : 'extra') + '-' + seed, subtes: 'TIU', topik: 'figural-analogi', level: level,
+        id: 'gen-analogi' + (level === 2 ? 'hard' : 'extra') + '-' + seed, subtes: 'TIU', topik: 'figural-analogi',
         q: 'Gambar pertama berubah menjadi gambar kedua. Terapkan perubahan yang sama pada gambar ketiga.', fig: { pola: 'analogi', gambar: [A, terap(A), C] },
         opsi: p.opsi, kunci: p.kunci,
         bahas: 'Ada tiga perubahan sekaligus: panah berputar ' + sudut + '°' + (sudut === 180 ? '' : ' ' + arahTeks(dir)) + ', isian ' + isi[0] + ' menjadi ' + isi[1] + ', dan titik ' + (beda > 0 ? 'bertambah ' : 'berkurang ') + Math.abs(beda) + '. Terapkan ketiganya pada gambar ketiga, bukan meniru gambar kedua.'
@@ -268,10 +269,10 @@
     };
   }
   // Kotak kosong bisa di mana saja, jadi arah baca (baris atau kolom) harus dipilih dulu.
-  function soalMatriks(r, jenis, seed, level, sel, kosong, ubah, bahas) {
+  function soalMatriks(r, jenis, seed, sel, kosong, ubah, bahas) {
     var p = pack(r, sel[kosong], variants(r, sel[kosong], ubah, 4));
     return {
-      id: 'gen-' + jenis + '-' + seed, subtes: 'TIU', topik: 'figural-matriks', level: level,
+      id: 'gen-' + jenis + '-' + seed, subtes: 'TIU', topik: 'figural-matriks',
       q: 'Gambar mana yang tepat mengisi kotak kosong?', fig: { pola: 'matriks', kosong: kosong, gambar: sel.filter(function (x, i) { return i !== kosong; }) },
       opsi: p.opsi, kunci: p.kunci, bahas: bahas
     };
@@ -280,7 +281,7 @@
   function matriksHard(seed) {
     var r = rng(seed), bentuk = shuffle(r, ['lingkaran', 'persegi', 'segitiga', 'belahketupat']).slice(0, 3), isi = shuffle(r, FILLS), g = pick(r, [1, 2]), sel = [], n = int(r, 0, 8);
     for (var b = 0; b < 3; b++) for (var k = 0; k < 3; k++) sel.push({ jenis: 'bentuk', bentuk: bentuk[(b * g + k) % 3], isi: isi[(b * (3 - g) + k) % 3], rot: 0, titik: 0 });
-    return soalMatriks(r, 'matrikshard', seed, 2, sel, n, function (r, v) {
+    return soalMatriks(r, 'matrikshard', seed, sel, n, function (r, v) {
       if (r() < 0.5) v.bentuk = lain(r, bentuk, v.bentuk); else v.isi = lain(r, isi, v.isi);
       return v;
     }, 'Dua aturan berjalan bersamaan. Setiap baris dan kolom memuat tiga bentuk berbeda (' + sebut(bentuk) + ') dan tiga isian berbeda (' + isi.join(', ') + '). Di baris kotak kosong, yang belum muncul adalah ' + sebut(sel[n].bentuk) + ' dengan isian ' + sel[n].isi + '.');
@@ -294,7 +295,7 @@
     var kol = pick(r, [45, 90, 135]), bar = lain(r, [45, 90, 135], kol);
     var t = shuffle(r, [[1, 1], [1, 2], [2, 1], [2, 2], [1, 3], [3, 1]]).slice(0, 3), sel = [];
     for (var b = 0; b < 3; b++) for (var k = 0; k < 3; k++) sel.push({ jenis: 'panah', rot: putar(awal + k * kol + b * bar), isi: isi[(b * g + k) % 3], titik: k < 2 ? t[b][k] : t[b][0] + t[b][1] });
-    return soalMatriks(r, 'matriksextra', seed, 3, sel, 8, melesetSatu(5),
+    return soalMatriks(r, 'matriksextra', seed, sel, 8, melesetSatu(5),
       'Ada tiga aturan. Panah berputar ' + kol + '° searah jarum jam tiap pindah kolom. Titik di kolom ketiga adalah jumlah titik kolom pertama dan kedua, jadi ' + t[2][0] + ' + ' + t[2][1] + ' = ' + sel[8].titik + '. Setiap baris memuat tiga isian berbeda, sehingga yang tersisa adalah ' + sel[8].isi + '.');
   }
   function matriksTumpuk(r, seed) {
@@ -302,7 +303,7 @@
     var depan = pick(r, [['kiri', 'kanan', 'kiri'], ['kanan', 'kiri', 'kanan'], ['kiri', 'kiri', 'kanan'], ['kanan', 'kiri', 'kiri']]), sel = [], n = int(r, 0, 8);
     for (var b = 0; b < 3; b++) for (var k = 0; k < 3; k++) sel.push({ jenis: 'tumpuk', kiri: kiri[(b * g + k) % 3], isi: (b * h + k) % 3 === 0 ? 'penuh' : 'kosong', kanan: kanan[b], depan: depan[k] });
     var x = sel[n];
-    return soalMatriks(r, 'matriksextra', seed, 3, sel, n, function (r, v) {
+    return soalMatriks(r, 'matriksextra', seed, sel, n, function (r, v) {
       var a = int(r, 0, 3);
       if (a === 0) v.kiri = lain(r, kiri, v.kiri);
       else if (a === 1) v.isi = v.isi === 'penuh' ? 'kosong' : 'penuh';
@@ -352,7 +353,7 @@
     }
     var opsi = shuffle(r, [next].concat(salah));
     return {
-      id: 'gen-deret-' + seed, subtes: 'TIU', topik: 'deret',
+      id: 'gen-deret-' + seed, subtes: 'TIU', topik: 'deret', level: jenis === 0 || jenis === 2 ? 1 : 2,
       q: s.map(fmt).join(', ') + ', …', opsi: opsi.map(fmt), kunci: opsi.indexOf(next),
       bahas: ket + ' Jadi suku berikutnya ' + fmt(next) + '.'
     };
@@ -394,7 +395,7 @@
       opsi = shuffle(r, shuffle(r, opsi).slice(0, 4).concat([benar]));
     } else opsi = shuffle(r, ['P > Q', 'P < Q', 'P = Q', 'P = 2Q', RAGU]);
     return {
-      id: 'gen-banding-' + seed, subtes: 'TIU', topik: 'perbandingan-kuantitatif',
+      id: 'gen-banding-' + seed, subtes: 'TIU', topik: 'perbandingan-kuantitatif', level: tiga ? 3 : 2,
       q: 'Perhatikan ' + (tiga ? 'tiga' : 'dua') + ' data pada tabel.\n\n' + (tiga ? 'Urutan nilai dari yang terbesar adalah…' : 'Hubungan P dan Q yang tepat adalah…'),
       tabel: { kepala: ['Data', 'Nilai'], baris: teks.map(function (t, i) { return [H[i], t]; }) },
       opsi: opsi, kunci: opsi.indexOf(benar), bahas: bahas, nilai: nilai
@@ -407,28 +408,35 @@
     'matrikshard': matriksHard, 'matriksextra': matriksExtra
   };
   var NAMA = { 'deret': 'deret', 'perbandingan-kuantitatif': 'banding' };
-  // Nama pembuat per topik dan level. Nama tidak boleh diganti: id soal di log kesalahan pengguna memakainya.
+  // Nama pembuat per topik dan tingkat. Nama tidak boleh diganti: id soal di log kesalahan pengguna memakainya.
   var POLA = {
-    'figural-serial': { 1: ['serial'], 2: ['serialhard'], 3: ['serialextra'] },
-    'figural-analogi': { 1: ['analogi'], 2: ['analogihard'], 3: ['analogiextra'] },
-    'figural-matriks': { 1: ['matriks'], 2: ['matrikshard'], 3: ['matriksextra'] }
+    'figural-serial': { 1: [], 2: ['serial'], 3: ['serialhard'], 4: ['serialextra'] },
+    'figural-analogi': { 1: ['analogi'], 2: [], 3: ['analogihard'], 4: ['analogiextra'] },
+    'figural-matriks': { 1: ['matriks'], 2: ['matrikshard'], 3: [], 4: ['matriksextra'] }
   };
+  var LEVEL = {};
+  Object.keys(POLA).forEach(function (t) { Object.keys(POLA[t]).forEach(function (l) { POLA[t][l].forEach(function (n) { LEVEL[n] = +l; }); }); });
+  function jalankan(nama, seed) {
+    var q = PEMBUAT[nama](seed);
+    if (LEVEL[nama]) q.level = LEVEL[nama];
+    return q;
+  }
   window.Gen = {
     // Soal otomatis selalu sama untuk seed yang sama, jadi cukup id-nya yang disimpan di log kesalahan.
     dariId: function (id) {
       var m = /^gen-([a-z]+)-(\d+)$/.exec(id);
-      return m && Object.prototype.hasOwnProperty.call(PEMBUAT, m[1]) ? PEMBUAT[m[1]](+m[2]) : null;
+      return m && Object.prototype.hasOwnProperty.call(PEMBUAT, m[1]) ? jalankan(m[1], +m[2]) : null;
     },
     svg: svg,
     alat: { rng: rng, pick: pick, int: int, shuffle: shuffle },
     lukis: LUKIS,
-    daftar: function (nama, topik, level, buat) { PEMBUAT[nama] = buat; POLA[topik][level].push(nama); },
+    daftar: function (nama, topik, level, buat) { PEMBUAT[nama] = buat; LEVEL[nama] = level; POLA[topik][level].push(nama); },
     pola: function (topik, level) { return POLA[topik][level].slice(); },
     // nama (opsional): pola tertentu. Tanpa nama, polanya ditentukan oleh seed.
     buat: function (topik, seed, level, nama) {
       var p = POLA[topik] && POLA[topik][level || 1];
-      var f = PEMBUAT[nama || (p ? p[seed * 48271 % 2147483647 % p.length] : (level || 1) === 1 ? NAMA[topik] : '')];
-      return f ? f(seed) : null;
+      nama = nama || (p ? p[seed * 48271 % 2147483647 % p.length] : NAMA[topik]);
+      return PEMBUAT[nama] ? jalankan(nama, seed) : null;
     }
   };
 })();

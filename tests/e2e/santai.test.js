@@ -32,16 +32,16 @@ skenario('tingkat soal: tercampur merata, urutannya acak, paling banyak tiga ber
   });
   await a.buka('#/soal');
   assert.equal(await a.p.locator('[data-act=set-level]').count(), 0, 'tidak ada tombol tingkat');
-  assert.doesNotMatch(await a.teks('main'), /Medium|Hard|Extra/);
+  assert.doesNotMatch(await a.teks('main'), /Medium|Hard|Extra|Sangat sulit/);
   const pola = new Set();
   for (const topik of ['silogisme', 'deret', 'figural-matriks', 'bahasa', 'anti-radikalisme', 'campur', 'campur-tiu']) {
     await mulai(a, topik, 10);
     const urut = [];
     await a.latihan(async () => {
       urut.push((await a.teks('main')).match(/\[L(\d)\]/)[1]);
-      assert.doesNotMatch(await a.teks('main'), /Medium|Hard|Extra/, 'tingkat tidak ditampilkan');
+      assert.doesNotMatch(await a.teks('main'), /Medium|Hard|Extra|Sangat sulit/, 'tingkat tidak ditampilkan');
     });
-    for (const l of '123') assert.ok(urut.filter((x) => x === l).length >= 2, topik + ' ' + urut.join(''));
+    for (const l of '1234') assert.ok(urut.filter((x) => x === l).length >= 2, topik + ' ' + urut.join(''));
     assert.doesNotMatch(urut.join(''), /(.)\1\1\1/, topik);
     pola.add(urut.join(''));
   }
@@ -113,10 +113,10 @@ for (const topik of ['figural-serial', 'figural-analogi', 'figural-matriks']) fo
     assert.ok(isi.every(Boolean));
     await a.tidakMeluber(topik);
   });
-  const pola = await a.p.evaluate((t) => { const s = JSON.parse(localStorage.getItem('temanskd')); return [s.salah.filter((x) => x.startsWith('gen-' + t)).map((x) => x.split('-')[1]), [1, 2, 3].map((l) => window.Gen.pola('figural-' + t, l))]; }, topik.slice(8));
-  // Sepuluh soal berarti paling banyak empat per tingkat, dan tiap tingkat punya minimal lima pola
+  const pola = await a.p.evaluate((t) => { const s = JSON.parse(localStorage.getItem('temanskd')); return [s.salah.filter((x) => x.startsWith('gen-' + t)).map((x) => x.split('-')[1]), [1, 2, 3, 4].map((l) => window.Gen.pola('figural-' + t, l))]; }, topik.slice(8));
+  // Sepuluh soal berarti paling banyak tiga per tingkat, dan tiap tingkat punya minimal empat pola
   assert.equal(new Set(pola[0]).size, pola[0].length, 'pola berulang: ' + pola[0]);
-  assert.ok(pola[1].every((x) => x.length >= 5));
+  assert.ok(pola[1].every((x) => x.length >= 4));
 });
 skenario('TKP: rincian nilai 5, 4, 3 sesuai skor soal', async (a) => {
   await a.buka(); await mulai(a, 'adaptasi-tik', 5); await a.p.waitForSelector('.op');

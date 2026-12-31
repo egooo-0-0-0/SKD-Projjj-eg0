@@ -1,7 +1,7 @@
 /* Service worker: simpan semua file app supaya bisa dipakai offline.
    Ganti VERSI setiap kali isi app berubah. Awalan 'temanskd-' wajib: situs lain di domain github.io yang sama
    berbagi tempat simpan, jadi hanya simpanan berawalan ini yang boleh dihapus. */
-var VERSI = 'temanskd-v14';
+var VERSI = 'temanskd-v15';
 // Halaman utama disimpan sebagai './', bukan 'index.html': Cloudflare mengalihkan /index.html ke /,
 // dan browser menolak jawaban hasil pengalihan untuk membuka halaman.
 var FILE = [
@@ -11,9 +11,11 @@ var FILE = [
   'assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2',
   'assets/fonts/plus-jakarta-sans-latin-wght-italic.woff2',
   'data/soal-twk.json', 'data/soal-tiu.json', 'data/soal-tkp.json',
-  'data/materi.json', 'data/kartu.json', 'data/rencana.json',
-  'data/tryout/indeks.json', 'data/tryout/sesi-1.json', 'data/tryout/sesi-2.json', 'data/tryout/sesi-3.json',
-  'data/tryout/sesi-4.json', 'data/tryout/sesi-5.json',
+  'data/materi.json', 'data/kartu.json', 'data/rencana.json', 'data/cara.json',
+  'data/tryout/indeks.json', 'data/tryout/arsip-1.json',
+  'data/tryout/sesi-1.json', 'data/tryout/sesi-2.json', 'data/tryout/sesi-3.json', 'data/tryout/sesi-4.json', 'data/tryout/sesi-5.json',
+  'data/tryout/sesi-6.json', 'data/tryout/sesi-7.json', 'data/tryout/sesi-8.json', 'data/tryout/sesi-9.json', 'data/tryout/sesi-10.json',
+  'data/tryout/sesi-11.json', 'data/tryout/sesi-12.json', 'data/tryout/sesi-13.json', 'data/tryout/sesi-14.json', 'data/tryout/sesi-15.json',
   'buku/Buku-Materi-SKD-2026.pdf'
 ];
 self.addEventListener('install', function (e) {

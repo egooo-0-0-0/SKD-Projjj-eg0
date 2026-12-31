@@ -13,7 +13,7 @@
       TIU: { 'silogisme': 1, 'induktif': 2, 'analitis': 2, 'berhitung': 1, 'deret': 1, 'perbandingan-kuantitatif': 1, 'soal-cerita': 1, 'figural-serial': 1, 'figural-analogi': 1, 'figural-matriks': 1 },
       TKP: { 'pelayanan-publik': 3, 'jejaring-kerja': 3, 'sosial-budaya': 2, 'adaptasi-tik': 2, 'profesionalisme': 3, 'anti-radikalisme': 2 } }
   };
-  var TINGKAT = { 1: 'Mudah', 2: 'Sedang', 3: 'Sulit' };
+  var TINGKAT = { 1: 'Mudah', 2: 'Sedang', 3: 'Sulit', 4: 'Sangat sulit' };
   var FORMASI = {
     umum: { nama: 'Umum', min: { TWK: 65, TIU: 80, TKP: 166 } },
     cumlaude: { nama: 'Cum laude', min: { total: 311, TIU: 85 } },
@@ -68,8 +68,8 @@
   }
 
   /* ---------- Rencana belajar ---------- */
-  // Hari yang dilepas lebih dulu kalau waktunya kurang dari 42 hari: latihan ulang dan tryout acak.
-  // Hari yang berisi bab materi baru dan sesi tryout tetap dipertahankan selama mungkin.
+  // Hari yang dilepas lebih dulu kalau waktunya kurang dari 42 hari: latihan ulang dan sebagian tryout.
+  // Hari yang berisi bab materi baru dipertahankan selama mungkin.
   var LEPAS = [34, 33, 32, 31, 27, 26, 24, 23, 20, 19, 30, 29, 28, 22, 21, 17, 40, 37, 36, 25, 18, 39];
   // sisa: jumlah hari belajar sebelum H-1 ujian. Hasil: urutan nomor hari (0-41) yang dipakai.
   function jadwal(jumlah, sisa) {

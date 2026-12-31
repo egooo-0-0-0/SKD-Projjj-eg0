@@ -7,7 +7,8 @@ Kode tugas (dipakai assets/app.js):
   lt:<topik>:<n>    latihan n soal (topik bisa campur, campur-twk, campur-tiu, campur-tkp, terlemah)
   kt:<n>            ulang n kartu hafalan
   to:penuh|mini     tryout model SKD, soal acak
-  to:sesi-<1-5>     sesi tryout tetap dari data/tryout; tercentang sendiri kalau sudah dikerjakan lebih awal
+  to:sesi-<n>       sesi tryout tetap dari data/tryout; tercentang sendiri kalau sudah dikerjakan lebih awal.
+                    App menomori ulang sesinya kalau ada hari yang dilepas, jadi urutannya selalu 1, 2, 3, …
   rv                ulangi soal yang salah
   ek:<teks>         tugas tambahan (opsional)
 Sesi 1 = pagi/subuh, sesi 2 = malam.
@@ -50,18 +51,18 @@ H = [
     (["kt:30"], ["ek:Coba simulasi resmi di cat.bkn.go.id/simulasi supaya terbiasa dengan tampilan ujian"]),
     (["lt:terlemah:20"], ["lt:fokus:20"]),
     # Minggu 5: tryout rapat
-    (["to:penuh"], ["rv"]),
+    (["to:sesi-4"], ["rv"]),
     (["kt:20", "lt:terlemah:20"], ["rv"]),
-    (["to:penuh"], ["rv"]),
+    (["to:sesi-5"], ["rv"]),
     (["kt:20", "lt:campur:20"], ["lt:campur-tiu:10"]),
-    (["to:penuh"], ["rv"]),
+    (["to:sesi-6"], ["rv"]),
     (["kt:30"], ["ek:Istirahat aktif: jalan santai atau olahraga ringan"]),
     (["lt:terlemah:20"], ["lt:fokus:15"]),
     # Minggu 6: tajamkan dan pulihkan
-    (["to:sesi-4", "ek:Kerjakan tryout di jam yang sama dengan jadwal ujianmu"], ["rv"]),
+    (["to:sesi-7", "ek:Kerjakan tryout di jam yang sama dengan jadwal ujianmu"], ["rv"]),
     (["kt:20", "lt:terlemah:15"], ["rv"]),
     (["kt:20", "lt:fokus:15"], ["lt:bahasa:10"]),
-    (["to:sesi-5"], ["rv"]),
+    (["to:sesi-8"], ["rv"]),
     (["kt:30", "sl:peta-skd"], ["rv"]),
     (["lt:campur:20"], ["kt:20"]),
     (["kt:20", "lt:terlemah:10"], ["ek:Tidur cukup dan jaga kondisi menjelang ujian"]),

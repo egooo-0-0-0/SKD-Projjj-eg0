@@ -1,22 +1,20 @@
-const { bersamaan, skenario, assert, data, bank, sesi, kunciItem } = require('./bantu.js');
-const TINGKAT = { 1: 'Mudah', 2: 'Sedang', 3: 'Sulit' };
+const { bersamaan, skenario, assert, data, bank, sesi, arsip, kunciItem } = require('./bantu.js');
+const TINGKAT = { 1: 'Mudah', 2: 'Sedang', 3: 'Sulit', 4: 'Sangat sulit' };
 const mulai = async (a, id) => { await a.ke('#/soal/tryout'); await a.klik(`[data-act=mulai-sesi][data-sesi=${id}]`); await a.klik('[data-act=sesi-ya]'); await a.p.waitForSelector('.cat-atas'); };
 const selesai = async (a) => { await a.klik('[data-act=tryout-selesai]'); await a.klik('[data-act=tryout-kumpul]'); await a.p.waitForSelector('.total-besar'); };
 const aktif = async (a) => (await a.simpanan()).aktif;
 const baris = (a, n) => a.p.locator('#daftar-sesi li').nth(n - 1);
 const rapat = (t) => t.replace(/\s+/g, ' ').trim();
 // Hasil sesi yang sudah selesai, semua jawaban opsi pertama
-const jadi = (n, total, lain) => ({ id: 't' + n, mode: 'penuh', sesi: 'sesi-' + n, tgl: '2026-12-28', mulai: n, durasi: 1000, skor: { TWK: 100, TIU: 100, TKP: total - 200 }, total,
+const jadi = (n, total, lain) => ({ id: 't' + n, mode: 'penuh', sesi: 'sesi-' + n, edisi: 2, tgl: '2026-12-28', mulai: n, durasi: 1000, skor: { TWK: 100, TIU: 100, TKP: total - 200 }, total,
   topik: { bahasa: { n: 30, b: 20 }, deret: { n: 35, b: 20 }, 'adaptasi-tik': { n: 45, b: 30 } }, items: sesi[n - 1].soal.map((q) => ({ r: q.id, p: [0, 1, 2, 3, 4] })), jawab: sesi[n - 1].soal.map(() => 0), faktor: 1, ...lain });
 
 bersamaan(() => {
-skenario('daftar sesi: di atas tryout acak, level, saran tanggal, satu tombol utama', { jam: '2026-12-28T08:00' }, async (a) => {
+skenario('daftar sesi: di atas tryout acak, tanpa label tingkat, satu tombol utama', { jam: '2026-12-28T08:00' }, async (a) => {
   await a.buka('#/soal/tryout');
-  await a.jumlah('#daftar-sesi li', 5);
-  for (let n = 1; n <= 5; n++) {
-    const t = await baris(a, n).innerText();
-    assert.match(t, new RegExp(`^Sesi ${n}\\n`)); assert.match(t, n < 4 ? /Setara kisi-kisi/ : /Di atas tes asli/); assert.match(t, /Belum dikerjakan/);
-    assert.equal(/Disarankan mulai 25 Januari/.test(t), n > 3);
+  await a.jumlah('#daftar-sesi li', 15);
+  for (let n = 1; n <= 15; n++) {
+    assert.equal(rapat(await baris(a, n).innerText()), `Sesi ${n} Belum dikerjakan Mulai`);
     assert.ok(await baris(a, n).locator('button').isEnabled());
   }
   const atas = async (s) => (await a.p.locator(s).first().boundingBox()).y;
@@ -25,10 +23,11 @@ skenario('daftar sesi: di atas tryout acak, level, saran tanggal, satu tombol ut
   assert.deepEqual(await utama(), ['sesi-1']);
   await a.klik('#waktu-130'); assert.match(await a.teks('#daftar-sesi'), /110 soal, 130 menit/);
   await a.klik('#tanpa-batas'); assert.match(await a.teks('#daftar-sesi'), /tanpa batas waktu/);
-  // Sesi 1-3 beres sebelum 25 Januari: sesi 4 tidak didorong, tetapi tetap terbuka
   await a.buka('#/soal/tryout', { v: 2, tryout: [1, 2, 3].map((n) => jadi(n, 300)) });
+  assert.deepEqual(await utama(), ['sesi-4']);
+  await mulai(a, 'sesi-15'); assert.equal((await aktif(a)).sesi, 'sesi-15');
+  await a.buka('#/soal/tryout', { v: 2, tryout: sesi.map((_, i) => jadi(i + 1, 300)) });
   assert.deepEqual(await utama(), ['penuh']);
-  await mulai(a, 'sesi-4'); assert.equal((await aktif(a)).sesi, 'sesi-4');
 });
 skenario('Sesi 1: urutan berkas, gambar, muat ulang, benar semua 550, rincian tingkat', { jam: '2026-12-28T08:00' }, async (a) => {
   const soal = sesi[0].soal;
@@ -48,7 +47,7 @@ skenario('Sesi 1: urutan berkas, gambar, muat ulang, benar semua 550, rincian ti
     assert.equal(await a.teks('.posisi'), `${i + 1}/110`);
     if (!('fig' in q) && q.topik !== 'perbandingan-kuantitatif') assert.ok(rapat(await a.teks('.cat-soal .soal-teks')) === rapat(q.q), 'teks ' + q.id);
     if ('fig' in q) { figural++; assert.equal(await a.p.locator('.cat-soal .fig-wadah svg').count(), q.fig.gambar.length, q.id); assert.equal(await a.p.locator('.op svg').count(), 5, q.id); }
-    if (q.topik === 'perbandingan-kuantitatif') { tabel++; assert.ok(await a.p.isVisible('.cat-soal .tabel-wrap'), q.id); }
+    if (q.topik === 'perbandingan-kuantitatif') { tabel++; if (!/Kecukupan data/.test(q.q)) assert.ok(await a.p.isVisible('.cat-soal .tabel-wrap'), q.id); }
     assert.equal(await a.p.locator('main .lencana').count(), 0, 'tingkat tidak boleh tampil saat ujian');
     if (i % 9 === 0) await a.tidakMeluber(q.id);
     await a.p.keyboard.press('abcde'[kunciItem(s.items[i])]); await a.p.keyboard.press('Enter');
@@ -59,7 +58,7 @@ skenario('Sesi 1: urutan berkas, gambar, muat ulang, benar semua 550, rincian ti
   assert.match(await a.teks('.total-besar'), /^550\s*dari 550/); assert.match(await a.teks('main'), /Ambang batas 65[\s\S]*Ambang batas 80[\s\S]*Ambang batas 166/);
   const n = (sub, t) => soal.filter((q) => q.subtes === sub && q.tingkat === t).length;
   assert.deepEqual(await a.p.locator('#per-tingkat tbody tr').evaluateAll((r) => r.map((x) => [...x.children].map((c) => c.textContent))),
-    [1, 2, 3].map((t) => [TINGKAT[t], `${n('TWK', t)}/${n('TWK', t)}`, `${n('TIU', t)}/${n('TIU', t)}`, '5.0']));
+    [1, 2, 3, 4].map((t) => [TINGKAT[t], `${n('TWK', t)}/${n('TWK', t)}`, `${n('TIU', t)}/${n('TIU', t)}`, '5.0']));
   const id = (await a.simpanan()).tryout[0].id;
   for (const i of [0, 45, 109]) { await a.ke(`#/hasil/${id}/bahas/${i}`); assert.equal(await a.teks('.umpan .vonis .lencana'), TINGKAT[soal[i].tingkat]); }
   await a.ke('#/soal/tryout');
@@ -99,11 +98,11 @@ skenario('soal sesi yang belum dikerjakan tidak bocor ke latihan', async (a) => 
   const s = await a.simpanan(), id = Object.keys(s.riwayat);
   assert.ok(id.length > 80); assert.deepEqual(id.concat(s.salah).filter((x) => x.startsWith('to')), []);
   await a.ke('#/tentang'); const L = Object.keys(bank).filter((x) => !x.startsWith('to')).length;
-  assert.match(await a.teks('main'), new RegExp(`${L} soal orisinal[\\s\\S]*5 sesi tryout tetap berisi 550 soal`));
+  assert.match(await a.teks('main'), new RegExp(`${L} soal orisinal[\\s\\S]*15 sesi tryout tetap berisi 1650 soal`));
 });
 skenario('rencana: sesi di tanggalnya, yang sudah dikerjakan lebih awal tercentang sendiri', { jam: '2027-01-02T08:00' }, async (a) => {
   const kode = Object.fromEntries(data('rencana.json').hari.map((h, i) => [new Date(Date.UTC(2026, 11, 21 + i)).toISOString().slice(5, 10), [...h.s1, ...h.s2].filter((k) => /^to:/.test(k)).join()]).filter((x) => x[1]));
-  assert.deepEqual(kode, { '12-21': 'to:mini', '01-02': 'to:sesi-1', '01-08': 'to:sesi-2', '01-12': 'to:mini', '01-15': 'to:sesi-3', '01-18': 'to:penuh', '01-20': 'to:penuh', '01-22': 'to:penuh', '01-25': 'to:sesi-4', '01-28': 'to:sesi-5' });
+  assert.deepEqual(kode, { '12-21': 'to:mini', '01-02': 'to:sesi-1', '01-08': 'to:sesi-2', '01-12': 'to:mini', '01-15': 'to:sesi-3', '01-18': 'to:sesi-4', '01-20': 'to:sesi-5', '01-22': 'to:sesi-6', '01-25': 'to:sesi-7', '01-28': 'to:sesi-8' });
   await a.buka('', { v: 2, set: { mulai: '2026-12-21' }, tryout: [jadi(1, 300)] });
   const cek = (k) => a.p.locator(`[data-act=cek-tugas][data-kode="${k}"]`);
   assert.ok(await cek('to:sesi-1').isChecked()); assert.match(await a.teks('.kartu-sesi'), /Tryout Sesi 1/);
@@ -113,8 +112,37 @@ skenario('rencana: sesi di tanggalnya, yang sudah dikerjakan lebih awal tercenta
   assert.ok(!await cek('to:sesi-2').isChecked());
   await a.klik('[data-act=mulai-tugas][data-kode="to:sesi-2"]'); assert.equal(await a.teks('#dlg-sesi[open] h2'), 'Mulai Sesi 2?'); assert.ok(!(await aktif(a)));
   await a.klik('[data-act=sesi-ya]'); await a.p.waitForSelector('.cat-atas');
-  assert.deepEqual((await aktif(a)).items[0].r, 'to2-twk-01'); await selesai(a);
+  assert.deepEqual((await aktif(a)).items[0].r, 'to02-twk-01'); await selesai(a);
   await a.ke('#/hari-ini'); assert.ok(await cek('to:sesi-2').isChecked()); assert.ok((await a.simpanan()).hari['2027-01-08'].done['to:sesi-2']);
+});
+skenario('soal sesi diganti: hasil lama tetap bisa dibuka, sesinya dianggap belum dikerjakan', { jam: '2026-12-29T08:00' }, async (a) => {
+  const lama = arsip.soal.filter((q) => q.id.startsWith('to2-')); assert.equal(lama.length, 110);
+  const t = { ...jadi(2, 300, { edisi: undefined }), items: lama.map((q) => ({ r: q.id, p: [0, 1, 2, 3, 4] })) };
+  await a.buka('#/soal/tryout', { v: 2, tryout: [t], salah: [lama[0].id], kartu: {} });
+  assert.match(await baris(a, 2).innerText(), /Belum dikerjakan/); assert.match(await a.teks('.daftar .nama'), /^Sesi 2 \(soal lama\), 28 Des$/);
+  assert.deepEqual((await a.simpanan()).salah, [lama[0].id], 'log salah tidak ikut terbuang');
+  await a.ke('#/hasil/t2'); assert.equal(await a.teks('main h1'), 'Hasil Sesi 2 (soal lama)');
+  assert.equal(await a.p.locator('#per-tingkat tbody tr').count(), new Set(lama.map((q) => q.tingkat)).size);
+  await a.ke('#/hasil/t2/bahas/0'); assert.ok((await a.teks('main')).includes(lama[0].q.split('\n')[0].slice(0, 40)));
+  await mulai(a, 'sesi-2'); const s = await aktif(a); assert.deepEqual([s.ulangan, s.edisi, s.items[0].r], [false, 2, 'to02-twk-01']);
+  await selesai(a); await a.ke('#/progres'); await a.jumlah('#grafik .titik', 2);
+});
+skenario('pembahasan: cara berpikir untuk semua tes, alasan pengecoh sejajar dengan opsinya', async (a) => {
+  const arti = data('cara.json'), soal = sesi[2].soal, i = soal.findIndex((q) => q.kode), f = soal.findIndex((q) => q.fig), k = 65;
+  await a.buka('', { v: 2, tryout: [jadi(3, 300, { items: soal.map((q) => ({ r: q.id, p: [4, 3, 2, 1, 0] })) })] });
+  const buka = async (n) => { await a.ke('#/hasil/t3/bahas/' + n); await a.p.evaluate(() => { document.querySelector('.gradasi').open = true; }); await a.tidakMeluber('cara ' + n); return a.teks('.gradasi'); };
+  const q = soal[i], teks = await buka(i); assert.ok(teks.includes(arti.cara[q.topik][q.tingkat - 1]));
+  const li = await a.p.locator('.gradasi li').evaluateAll((e) => e.map((x) => [x.querySelector('b').textContent, x.querySelector('p').textContent.replace(/ Pilihanmu$/, ''), x.querySelector('.catatan').textContent]));
+  assert.deepEqual(li, [4, 3, 2, 1, 0].map((asli, tampil) => ['ABCDE'[tampil], q.opsi[asli], arti.pengecoh[q.kode[asli]]]).filter((_, tampil) => [4, 3, 2, 1, 0][tampil] !== q.kunci));
+  assert.ok((await buka(f)).includes('Cara berpikir')); assert.equal(await a.p.locator('.gradasi li').count(), 0);
+  assert.match(await buka(k), /Cara memilih\./); assert.equal(await a.p.locator('.gradasi li').count(), 3);
+});
+skenario('sesi gagal dimuat: diberi tahu, tryout tidak dimulai, bisa dicoba lagi', async (a) => {
+  let putus = true;
+  await a.p.route('**/data/tryout/sesi-3.json', (r) => (putus ? r.fulfill({ status: 200, contentType: 'application/json', body: 'x' }) : r.continue()));
+  await a.buka('#/soal/tryout'); await a.klik('[data-sesi=sesi-3]'); await a.klik('[data-act=sesi-ya]');
+  await a.p.waitForFunction(() => /Soal Sesi 3 gagal dimuat/.test(document.querySelector('#toast').textContent)); assert.ok(!(await aktif(a)));
+  putus = false; await mulai(a, 'sesi-3'); assert.equal((await aktif(a)).sesi, 'sesi-3');
 });
 skenario('riwayat penuh 30 tryout: hasil pertama sesi tidak terbuang', async (a) => {
   const acak = Array.from({ length: 29 }, (_, i) => jadi(1, 300, { id: 'a' + i, sesi: undefined, items: [], jawab: [] }));

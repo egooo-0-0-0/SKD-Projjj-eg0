@@ -62,7 +62,7 @@ test('per tingkat: TWK/TIU menghitung yang benar, TKP menjumlah nilai, soal koso
 });
 
 test('per tingkat: soal tanpa tingkat (tryout acak) dilewati', () => {
-  assert.deepEqual(Skd.perTingkat([{ subtes: 'TWK', nilai: 5 }, { subtes: 'TKP', tingkat: 4, nilai: 5 }]), {});
+  assert.deepEqual(Skd.perTingkat([{ subtes: 'TWK', nilai: 5 }, { subtes: 'TKP', tingkat: 5, nilai: 5 }]), {});
   assert.deepEqual(Skd.perTingkat([]), {});
 });
 
@@ -105,7 +105,7 @@ test('migrasi: pilihan gelap dipertahankan, data rusak tidak membuat macet', () 
   }
 });
 
-test('jadwal: 42 hari utuh, dipendekkan tanpa membuang materi dan sesi tetap', () => {
+test('jadwal: 42 hari utuh, dipendekkan tanpa membuang bab materi', () => {
   const hari = require('../../data/rencana.json').hari;
   assert.deepEqual(Skd.jadwal(42, 60), hari.map((_, i) => i));
   for (let sisa = 0; sisa <= 42; sisa++) {
@@ -113,6 +113,8 @@ test('jadwal: 42 hari utuh, dipendekkan tanpa membuang materi dan sesi tetap', (
     assert.equal(j.length, sisa); assert.deepEqual(j, [...j].sort((a, b) => a - b)); assert.equal(new Set(j).size, sisa);
   }
   assert.deepEqual(Skd.jadwal(42, -3), []);
-  const kode = (j) => new Set(j.flatMap((i) => [...hari[i].s1, ...hari[i].s2]).filter((k) => /^(sl|to:sesi)/.test(k)));
+  const kode = (j) => new Set(j.flatMap((i) => [...hari[i].s1, ...hari[i].s2]).filter((k) => /^sl/.test(k)));
   assert.deepEqual(kode(Skd.jadwal(42, 27)), kode(Skd.jadwal(42, 42)));
+  const sesi = (sisa) => Skd.jadwal(42, sisa).filter((i) => /^to:sesi/.test(hari[i].s1[0])).length;
+  assert.deepEqual([42, 27, 21].map(sesi), [8, 5, 3]);
 });

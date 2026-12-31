@@ -26,10 +26,9 @@
   var BARU26 = FOKUS.concat(['perbandingan-kuantitatif']);
   var KOMPOSISI = Skd.KOMPOSISI, nilaiJawab = Skd.nilaiJawab;
   var KILAT = { 5: 5, 10: 9 }; // menit: jumlah soal
-  // Tingkat soal bank: 1 Medium, 2 Hard, 3 Extra. Hanya untuk mengatur campuran soal, tidak ditampilkan.
-  // Semua latihan mencampur ketiganya; tryout acak tidak memakai Extra karena tingkatnya di atas tes asli.
-  var SEMUA_LEVEL = [1, 2, 3], LEVEL_UJIAN = [1, 2];
-  var D = { bank: {}, perTopik: {}, sesi: [], sesiById: {}, materi: null, kartu: null, rencana: null };
+  // Tingkat soal: 1 mudah, 2 sedang, 3 sulit, 4 sangat sulit. Semua latihan dan tryout mencampur keempatnya. Tidak ditampilkan di latihan.
+  var SEMUA_LEVEL = [1, 2, 3, 4];
+  var D = { bank: {}, perTopik: {}, sesi: [], sesiById: {}, edisi: 1, muat: {}, materi: null, kartu: null, rencana: null, cara: null };
   var S = muat();
   var sesi = null;
   var tugasTertunda = null;
@@ -100,21 +99,39 @@
 
   /* ---------- Data ---------- */
   function ambil(url) { return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(url); return r.json(); }); }
+  // Berkas tempat soal tryout disimpan, dibaca dari id-nya. Id to1- sampai to5- (satu angka) milik soal lama yang sudah diganti.
+  function berkasSesi(id) { var m = /^to(\d{2})-/.exec(id); return m ? 'sesi-' + (+m[1]) : /^to\d-/.test(id) ? 'arsip-1' : null; }
+  // Soal sesi dimuat saat dibutuhkan saja, dan sengaja tidak masuk perTopik: kalau muncul di latihan, skor sesinya jadi semu
+  function muatSesi(nama) {
+    if (!D.muat[nama]) {
+      D.muat[nama] = ambil('data/tryout/' + nama + '.json').then(function (f) {
+        f.soal.forEach(masukBank);
+        if (D.sesiById[nama]) D.sesiById[nama].soal = f.soal.map(function (q) { return q.id; });
+      });
+      D.muat[nama].catch(function () { delete D.muat[nama]; });
+    }
+    return D.muat[nama];
+  }
+  // Sesi yang dirujuk hasil, log, atau tryout berjalan harus ada sebelum rapikan(), supaya riwayatnya tidak ikut terbuang
+  function siapkanProgres() {
+    var perlu = {}, catat = function (id) { var b = id && berkasSesi(id); if (b) perlu[b] = 1; };
+    S.salah.forEach(catat);
+    S.tryout.concat(S.aktif || []).forEach(function (t) { t.items.forEach(function (it) { catat(it.r); }); });
+    return Promise.all(Object.keys(perlu).map(muatSesi)).then(function () { rapikan(); simpan(); });
+  }
   Promise.all([ambil('data/soal-twk.json'), ambil('data/soal-tiu.json'), ambil('data/soal-tkp.json'), ambil('data/materi.json'), ambil('data/kartu.json'), ambil('data/rencana.json'),
-    ambil('data/tryout/indeks.json'), ambil('data/tryout/sesi-1.json'), ambil('data/tryout/sesi-2.json'), ambil('data/tryout/sesi-3.json'), ambil('data/tryout/sesi-4.json'), ambil('data/tryout/sesi-5.json')])
+    ambil('data/tryout/indeks.json'), ambil('data/cara.json')])
     .then(function (r) {
       [r[0], r[1], r[2]].forEach(function (f) {
-        f.soal.forEach(function (q) { q.subtes = f.subtes; q.level = q.level || 1; masukBank(q); (D.perTopik[q.topik] = D.perTopik[q.topik] || []).push(q.id); });
+        f.soal.forEach(function (q) { q.subtes = f.subtes; masukBank(q); (D.perTopik[q.topik] = D.perTopik[q.topik] || []).push(q.id); });
       });
-      // Soal sesi tryout sengaja tidak masuk perTopik: kalau muncul di latihan, skor sesinya jadi semu
-      r.slice(7).forEach(function (f) {
-        f.soal.forEach(masukBank);
-        D.sesi.push(D.sesiById[f.id] = { id: f.id, nama: f.nama, level: f.level, labelLevel: r[6].level[f.level], soal: f.soal.map(function (q) { return q.id; }) });
-      });
+      D.edisi = r[6].edisi; D.cara = r[7];
+      r[6].sesi.forEach(function (x) { D.sesi.push(D.sesiById[x.id] = { id: x.id, nama: x.nama, soal: null }); });
       D.materi = r[3]; D.kartu = r[4]; D.rencana = r[5];
       D.babById = {}; D.materi.bab.forEach(function (b) { D.babById[b.id] = b; });
-      rapikan();
-      simpan();
+      return siapkanProgres();
+    })
+    .then(function () {
       terapkanTampilan();
       cekTryoutKedaluwarsa();
       window.addEventListener('hashchange', rute);
@@ -128,13 +145,12 @@
   /* ---------- Rencana & tugas ---------- */
   // Hari rencana lengkap dengan tanggalnya, menurut hari mulai dan tanggal ujian pengguna
   function hariRencana() {
+    var sesiKe = 0; // sesi dinomori ulang supaya urutannya tidak melompat kalau ada hari yang dilepas
     return Skd.jadwal(D.rencana.hari.length, selisihHari(S.set.mulai, S.set.skd) - 1).map(function (n, i) {
       var h = D.rencana.hari[n];
-      return { tgl: tambahHari(S.set.mulai, i), minggu: h.minggu, s1: h.s1, s2: h.s2 };
+      return { tgl: tambahHari(S.set.mulai, i), minggu: h.minggu, s1: h.s1.map(function (k) { return k.indexOf('to:sesi-') ? k : 'to:sesi-' + (++sesiKe); }), s2: h.s2 };
     });
   }
-  // Sesi di atas tes asli disarankan mulai sekitar seminggu sebelum ujian, tidak dikunci
-  function saranDiAtas() { return tambahHari(S.set.skd, -8); }
   function rencanaHari(tgl) {
     var hari = hariRencana(), idx = selisihHari(S.set.mulai, tgl);
     var skd = S.set.skd;
@@ -142,8 +158,10 @@
     if (tambahHari(skd, -1) === tgl) return { jenis: 'h-1', s1: ['ek:Istirahat penuh. Tidur cukup, siapkan KTP dan kartu ujian, jangan belajar materi baru'], s2: [] };
     if (idx >= 0 && idx < hari.length) { var h = hari[idx]; return { jenis: 'rencana', idx: idx, minggu: h.minggu, s1: h.s1, s2: h.s2 }; }
     if (idx < 0) return { jenis: 'sebelum', s1: D.rencana.hari[0].s1, s2: D.rencana.hari[0].s2 };
-    var genap = (idx % 2 === 0);
-    return { jenis: 'pemeliharaan', s1: genap ? ['to:penuh'] : ['kt:20', 'lt:terlemah:15'], s2: genap ? ['rv'] : ['lt:campur:15'] };
+    // Setelah rencana habis, tryout-nya melanjutkan sesi yang belum terjadwal, lalu tryout acak
+    var genap = (idx % 2 === 0), terjadwal = hari.reduce(function (n, h) { return n + (/to:sesi/.test(h.s1.join()) ? 1 : 0); }, 0);
+    var ke = terjadwal + 1 + Math.floor((idx - hari.length) / 2);
+    return { jenis: 'pemeliharaan', s1: genap ? ['to:' + (D.sesiById['sesi-' + ke] ? 'sesi-' + ke : 'penuh')] : ['kt:20', 'lt:terlemah:15'], s2: genap ? ['rv'] : ['lt:campur:15'] };
   }
   function namaLatihan(t) {
     return { 'campur': 'campuran TWK, TIU, TKP', 'campur-twk': 'campuran TWK', 'campur-tiu': 'campuran TIU', 'campur-tkp': 'campuran TKP',
@@ -159,7 +177,7 @@
     if (j === 'kt') return { label: 'Kartu hafalan', sub: p[1] + ' kartu', menit: Math.ceil(+p[1] / 4), aksi: 'kartu', n: +p[1] };
     if (j === 'to' && D.sesiById[p[1]]) {
       var x = D.sesiById[p[1]];
-      return { label: 'Tryout ' + x.nama, sub: '110 soal, ' + x.labelLevel.toLowerCase(), menit: 100, aksi: 'tryout', mode: 'penuh', sesi: x.id };
+      return { label: 'Tryout ' + x.nama, sub: '110 soal, tingkat campuran', menit: 100, aksi: 'tryout', mode: 'penuh', sesi: x.id };
     }
     if (j === 'to') return p[1] === 'mini'
       ? { label: 'Tryout mini model SKD', sub: '37 soal untuk mengukur kemampuan', menit: 34, aksi: 'tryout', mode: 'mini' }
@@ -228,7 +246,7 @@
   /* ---------- Bentuk soal untuk ditampilkan ---------- */
   function soalDari(id) { return D.bank[id] || Gen.dariId(id); }
   function itemBank(id) { return D.bank[id] ? { r: id, p: acak([0, 1, 2, 3, 4]) } : { g: Gen.dariId(id) }; }
-  function masukBank(q) { if (q.topik === 'perbandingan-kuantitatif') jadikanTabel(q); D.bank[q.id] = q; }
+  function masukBank(q) { q.level = q.level || q.tingkat || 1; if (q.topik === 'perbandingan-kuantitatif') jadikanTabel(q); D.bank[q.id] = q; }
   // Bentuk 2026: data yang dibandingkan disajikan dalam tabel. Baris "P = …" di teks soal dipindah ke tabel.
   function jadikanTabel(q) {
     var data = [], sisa = [];
@@ -242,26 +260,27 @@
     if (item.g) { var g = item.g; return { id: g.id, subtes: 'TIU', topik: g.topik, q: g.q, fig: g.fig, tabel: g.tabel, opsi: g.opsi, kunci: g.kunci, bahas: g.bahas, level: g.level || 1 }; }
     var b = D.bank[item.r];
     if (!b) return null;
-    var o = { id: b.id, subtes: b.subtes, topik: b.topik, tingkat: b.tingkat, level: b.level, q: b.q, fig: b.fig, tabel: b.tabel, opsi: item.p.map(function (i) { return b.opsi[i]; }), bahas: b.bahas };
+    var o = { id: b.id, subtes: b.subtes, topik: b.topik, tingkat: b.tingkat, level: b.level, q: b.q, fig: b.fig, tabel: b.tabel, opsi: item.p.map(function (i) { return b.opsi[i]; }), bahas: b.bahas,
+      kode: b.kode && item.p.map(function (i) { return b.kode[i]; }) };
     if (b.subtes === 'TKP') o.skor = item.p.map(function (i) { return b.skor[i]; });
     else o.kunci = item.p.indexOf(b.kunci);
     return o;
   }
-  // Diambil bergiliran dari tiap tingkat supaya campurannya merata. Di tiap tingkat, soal yang paling jarang dikerjakan didahulukan.
-  function pilihBank(topik, n, kecuali, level) {
-    var dilihat = function (id) { return S.riwayat[id] ? S.riwayat[id].n : 0; }, out = [], sisa;
-    var kotak = level.map(function (l) {
-      return acak((D.perTopik[topik] || []).filter(function (id) { return (!kecuali || !kecuali[id]) && D.bank[id].level === l; })).sort(function (a, b) { return dilihat(a) - dilihat(b); });
+  // slot: tingkat yang diminta, satu per soal. Di tiap tingkat, soal yang paling jarang dikerjakan didahulukan. Kalau satu tingkat habis, diambil dari tingkat lain.
+  function pilihBank(topik, slot, kecuali) {
+    var dilihat = function (id) { return S.riwayat[id] ? S.riwayat[id].n : 0; }, kotak = {}, out = [];
+    SEMUA_LEVEL.forEach(function (l) {
+      kotak[l] = acak((D.perTopik[topik] || []).filter(function (id) { return (!kecuali || !kecuali[id]) && D.bank[id].level === l; })).sort(function (a, b) { return dilihat(a) - dilihat(b); });
     });
-    do {
-      sisa = false;
-      kotak.forEach(function (k) { if (k.length && out.length < n) { out.push(k.shift()); sisa = true; } });
-    } while (sisa);
+    slot.forEach(function (l) {
+      var k = [l].concat(SEMUA_LEVEL).filter(function (x) { return kotak[x].length; })[0];
+      if (k) out.push(kotak[k].shift());
+    });
     return out;
   }
   // Urutannya acak, tetapi tingkat yang sama paling banyak tiga kali berturut-turut
   function acakTingkat(items) {
-    var tingkat = function (x) { return x.g ? x.g.level || 1 : D.bank[x.r].level || 1; }, terbaik = items, terkecil = Infinity;
+    var tingkat = function (x) { return (x.g || D.bank[x.r]).level || 1; }, terbaik = items, terkecil = Infinity;
     for (var c = 0; c < 60 && terkecil > 3; c++) {
       var a = acak(items), beruntun = 1, maks = 1;
       for (var i = 1; i < a.length; i++) { beruntun = tingkat(a[i]) === tingkat(a[i - 1]) ? beruntun + 1 : 1; maks = Math.max(maks, beruntun); }
@@ -269,25 +288,34 @@
     }
     return terbaik;
   }
-  // level: urutan giliran tingkat, sudah diacak oleh pemanggil
-  function itemsTopik(topik, n, kecuali, level) {
-    var out = [], lv = level;
+  // giliran: urutan tingkat, sudah diacak oleh pemanggil
+  function itemsTopik(topik, n, kecuali, giliran) {
+    var out = [], slot = [];
+    for (var i = 0; i < n; i++) slot.push(giliran[i % giliran.length]);
     if (GEN[topik]) {
       // Pola diambil bergiliran dari kantong yang dikocok, jadi satu pola baru muncul lagi setelah semua pola di tingkat itu keluar
       var kantong = {};
-      for (var i = 0; i < n; i++) {
-        var l = lv[i % lv.length];
+      slot.forEach(function (l) {
         if (!kantong[l] || !kantong[l].length) kantong[l] = acak(Gen.pola(topik, l));
         out.push(itemGen(topik, l, kantong[l].pop()));
-      }
+      });
       return out;
     }
-    // Pembuat otomatis untuk deret dan perbandingan hanya ada di tingkat Medium, jadi giliran Medium dari bank diambil terakhir
-    var gen = SEBAGIAN_GEN[topik] ? Math.floor(n / (level.length + 1)) : 0;
-    if (gen) lv = level.filter(function (l) { return l > 1; }).concat(1);
-    pilihBank(topik, n - gen, kecuali, lv).forEach(function (id) { out.push(itemBank(id)); });
-    while (gen-- > 0) out.push(itemGen(topik, 1));
-    return out;
+    // Soal otomatis menempati giliran tingkatnya sendiri, sisanya diisi dari bank
+    for (var g = SEBAGIAN_GEN[topik] ? Math.floor(n / 5) : 0; g > 0; g--) {
+      var baru = itemGen(topik), j = slot.indexOf(baru.g.level);
+      slot.splice(j < 0 ? 0 : j, 1); out.push(baru);
+    }
+    return out.concat(pilihBank(topik, slot, kecuali).map(itemBank));
+  }
+  // per: jumlah soal tiap topik. Giliran tingkat dilanjutkan dari topik ke topik supaya satu sesi campuran tetap merata.
+  function itemsPer(per, kecuali) {
+    var giliran = acak(SEMUA_LEVEL), k = 0, items = [];
+    acak(Object.keys(per)).forEach(function (t) {
+      items = items.concat(itemsTopik(t, per[t], kecuali, giliran.slice(k % 4).concat(giliran.slice(0, k % 4))));
+      k += per[t];
+    });
+    return items;
   }
   function itemsLatihan(topik, n) {
     var items = [];
@@ -319,21 +347,11 @@
     if (topik !== 'campur' && topik !== 'terlemah') daftar = acak(daftar);
     var per = {};
     for (var i = 0; i < n; i++) { var t = daftar[i % daftar.length]; per[t] = (per[t] || 0) + 1; }
-    // Giliran tingkat dilanjutkan dari topik ke topik supaya satu sesi campuran tetap merata
-    var giliran = acak(SEMUA_LEVEL), k = 0;
-    Object.keys(per).forEach(function (t) {
-      items = items.concat(itemsTopik(t, per[t], kecuali, giliran.slice(k % 3).concat(giliran.slice(0, k % 3))));
-      k += per[t];
-    });
-    return acakTingkat(items);
+    return acakTingkat(items.concat(itemsPer(per, kecuali)));
   }
   function itemsTryout(mode) {
     var K = KOMPOSISI[mode], items = [];
-    ['TWK', 'TIU', 'TKP'].forEach(function (sub) {
-      var bagian = [];
-      Object.keys(K[sub]).forEach(function (t) { bagian = bagian.concat(itemsTopik(t, K[sub][t], null, acak(LEVEL_UJIAN))); });
-      items = items.concat(acak(bagian));
-    });
+    ['TWK', 'TIU', 'TKP'].forEach(function (sub) { items = items.concat(acakTingkat(itemsPer(K[sub]))); });
     return items;
   }
 
@@ -395,7 +413,24 @@
       var i = q.skor.indexOf(n);
       h += '<li><b class="mono nilai-' + n + '">' + n + '</b><div><p>' + esc(q.opsi[i]) + (i === pilih ? ' <span class="tag26">Pilihanmu</span>' : '') + '</p><p class="catatan">' + POLA_TKP[n] + '</p></div></li>';
     });
-    return h + '</ol><p class="catatan">Keterangan ini pola umum untuk membedakan opsi yang mirip, bukan rubrik resmi BKN.</p></details>';
+    return h + '</ol><p class="catatan"><b>Cara memilih.</b> ' + esc(caraSoal(q)) + '</p><p class="catatan">Keterangan ini pola umum untuk membedakan opsi yang mirip, bukan rubrik resmi BKN.</p></details>';
+  }
+  function caraSoal(q) {
+    var l = (q.tingkat || q.level || 1) - 1;
+    return D.cara.cara[q.topik][l] + ' Targetkan selesai dalam ' + D.cara.waktu[l] + ' detik.';
+  }
+  // TWK dan TIU: cara berpikir, dan alasan tiap pengecoh kalau soalnya punya (kolom kode, artinya di data/cara.json)
+  function htmlCara(q, pilih) {
+    if (q.subtes === 'TKP') return htmlGradasi(q, pilih);
+    var h = '<details class="gradasi"><summary>' + (q.kode ? 'Cara berpikir dan alasan pengecohnya' : 'Cara berpikir') + '</summary><p style="margin-top:12px">' + esc(caraSoal(q)) + '</p>';
+    if (q.kode) {
+      h += '<ol>';
+      q.opsi.forEach(function (o, i) {
+        if (i !== q.kunci) h += '<li><b class="mono">' + HURUF[i] + '</b><div><p>' + esc(o) + (i === pilih ? ' <span class="tag26">Pilihanmu</span>' : '') + '</p><p class="catatan">' + D.cara.pengecoh[q.kode[i]] + '</p></div></li>';
+      });
+      h += '</ol>';
+    }
+    return h + '</details>';
   }
   function htmlYakin(id) {
     var y = (S.log[id] || {}).y || '';
@@ -781,20 +816,19 @@
   function htmlDaftarSesi(utama) {
     var h = '<section class="blok" id="daftar-sesi" aria-labelledby="h-sesi"><div class="blok-kepala"><h2 id="h-sesi">Sesi tryout</h2><span class="ket">' + ukuranSesi() + '</span></div><ul class="tugas">';
     D.sesi.forEach(function (x) {
-      var t = hasilSesi(x.id), jalan = S.aktif && S.aktif.sesi === x.id, d = keTgl(saranDiAtas());
+      var t = hasilSesi(x.id), jalan = S.aktif && S.aktif.sesi === x.id && !soalLama(S.aktif);
       var st = jalan ? (S.aktif.ulangan ? 'Ulangan sedang' : 'Sedang') + ' dikerjakan, ' + S.aktif.jawab.filter(function (j) { return j != null; }).length + ' dari 110 dijawab'
         : t ? '<a href="#/hasil/' + esc(t.id) + '">Selesai, skor ' + t.total + '</a>' : 'Belum dikerjakan';
-      h += '<li><span class="bul' + (t ? ' terisi' : '') + '" aria-hidden="true">' + (t ? '✓' : '') + '</span><div class="judul-tugas">' + esc(x.nama) + '<small>' + esc(x.labelLevel) + '</small><small>' + st + '</small>'
-        + (x.level === 'di-atas' && !t && !jalan ? '<small>Disarankan mulai ' + d.getDate() + ' ' + BULAN[d.getMonth()] + '</small>' : '') + '</div>';
+      h += '<li><span class="bul' + (t ? ' terisi' : '') + '" aria-hidden="true">' + (t ? '✓' : '') + '</span><div class="judul-tugas">' + esc(x.nama) + '<small>' + st + '</small></div>';
       h += jalan ? '<a class="btn btn-kecil btn-dua" href="#/tryout/kerjakan">Lanjutkan</a></li>'
         : '<button class="btn btn-kecil' + (t ? ' btn-tenang' : x === utama ? '' : ' btn-dua') + '" data-act="mulai-sesi" data-sesi="' + x.id + '" aria-label="' + (t ? 'Ulangi ' : 'Mulai ') + esc(x.nama) + '"' + (S.aktif ? ' disabled' : '') + '>' + (t ? 'Ulangi' : 'Mulai') + '</button></li>';
     });
-    return h + '</ul><p class="catatan" style="margin-top:8px">Soalnya tetap dan tidak muncul di latihan. Skor yang dihitung hanya percobaan pertama.</p></section>';
+    return h + '</ul><p class="catatan" style="margin-top:8px">Tiap sesi mencampur soal mudah sampai sangat sulit. Soalnya tetap dan tidak muncul di latihan. Skor yang dihitung hanya percobaan pertama.</p></section>';
   }
   function htmlSetupTryout() {
     var h = '';
-    // Satu tombol utama: sesi berikutnya yang sudah waktunya, atau tryout acak kalau tidak ada
-    var utama = S.aktif ? null : D.sesi.filter(function (x) { return !hasilSesi(x.id) && (x.level !== 'di-atas' || hariIni() >= saranDiAtas()); })[0];
+    // Satu tombol utama: sesi berikutnya, atau tryout acak kalau semua sesi sudah selesai
+    var utama = S.aktif ? null : D.sesi.filter(function (x) { return !hasilSesi(x.id); })[0];
     if (S.aktif) h += '<div class="blok" style="border-color:var(--garis)"><div class="blok-kepala"><h2>' + (S.aktif.sesi ? namaTryout(S.aktif) : 'Tryout') + ' belum selesai</h2><span class="ket">' + (S.aktif.batas ? 'Sisa ' + mmss(S.aktif.batas - Date.now()) : 'Tanpa batas waktu') + '</span></div><div class="deret-btn"><a class="btn" href="#/tryout/kerjakan">Lanjutkan tryout</a><button class="btn btn-dua" data-act="tryout-akhiri">Akhiri dan nilai</button></div></div>';
     h += htmlDaftarSesi(utama);
     h += '<div class="blok"><div class="blok-kepala"><h2>Model tes SKD 2026</h2></div><ul class="tugas" style="margin-bottom:6px">';
@@ -843,7 +877,7 @@
     if (sudah) {
       var nilai = nilaiJawab(q, pilih), nada = nadaJawaban(q, nilai);
       var vonis = q.subtes === 'TKP' ? (nilai === 5 ? 'Nilai 5, pilihan terbaik.' : 'Nilai ' + nilai + ' dari 5. ' + (nilai === 4 ? 'Sudah baik, tinggal sedikit lagi.' : 'Lihat bedanya dengan pilihan terbaik.')) : (nada === 'ok' ? 'Benar.' : 'Belum tepat. Justru soal seperti ini yang paling berguna.');
-      h += '<div class="umpan ' + nada + '"><p class="vonis">' + Tokoh.svg(q.subtes, SUASANA[nada]) + '<span>' + { ok: '✓ ', sedang: '', no: '✕ ' }[nada] + vonis + '</span>' + '</p><p>' + esc(q.bahas) + '</p>' + htmlYakin(q.id) + '</div>' + htmlGradasi(q, pilih);
+      h += '<div class="umpan ' + nada + '"><p class="vonis">' + Tokoh.svg(q.subtes, SUASANA[nada]) + '<span>' + { ok: '✓ ', sedang: '', no: '✕ ' }[nada] + vonis + '</span>' + '</p><p>' + esc(q.bahas) + '</p>' + htmlYakin(q.id) + '</div>' + htmlCara(q, pilih);
     }
     h += '</div><div class="bar-aksi">';
     if (sudah) h += '<button class="btn" style="grid-column:1/-1" data-act="lanjut-latihan">' + (sesi.i === sesi.items.length - 1 ? 'Lihat hasil' : 'Soal berikutnya') + '</button>';
@@ -881,17 +915,22 @@
 
   /* Tryout */
   // Hasil pertama sebuah sesi. Percobaan berikutnya dihitung ulangan.
-  function hasilSesi(id) { return S.tryout.filter(function (t) { return t.sesi === id && !t.ulangan; })[0] || null; }
+  function hasilSesi(id) { return S.tryout.filter(function (t) { return t.sesi === id && !t.ulangan && !soalLama(t); })[0] || null; }
+  // Soal sesi bisa diganti. Hasil dari edisi sebelumnya tetap bisa dibuka, tetapi tidak menandai sesi yang sekarang selesai.
+  function soalLama(t) { return !!t.sesi && (t.edisi || 1) !== D.edisi; }
   function tugasTryout(mode, sesiId) { return (sesiId && tugasHariIniCocok('to:' + sesiId)) || tugasHariIniCocok('to:' + mode); }
-  function namaTryout(t) { return t.sesi && D.sesiById[t.sesi] ? D.sesiById[t.sesi].nama : t.mode === 'mini' ? 'Mini' : 'Penuh'; }
+  function namaTryout(t) { return t.sesi && D.sesiById[t.sesi] ? D.sesiById[t.sesi].nama + (soalLama(t) ? ' (soal lama)' : '') : t.mode === 'mini' ? 'Mini' : 'Penuh'; }
   // Yang masuk grafik dan rata-rata: tryout penuh dan sesi, tanpa ulangan
   function tryoutTren() { return S.tryout.filter(function (t) { return t.mode === 'penuh' && !t.ulangan; }); }
   // sesiId diisi untuk sesi tetap: urutan nomor ikut berkas. Tanpa itu, soalnya acak.
+  function mulaiSesi(id) {
+    muatSesi(id).then(function () { if (!S.aktif) mulaiTryout('penuh', tugasTryout('penuh', id), id); }, function () { toast('Soal ' + D.sesiById[id].nama + ' gagal dimuat. Periksa koneksi internet, lalu coba lagi.'); });
+  }
   function mulaiTryout(mode, dari, sesiId) {
     var K = KOMPOSISI[mode];
     var items = sesiId ? D.sesiById[sesiId].soal.map(itemBank) : itemsTryout(mode);
     var sekarang = Date.now();
-    S.aktif = { id: 't' + sekarang, mode: mode, sesi: sesiId, ulangan: sesiId ? !!hasilSesi(sesiId) : undefined, items: items, jawab: items.map(function () { return null; }), ragu: items.map(function () { return false; }),
+    S.aktif = { id: 't' + sekarang, mode: mode, sesi: sesiId, edisi: sesiId ? D.edisi : undefined, ulangan: sesiId ? !!hasilSesi(sesiId) : undefined, items: items, jawab: items.map(function () { return null; }), ragu: items.map(function () { return false; }),
       mulai: sekarang, batas: S.set.tanpaBatas ? null : sekarang + (S.set.waktu130 ? K.menitKhusus : K.menit) * 60000, kini: 0, draf: null, dari: dari || null };
     simpan();
     go('#/tryout/kerjakan');
@@ -990,11 +1029,11 @@
       else if (A.ragu[i]) aturLog(q.id, false, 'ragu');
     });
     var faktor = A.mode === 'mini' ? 37 / 110 : 1;
-    var hasil = { id: A.id, mode: A.mode, sesi: A.sesi, ulangan: A.ulangan, tgl: iso(new Date(A.mulai)), mulai: A.mulai, durasi: Math.min(Date.now(), A.batas || Infinity) - A.mulai,
+    var hasil = { id: A.id, mode: A.mode, sesi: A.sesi, edisi: A.edisi, ulangan: A.ulangan, tgl: iso(new Date(A.mulai)), mulai: A.mulai, durasi: Math.min(Date.now(), A.batas || Infinity) - A.mulai,
       skor: skor, total: skor.TWK + skor.TIU + skor.TKP, topik: topik, items: A.items, jawab: A.jawab, faktor: faktor, otomatis: !!otomatis };
     S.tryout.push(hasil);
     // Simpan 30 terakhir, tetapi hasil pertama tiap sesi jangan terbuang: itu penanda sesi sudah dikerjakan
-    if (S.tryout.length > 30) S.tryout.splice(S.tryout.findIndex(function (t) { return !t.sesi || t.ulangan; }), 1);
+    if (S.tryout.length > 30) S.tryout.splice(S.tryout.findIndex(function (t) { return !t.sesi || t.ulangan || soalLama(t); }), 1);
     if (A.dari) tandaiTugas(iso(new Date(A.mulai)), A.dari, true);
     else { var k = tugasTryout(A.mode, A.sesi); if (k) tandaiTugas(hariIni(), k, true); }
     S.aktif = null; simpan();
@@ -1045,7 +1084,7 @@
     if (!Object.keys(r).length) return '';
     function sel(tes, k) { var x = (r[tes] || {})[k]; return !x ? '–' : tes === 'TKP' ? (x.b / x.n).toFixed(1) : x.b + '/' + x.n; }
     return '<div class="blok" id="per-tingkat"><div class="blok-kepala"><h2>Per tingkat</h2><span class="ket">Soal kosong bernilai 0</span></div>'
-      + htmlTabel({ kepala: ['Tingkat', 'TWK benar', 'TIU benar', 'TKP rata-rata'], baris: Object.keys(Skd.TINGKAT).map(function (k) { return [Skd.TINGKAT[k], sel('TWK', k), sel('TIU', k), sel('TKP', k)]; }) })
+      + htmlTabel({ kepala: ['Tingkat', 'TWK benar', 'TIU benar', 'TKP rata-rata'], baris: Object.keys(Skd.TINGKAT).filter(function (k) { return Skd.TES.some(function (tes) { return (r[tes] || {})[k]; }); }).map(function (k) { return [Skd.TINGKAT[k], sel('TWK', k), sel('TIU', k), sel('TKP', k)]; }) })
       + '<p class="catatan" style="margin-top:10px">Rata-rata TKP dari nilai 1–5. Tingkat soal ditentukan app ini, bukan aturan resmi.</p></div>';
   }
   function vBahas(t, i) {
@@ -1056,7 +1095,7 @@
     h += '<h1 class="sr-only">Pembahasan soal ' + (i + 1) + '</h1>' + htmlFigur(q.fig) + '<p class="soal-teks">' + esc(q.q) + '</p>' + (q.tabel ? htmlTabel(q.tabel) : '') + htmlOpsi(q, t.jawab[i], true, 'bhs');
     var n = nilaiJawab(q, t.jawab[i]);
     var nada = nadaJawaban(q, n);
-    h += '<div class="umpan ' + nada + '"><p class="vonis">' + (t.jawab[i] == null ? 'Tidak dijawab (nilai 0)' : q.subtes === 'TKP' ? 'Nilai ' + n + ' dari 5' : nada === 'ok' ? '✓ Benar' : '✕ Salah') + (q.tingkat ? ' <span class="lencana netral">' + Skd.TINGKAT[q.tingkat] + '</span>' : '') + '</p><p>' + esc(q.bahas) + '</p>' + htmlYakin(q.id) + '</div>' + htmlGradasi(q, t.jawab[i]);
+    h += '<div class="umpan ' + nada + '"><p class="vonis">' + (t.jawab[i] == null ? 'Tidak dijawab (nilai 0)' : q.subtes === 'TKP' ? 'Nilai ' + n + ' dari 5' : nada === 'ok' ? '✓ Benar' : '✕ Salah') + (q.tingkat ? ' <span class="lencana netral">' + Skd.TINGKAT[q.tingkat] + '</span>' : '') + '</p><p>' + esc(q.bahas) + '</p>' + htmlYakin(q.id) + '</div>' + htmlCara(q, t.jawab[i]);
     h += '<div class="bar-aksi"><a class="btn btn-dua" href="#/hasil/' + t.id + '/bahas/' + Math.max(0, i - 1) + '">Sebelumnya</a><a class="btn" href="#/hasil/' + t.id + '/bahas/' + Math.min(t.items.length - 1, i + 1) + '">Berikutnya</a></div>';
     h += '<div class="deret-btn" style="margin-top:12px"><button class="btn btn-tenang btn-kecil" data-act="lompat-salah" data-id="' + t.id + '" data-i="' + i + '">Lompat ke salah berikutnya</button></div>';
     render(h);
@@ -1164,11 +1203,11 @@
   }
 
   function vTentang() {
-    var nSesi = D.sesi.reduce(function (n, x) { return n + x.soal.length; }, 0);
+    var nBank = Object.keys(D.perTopik).reduce(function (n, k) { return n + D.perTopik[k].length; }, 0);
     var h = '<header class="kepala"><h1>Tentang Teman SKD</h1><p>Untuk semua peserta SKD, apa pun formasi yang dilamar. Bukan situs resmi pemerintah. Pegang selalu pengumuman di sscasn.bkn.go.id.</p></header><div class="blok">';
     h += '<h2 style="margin-bottom:8px">Isi</h2><ul class="daftar" style="margin-bottom:10px">';
-    h += '<li style="padding:10px 0">' + (Object.keys(D.bank).length - nSesi) + ' soal orisinal model 2026 dengan pembahasan, ditambah soal figural, deret, dan perbandingan yang dibuat otomatis.</li>';
-    h += '<li style="padding:10px 0">' + D.sesi.length + ' sesi tryout tetap berisi ' + nSesi + ' soal lain, terpisah dari latihan.</li>';
+    h += '<li style="padding:10px 0">' + nBank + ' soal orisinal model 2026 dengan pembahasan, ditambah soal figural, deret, dan perbandingan yang dibuat otomatis.</li>';
+    h += '<li style="padding:10px 0">' + D.sesi.length + ' sesi tryout tetap berisi ' + D.sesi.length * 110 + ' soal lain, terpisah dari latihan.</li>';
     h += '<li style="padding:10px 0">' + D.materi.bab.length + ' bab materi dalam bentuk slide dan buku PDF.</li>';
     h += '<li style="padding:10px 0">' + D.kartu.kartu.length + ' kartu hafalan dengan jadwal ulang otomatis.</li></ul>';
     h += '<h2 style="margin:16px 0 8px">Cara belajar yang dipakai</h2><p>Latihan soal dan belajar berjarak dinilai paling efektif dalam kajian Dunlosky dkk. (2013). Karena itu tiap bab materi diakhiri uji diri, kartu muncul ulang dengan jeda makin panjang, dan rencana 6 minggu memecah belajar menjadi dua sesi pendek per hari.</p>';
@@ -1228,7 +1267,7 @@
     if (a === 'keluar-latihan') { sesi = null; return; }
     if (a === 'mulai-tryout') return mulaiTryout(el.getAttribute('data-mode'), tugasTryout(el.getAttribute('data-mode')));
     if (a === 'mulai-sesi') return tanyaSesi(el.getAttribute('data-sesi'));
-    if (a === 'sesi-ya') { tutupDialog(); var sid = el.getAttribute('data-sesi'); return mulaiTryout('penuh', tugasTryout('penuh', sid), sid); }
+    if (a === 'sesi-ya') { tutupDialog(); return mulaiSesi(el.getAttribute('data-sesi')); }
     if (a === 'tryout-akhiri') return selesaiTryout(false);
     if (a === 'cat-simpan') return simpanSoal();
     if (a === 'cat-lewat') return lanjutSoal();
@@ -1287,8 +1326,9 @@
       var f = el.files[0]; if (!f) return;
       var rd = new FileReader();
       rd.onload = function () {
-        try { var o = JSON.parse(rd.result); if (!o || typeof o !== 'object' || !o.hari) throw new Error(); localStorage.setItem(KEY, JSON.stringify(o)); S = muat(); rapikan(); simpan(); terapkanTampilan(); toast('Data progres berhasil diimpor.'); vProgres(); }
-        catch (x) { toast('Impor gagal. File itu bukan ekspor dari app ini.'); }
+        try { var o = JSON.parse(rd.result); if (!o || typeof o !== 'object' || !o.hari) throw new Error(); localStorage.setItem(KEY, JSON.stringify(o)); S = muat(); }
+        catch (x) { return toast('Impor gagal. File itu bukan ekspor dari app ini.'); }
+        siapkanProgres().then(function () { terapkanTampilan(); toast('Data progres berhasil diimpor.'); vProgres(); }, function () { toast('Soal tryout di data itu gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.'); });
       };
       rd.readAsText(f); return;
     }

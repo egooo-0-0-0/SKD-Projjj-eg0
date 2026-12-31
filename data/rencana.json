@@ -323,7 +323,7 @@
   {
    "minggu": 5,
    "s1": [
-    "to:penuh"
+    "to:sesi-4"
    ],
    "s2": [
     "rv"
@@ -342,7 +342,7 @@
   {
    "minggu": 5,
    "s1": [
-    "to:penuh"
+    "to:sesi-5"
    ],
    "s2": [
     "rv"
@@ -361,7 +361,7 @@
   {
    "minggu": 5,
    "s1": [
-    "to:penuh"
+    "to:sesi-6"
    ],
    "s2": [
     "rv"
@@ -388,7 +388,7 @@
   {
    "minggu": 6,
    "s1": [
-    "to:sesi-4",
+    "to:sesi-7",
     "ek:Kerjakan tryout di jam yang sama dengan jadwal ujianmu"
    ],
    "s2": [
@@ -418,7 +418,7 @@
   {
    "minggu": 6,
    "s1": [
-    "to:sesi-5"
+    "to:sesi-8"
    ],
    "s2": [
     "rv"

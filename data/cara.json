@@ -1,0 +1,157 @@
+{
+ "catatan": "cara: cara berpikir per topik untuk tingkat 1-4. pengecoh: arti kode di kolom \"kode\" tiap soal, satu huruf per opsi, \"-\" untuk jawaban benar. waktu: target detik per tingkat, perkiraan app ini.",
+ "waktu": [
+  "20–35",
+  "40–55",
+  "55–80",
+  "75–110"
+ ],
+ "pengecoh": {
+  "m": "Terlalu mutlak. Datanya tidak cukup untuk kata seperti pasti, semua, atau selalu.",
+  "k": "Menganggap sebab-akibat, padahal datanya hanya menunjukkan dua hal yang terjadi bersamaan.",
+  "t": "Tidak punya dasar di soal.",
+  "n": "Bertentangan dengan keterangan di soal.",
+  "u": "Bisa saja benar, tetapi tidak pasti. Ada keadaan yang memenuhi semua premis dan membuat pernyataan ini salah.",
+  "g": "Masih mungkin terjadi, jadi bukan yang ditanyakan.",
+  "e": "Maknanya tidak setara dengan pernyataan di soal.",
+  "j": "Melompat lebih jauh daripada datanya.",
+  "p": "Melampaui peran atau wewenang orang di soal.",
+  "s": "Baru di permukaan: simbol atau tampilan, belum tindakan yang menjawab masalahnya.",
+  "i": "Terdengar baik, tetapi tidak menjawab inti pertanyaan.",
+  "x": "Bertentangan dengan nilai yang sedang diuji.",
+  "h": "Menghindar atau menunda masalah.",
+  "f": "Faktanya keliru.",
+  "l": "Benar, tetapi untuk hal lain.",
+  "d": "Satu kata atau istilahnya mengubah makna. Baca ulang diksinya.",
+  "r": "Menyelesaikan satu masalah dengan menimbulkan masalah baru.",
+  "b": "Baru sebagian benar atau belum tuntas."
+ },
+ "cara": {
+  "nasionalisme": [
+   "Cari sikap yang mendahulukan kepentingan bangsa. Coret opsi yang hanya membanggakan simbol atau golongan sendiri.",
+   "Tentukan dulu nilai yang sedang diuji di kasusnya, lalu pilih tindakan yang mewujudkan nilai itu, bukan sekadar menyebutnya.",
+   "Semua opsi terdengar baik. Tanyakan: tindakan mana yang cocok dengan peran tokohnya dan menjawab masalah di teks?",
+   "Dua nilai bertemu dalam satu kasus. Cari opsi yang menjaga keduanya, lalu periksa apakah ada kata yang membuatnya berlebihan."
+  ],
+  "integritas": [
+   "Integritas berarti ucapan, aturan, dan tindakan sejalan walau tidak ada yang melihat. Coret opsi yang menunggu diawasi.",
+   "Cari titik godaannya: uang, waktu, data, atau jabatan. Pilih opsi yang menutup godaan itu, bukan hanya menyesalinya.",
+   "Bandingkan akibat tiap opsi bagi orang lain. Niat baik tidak membenarkan cara yang melanggar aturan.",
+   "Kepentingan pribadi dan dinas saling menarik. Pilih opsi yang terbuka, tercatat, dan tidak memberi pelakunya keuntungan."
+  ],
+  "bela-negara": [
+   "Bela negara tidak selalu berarti mengangkat senjata. Cari tindakan nyata sesuai peran masing-masing.",
+   "Lihat ancaman yang disebut di kasus, lalu pilih bentuk bela negara yang langsung menjawab ancaman itu.",
+   "Bedakan hak, kewajiban, dan wewenang tokohnya. Opsi yang melampaui wewenang tetap salah walau terdengar berani.",
+   "Baca kata kuncinya pelan-pelan, misalnya berhak dan wajib, atau setiap orang dan warga negara. Satu kata bisa mengubah jawabannya."
+  ],
+  "pilar-negara": [
+   "Ingat isi pokoknya, lalu cocokkan langsung dengan pertanyaan. Tidak perlu menebak maksud tersembunyi.",
+   "Tentukan pilar yang disentuh kasus itu: Pancasila, UUD 1945, NKRI, atau Bhinneka Tunggal Ika. Baru pilih penerapannya.",
+   "Dua sila atau dua pilar sering sama-sama tampak cocok. Pilih yang menjadi pokok masalah, bukan yang ikut tersentuh.",
+   "Pisahkan siapa yang berwenang, atas dasar apa, dan sampai batas mana. Pengecohnya biasanya benar di dua hal dan meleset di satu hal."
+  ],
+  "bahasa": [
+   "Baca kalimat lengkapnya. Makna kata ditentukan oleh kata di sekitarnya, bukan oleh kebiasaan memakainya.",
+   "Coba ganti bagian yang ditanyakan dengan tiap opsi, lalu baca ulang. Yang mengubah maksud kalimat dicoret.",
+   "Tulis gagasan tiap paragraf dalam satu kalimat pendek. Jawaban harus mencakup semuanya tanpa menambah hal baru.",
+   "Bedakan yang tertulis, yang tersirat, dan yang hanya dugaan pembaca. Jawaban yang benar bisa ditunjuk buktinya di teks."
+  ],
+  "silogisme": [
+   "Cari istilah penghubung yang muncul di kedua premis. Hapus istilah itu, lalu sambungkan sisanya.",
+   "Kalau ada kata sebagian, kesimpulannya juga sebagian. Jangan dibalik urutannya.",
+   "Ubah tiap premis menjadi bentuk jika–maka, lalu cek bentuk ingkarnya. Jika p maka q sama artinya dengan jika bukan q maka bukan p.",
+   "Gambar lingkaran atau tulis rantainya. Opsi yang benar berlaku di semua keadaan yang mungkin. Satu contoh lawan cukup untuk mencoretnya."
+  ],
+  "induktif": [
+   "Kumpulkan ciri yang sama dari semua data, lalu pilih kesimpulan yang paling sempit dan masih mencakup semuanya.",
+   "Curigai kata pasti, semua, dan selalu. Kesimpulan induktif yang aman memakai kata cenderung atau kemungkinan.",
+   "Baca data baris demi baris sebelum melihat opsi. Data yang naik bersama belum tentu saling menyebabkan.",
+   "Tanyakan: apa lagi yang berubah pada waktu yang sama? Kalau ada penjelasan lain, kesimpulan sebab-akibatnya gugur."
+  ],
+  "analitis": [
+   "Tulis urutan atau tabel kecil, lalu masukkan syarat yang paling pasti lebih dulu.",
+   "Mulai dari syarat yang menyebut tempat tertentu. Syarat yang berbentuk bukan atau tidak dipakai untuk mencoret.",
+   "Buat tabel semua kemungkinan, lalu coret satu per satu. Kalau ada dua susunan yang masih sah, jawabannya harus benar di keduanya.",
+   "Pecah menjadi beberapa kasus dari syarat yang paling sempit. Kasus yang bertentangan dibuang, sisanya dibandingkan."
+  ],
+  "berhitung": [
+   "Cari bentuk yang mudah dulu, misalnya 25% = 1/4 atau 12,5% = 1/8, baru hitung.",
+   "Kerjakan perkalian dan pembagian sebelum penjumlahan. Samakan bentuknya: semua pecahan atau semua desimal.",
+   "Cari faktor yang sama supaya bisa dikeluarkan. Biasanya angkanya sengaja dibuat bisa disederhanakan.",
+   "Jangan langsung menghitung. Cari pola, selisih kuadrat, atau taksiran yang cukup untuk mencoret opsi."
+  ],
+  "deret": [
+   "Tulis selisih antar suku. Kalau tidak tetap, coba bagi suku yang berdekatan.",
+   "Kalau selisihnya tidak rata, lihat selisih dari selisihnya, atau pisahkan suku ganjil dan suku genap.",
+   "Coba pola gabungan, misalnya kali lalu tambah. Uji polanya pada semua suku, bukan hanya tiga suku pertama.",
+   "Periksa dua sampai tiga deret yang berjalan bersamaan. Pola yang benar menjelaskan setiap suku tanpa pengecualian."
+  ],
+  "perbandingan-kuantitatif": [
+   "Hitung kedua nilai, lalu bandingkan. Coret faktor yang sama di kedua sisi supaya lebih cepat.",
+   "Ubah keduanya ke satu bentuk dulu, misalnya semua desimal, baru dibandingkan.",
+   "Samakan satuannya sebelum membandingkan: jam ke menit, persen ke desimal, atau km ke meter.",
+   "Kurangkan atau bagi kedua bentuk aljabarnya. Kalau hasilnya bergantung pada nilai yang belum diketahui, hubungannya tidak dapat ditentukan."
+  ],
+  "soal-cerita": [
+   "Tulis yang diketahui dan yang ditanya, lalu pilih satu rumus yang menghubungkannya.",
+   "Buat dua persamaan dari dua kalimat di soal. Hilangkan satu variabel untuk mendapat yang lain.",
+   "Kerjakan bertahap sesuai urutan kejadian. Perhatikan patokan persennya: harga awal atau harga setelah berubah.",
+   "Ubah cerita menjadi tabel atau diagram dulu. Cek jawabannya dengan memasukkannya kembali ke cerita."
+  ],
+  "figural-serial": [
+   "Cari satu hal yang berubah dari gambar ke gambar, lalu lanjutkan satu langkah.",
+   "Biasanya ada dua hal yang berubah. Catat sendiri-sendiri: arah, jumlah, atau isian.",
+   "Lacak satu unsur sampai selesai, coret opsi yang tidak cocok, baru lanjut ke unsur berikutnya.",
+   "Catat besar langkahnya seperti deret angka, karena langkahnya sendiri bisa berubah. Setelah itu periksa isiannya."
+  ],
+  "figural-analogi": [
+   "Sebutkan perubahan dari gambar pertama ke kedua dalam satu kalimat, lalu terapkan ke gambar ketiga.",
+   "Periksa bentuk, ukuran, isian, dan arah satu per satu. Yang tidak berubah sama pentingnya dengan yang berubah.",
+   "Daftar semua perubahan sebelum melihat opsi. Pengecohnya sering benar di dua perubahan dan salah di satu.",
+   "Lacak tiap unsur terpisah. Bedakan putaran dari cermin: hasil putaran bisa diputar balik sampai pas."
+  ],
+  "figural-matriks": [
+   "Baca satu baris penuh, temukan aturannya, lalu uji di baris kedua.",
+   "Cek baris dan kolom. Salah satunya biasanya tetap, yang lain berubah.",
+   "Dua sifat berjalan bersamaan. Selesaikan satu sifat, coret opsi, lalu selesaikan sifat berikutnya.",
+   "Aturan baris dan aturan kolom berlaku sekaligus. Jawaban harus cocok di kedua arah."
+  ],
+  "pelayanan-publik": [
+   "Pilih yang langsung menolong warga saat itu juga dan tetap ramah.",
+   "Bedakan membantu dengan menuntaskan. Nilai 5 memastikan urusan warga selesai atau jelas kelanjutannya.",
+   "Beberapa opsi sama-sama baik. Pilih yang membantu sesuai wewenang dan mencegah masalah yang sama terulang.",
+   "Belas kasih dan aturan sama-sama harus dijaga. Cari jalan sah yang tetap menolong, bukan memilih salah satu."
+  ],
+  "jejaring-kerja": [
+   "Pilih yang membuka komunikasi dan menghargai peran orang lain.",
+   "Nilai 5 biasanya menyebut langkah bersama yang jelas, bukan hanya setuju untuk bekerja sama.",
+   "Cari opsi yang menguntungkan tujuan bersama tanpa mengambil alih tugas pihak lain.",
+   "Hubungan baik diuji oleh kepentingan yang berbeda. Pilih yang terbuka, adil, dan bisa dipertanggungjawabkan."
+  ],
+  "sosial-budaya": [
+   "Pilih yang menghormati perbedaan dan tetap melibatkan semua orang.",
+   "Menghormati saja belum cukup. Nilai 5 juga membuat orang yang berbeda bisa ikut serta.",
+   "Pilih yang menyelesaikan salah paham lewat percakapan, tanpa menyalahkan adat atau golongan.",
+   "Adat, hak, dan aturan bertemu. Cari jalan yang melindungi orang yang paling lemah tanpa merendahkan yang lain."
+  ],
+  "adaptasi-tik": [
+   "Pilih yang mau belajar dan memakai teknologi dengan aman.",
+   "Nilai 5 biasanya membuat teknologi berguna juga bagi rekan atau warga, bukan hanya diri sendiri.",
+   "Pertimbangkan data pribadi, keamanan akun, dan warga yang belum terbiasa dengan teknologi.",
+   "Cepat, aman, dan adil sering bertabrakan. Dahulukan perlindungan data dan warga, lalu cari cara yang tetap cepat."
+  ],
+  "profesionalisme": [
+   "Pilih yang bertanggung jawab atas tugas sampai selesai.",
+   "Nilai 5 menyelesaikan tugas sekaligus menjaga mutunya. Nilai 4 biasanya baru salah satunya.",
+   "Pisahkan urusan pribadi, hubungan dengan rekan, dan kewajiban kerja. Yang dipilih tetap sesuai aturan.",
+   "Setiap pilihan punya harga. Cari yang jujur, terbuka, dan melindungi orang yang bisa dirugikan."
+  ],
+  "anti-radikalisme": [
+   "Pilih yang menolak kekerasan dan kebencian dengan tenang.",
+   "Mulai dari mengajak bicara, lalu pakai jalur resmi. Tindakan main hakim sendiri selalu bernilai rendah.",
+   "Bedakan pendapat, ajakan membenci, dan ancaman nyata. Tanggapannya harus sebanding.",
+   "Keselamatan orang banyak didahulukan, tetapi hak orang yang belum terbukti bersalah tetap dijaga."
+  ]
+ }
+}

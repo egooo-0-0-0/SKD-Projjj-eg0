@@ -148,7 +148,7 @@
       for (var i = 0; i < 400 && !(o && o.salah.length === 4); i++) o = buat(r);
       var opsi = shuffle(r, [o.benar].concat(o.salah)), fig = { pola: jenis };
       if (o.sel) { fig.kosong = o.kosong; fig.gambar = o.sel.filter(function (_, j) { return j !== o.kosong; }); } else fig.gambar = o.gambar;
-      return { id: 'gen-' + nama + '-' + seed, subtes: 'TIU', topik: topik, level: level, q: TANYA[topik], fig: fig, opsi: opsi, kunci: opsi.indexOf(o.benar), bahas: o.bahas };
+      return { id: 'gen-' + nama + '-' + seed, subtes: 'TIU', topik: topik, q: TANYA[topik], fig: fig, opsi: opsi, kunci: opsi.indexOf(o.benar), bahas: o.bahas };
     });
   }
   function serial(nama, level, buat) { pola(nama, 'figural-serial', level, buat); }
@@ -223,7 +223,7 @@
       bahas: 'Baca bagian atas dan bawah sendiri-sendiri. Titik di atas ' + sebut(n[0]) + ', titik di bawah ' + sebut(n[1]) + '. Hasilnya ' + z[0] + ' di atas dan ' + z[1] + ' di bawah.'
     };
   });
-  serial('jam', 1, function (r) {
+  serial('jam', 2, function (r) {
     var a = int(r, 0, 7), b = int(r, 0, 7), p = pick(r, [2, -2]), q = pick(r, [1, -1, 3, -3]);
     var st = function (i) { return { a: mod(a + p * i, 8), b: mod(b + q * i, 8) }; }, z = st(4);
     if (kali(5, st).some(function (s) { return s.a === s.b; })) return null;
@@ -257,7 +257,7 @@
       bahas: 'Lacak satu titik dulu, lalu yang lain. Titik penuh bergeser ' + n[0] + ' tempat ' + arah(d) + ' di sepanjang tepi, jadi sampai di ' + TEMPAT[z.h] + '. Titik kosong bergeser ' + n[1] + ' tempat ' + arah(-d) + ', jadi sampai di ' + TEMPAT[z.p] + '.'
     };
   });
-  serial('antre', 2, function (r) {
+  serial('antre', 3, function (r) {
     var u = shuffle(r, TEGAK).slice(0, 6), isi = pick(r, ['penuh', 'arsir']), lama = u[int(r, 1, 3)];
     var st = function (i) { return { k: u[i + 1], b: u[i], balik: 180 }; }, z = st(4);
     var lukis = function (s) { return adegan([B(s.k, 79, 21, 14, 'kosong'), B(s.b, 36, 62, 28, isi, s.balik)]); };
@@ -266,7 +266,7 @@
       bahas: 'Bentuk kecil di kanan atas pindah ke kiri bawah, menjadi besar, ' + BACA[isi] + ', dan terbalik. Bentuk besar yang lama hilang, lalu muncul bentuk kecil yang benar-benar baru. Jadi di kiri bawah harus ada ' + nm(z.b) + ' terbalik, dan bentuk kecilnya belum pernah muncul: ' + nm(z.k) + '.'
     };
   });
-  serial('lapis', 2, function (r) {
+  serial('lapis', 3, function (r) {
     var u = shuffle(r, LAPIS).slice(0, 3), masuk = r() < 0.5;
     if (u.indexOf('segilima') >= 0 && u.indexOf('segienam') >= 0) return null;
     var st = function (i) { return kali(3, function (k) { return u[mod(masuk ? k + i : k - i, 3)]; }); }, z = st(4);
@@ -282,7 +282,7 @@
     var p = kali(6, function (i) { return titikLingkar(i * 60, 42); }), t = tengah ? kali(6, function (i) { return titikLingkar(i * 60 + 30, 27); }) : p;
     return adegan([sisi.map(function (i) { i = mod(i, 6); var a = p[i], b = p[(i + 1) % 6]; return { g: [a[0], a[1], b[0], b[1]] }; }), jeruji.map(function (i) { var a = t[mod(i, 6)]; return { g: [50, 50, a[0], a[1]], w: 4.4 }; }), tengah ? [B('lingkaran', 50, 50, 4, 'penuh')] : []]);
   }
-  serial('lepas', 2, function (r) {
+  serial('lepas', 3, function (r) {
     var a = int(r, 0, 5), c = int(r, 0, 5), d = pick(r, [1, -1]), e = pick(r, [1, -1]);
     var st = function (i) { return { a: a, c: c, n: i, m: i }; }, z = st(4);
     var lukis = function (s) { var hilang = kali(s.n, function (i) { return mod(s.a + d * i, 6); }); return rangka(kali(6, function (i) { return i; }).filter(function (i) { return hilang.indexOf(i) < 0; }), kali(s.m, function (i) { return s.c + e * i; })); };
@@ -313,7 +313,7 @@
       bahas: 'Jumlahnya ' + j.slice(0, 4).join(', ') + ', jadi selisihnya bergantian ' + n.map(function (x) { return x > 0 ? '+' + x : '−' + -x; }).join(' dan ') + '. Berikutnya ' + j[4] + '. Bentuk berganti tiap gambar (' + u.map(nm).join(', ') + '), sedangkan isian berganti tiap dua gambar, jadi gambar kelima ' + BACA[z.isi] + '.'
     };
   });
-  serial('progresif', 3, function (r) {
+  serial('progresif', 4, function (r) {
     var a = int(r, 0, 7), b = int(r, 0, 7), d = pick(r, [1, -1]), n = pick(r, [0, 0, 1, 2, 3]), maju = [0, 1, 3, 6, 10]; // n = 0: lingkar dalam juga makin jauh
     var st = function (i) { return { a: a + d * maju[i], b: b - d * (n ? n * i : maju[i]) }; }, z = st(4);
     var lukis = function (s) { return adegan([bagian(s.a, 44, 'penuh', 27), bagian(s.b, 27, 'penuh'), jari(0, 44), lingkar(44), { b: 'lingkaran', x: 50, y: 50, r: 27, isi: 'kosong', w: 3 }]); };
@@ -322,7 +322,7 @@
       bahas: 'Bagian penuh di lingkar luar maju 1, 2, 3, lalu 4 tempat ' + arah(d) + '. Di lingkar dalam, bagian penuh ' + (n ? 'selalu maju ' + n + ' tempat' : 'juga maju 1, 2, 3, lalu 4 tempat, tetapi') + ' ' + arah(-d) + '. Catat langkahnya seperti deret angka supaya tidak salah hitung.'
     };
   });
-  serial('busur', 3, function (r) {
+  serial('busur', 4, function (r) {
     var b = pick(r, ['segitiga', 'setengah', 'tetes', 'panah']), warnaSaja = r() < 0.35, kanan = r() < 0.5, awal = kali(5, function () { return int(r, 0, 1); }), langkah = kanan ? [0, 1, 2, 3] : [3, 2, 1, 0], f = [awal];
     for (var i = 0; i < 4; i++) f.push(f[i].map(function (x, k) { return k === langkah[i] || k === langkah[i] + 1 ? 1 - x : x; }));
     var lukis = function (s) { return adegan(s.map(function (x, k) { return warnaSaja ? B('lingkaran', 14 + 18 * k, 50, 8, x ? 'penuh' : 'kosong') : B(b, 14 + 18 * k, 50, 9, 'penuh', x ? 180 : 0); })); };
@@ -343,7 +343,7 @@
       bahas: 'Dua perubahan bergantian: dicerminkan ' + (kk ? 'kiri–kanan' : 'atas–bawah') + ', lalu diputar ' + Math.abs(a) + '°' + (a === 180 ? '' : ' ' + arah(a)) + '. Langkah berikutnya adalah putaran, jadi putar gambar keempat ' + Math.abs(a) + '°' + (a === 180 ? '' : ' ' + arah(a)) + '. Isiannya berulang tiap tiga gambar: ' + isi.map(function (x) { return BACA[x]; }).join(', ') + ', jadi gambar kelima ' + BACA[isi[1]] + '.'
     };
   });
-  serial('tiga', 3, function (r) {
+  serial('tiga', 4, function (r) {
     var b = pick(r, ['panah', 'tetes', 'jamur', 'bendera']), p = int(r, 0, 7), n = pick(r, [1, -1, 3, -3]), a = pick(r, [0, 45, 90, 135, 180, 225, 270, 315]), q = pick(r, [45, -45, 90, -90, 135, -135]), isi = shuffle(r, ISI);
     var st = function (i) { return { p: p + n * i, a: a + q * i, isi: isi[i % 3] }; }, z = st(4);
     var lukis = function (s) { var t = tepi(s.p, 13); return adegan([B(b, 50, 50, 24, s.isi, s.a), B('lingkaran', t[0], t[1], 8, 'penuh')]); };
@@ -364,7 +364,7 @@
       bahas: 'Bentuknya tetap, isiannya dibalik (' + (gelap ? 'penuh menjadi kosong' : 'kosong menjadi penuh') + '), dan titiknya ' + (d > 0 ? 'bertambah ' : 'berkurang ') + Math.abs(d) + '. Jadi jawabannya ' + nm(C.b) + ' yang ' + (z.g ? 'terisi penuh' : 'kosong') + ' dengan ' + z.n + ' titik.'
     };
   });
-  analogi('luardalam', 1, function (r) {
+  analogi('luardalam', 2, function (r) {
     var a = shuffle(r, LAPIS).slice(0, 2), c = shuffle(r, LAPIS).slice(0, 2), pasang = function (x) { return x.indexOf('segilima') >= 0 && x.indexOf('segienam') >= 0; };
     if (sama(a.slice().sort(), c.slice().sort()) || pasang(a) || pasang(c)) return null;
     var z = { l: c[1], d: c[0], isi: 'penuh' }, lukis = function (s) { return duaLapis(s.l, s.d, 'kosong', s.isi); };
@@ -374,7 +374,7 @@
       bahas: 'Bentuk luar dan bentuk dalam bertukar tempat, tetapi isiannya tetap mengikuti tempat: yang luar kosong, yang dalam penuh. Jadi ' + nm(c[1]) + ' pindah ke luar dan ' + nm(c[0]) + ' pindah ke dalam.'
     };
   });
-  analogi('cermin', 1, function (r) {
+  analogi('cermin', 2, function (r) {
     var u = shuffle(r, KIRAL), isi = shuffle(r, ISI), kk = r() < 0.5, f = kk ? cerminKK : cerminAB, A = pick(r, DELAPAN), C = pick(r, DELAPAN);
     var lukis = function (b, i) { return function (s) { return adegan([B(b, 50, 50, 38, i, s.rot, s.c)]); }; }, a = lukis(u[0], isi[0]), c = lukis(u[1], isi[1]), z = f(C);
     return {
@@ -382,7 +382,7 @@
       bahas: 'Gambar pertama dicerminkan ' + (kk ? 'kiri–kanan' : 'atas–bawah') + ', bukan diputar. Cara membedakannya: hasil putaran masih bisa ditumpuk pas dengan gambar asal kalau diputar balik, sedangkan hasil cermin tidak bisa. Terapkan cermin yang sama pada ' + nm(u[1]) + '.'
     };
   });
-  analogi('sisi', 1, function (r) {
+  analogi('sisi', 2, function (r) {
     var n = pick(r, [[1, 1], [-1, -1], [1, -1], [-1, 1]]), isi = pick(r, ['penuh', 'arsir']), acakSisi = function () { return { l: int(r, 3, 6), d: int(r, 3, 6), isi: isi }; }, A = acakSisi(), C = acakSisi();
     var ubah = function (s) { return { l: s.l + n[0], d: s.d + n[1], isi: s.isi }; }, B1 = ubah(A), z = ubah(C), lukis = function (s) { return SISI[s.l] && SISI[s.d] ? duaLapis(SISI[s.l], SISI[s.d], 'kosong', s.isi) : null; };
     if (!lukis(B1) || !lukis(z) || A.l === C.l || A.d === C.d) return null;
@@ -416,7 +416,7 @@
       bahas: 'Bentuk atas dan bentuk bawah bertukar jenis. Ukuran, jumlah, dan isiannya tetap mengikuti tempat: satu besar kosong di atas, ' + C.n + ' kecil penuh di bawah. Jadi ' + nm(C.b) + ' di atas dan ' + nm(C.a) + ' di bawah.'
     };
   });
-  analogi('pecah', 2, function (r) {
+  analogi('pecah', 3, function (r) {
     var u = shuffle(r, ['segitiga', 'tetes', 'hati', 'panah', 'setengah', 'jamur', 'trapesium']), n = pick(r, [2, 3]), a = pick(r, [180, 90, -90]), isi = shuffle(r, ISI);
     var T = { 1: [[50, 50]], 2: [[28, 50], [72, 50]], 3: [[50, 27], [27, 72], [73, 72]] };
     var lukis = function (s) { return adegan(T[s.n].map(function (t) { return B(s.b, t[0], t[1], s.n === 1 ? 36 : 18, s.isi, s.a); })); };
@@ -444,7 +444,7 @@
       bahas: 'Seluruh pola ' + g + '. Ikuti satu petak yang mudah dikenali dulu, lalu cocokkan sisanya.' + (/geser/.test(g) ? ' Petak yang keluar di satu sisi muncul lagi di sisi seberangnya.' : '')
     };
   });
-  analogi('gabung', 2, function (r) {
+  analogi('gabung', 3, function (r) {
     var a = shuffle(r, LAPIS).slice(0, 2), c = shuffle(r, LAPIS).slice(0, 2), kiriLuar = r() < 0.5, isi = pick(r, ['penuh', 'arsir']), pasang = function (x) { return x.indexOf('segilima') >= 0 && x.indexOf('segienam') >= 0; };
     if (pasang(a) || pasang(c) || a[0] === c[0] || a[1] === c[1]) return null;
     var dua = function (x) { return adegan([B(x[0], 26, 50, 20, 'kosong'), B(x[1], 74, 50, 20, 'kosong')]); }, satu = function (s) { return duaLapis(s.l, s.d, 'kosong', s.isi); };
@@ -464,7 +464,7 @@
       bahas: 'Kedua bentuk tetap di tempatnya, tetapi ukuran dan isiannya bertukar. Yang besar mengecil, yang kecil membesar. Yang penuh menjadi kosong, yang kosong menjadi penuh. Jadi ' + nm(z.besar ? z.a : z.b) + ' sekarang besar dan ' + BACA[z.besar === z.gelap ? 'penuh' : 'kosong'] + '.'
     };
   });
-  analogi('kait', 3, function (r) {
+  analogi('kait', 4, function (r) {
     var u = shuffle(r, KIRAL.filter(function (b) { return b !== 'huruff'; })), tegak = [{ rot: 0, c: 0 }, { rot: 0, c: 1 }, { rot: 180, c: 0 }, { rot: 180, c: 1 }], isi = shuffle(r, ['kosong', 'penuh']);
     var satu = function (b, y, j, i, o) { var e = B(b, 50, y, j, i, o.rot, o.c); e.w = 3; return e; };
     var lukis = function (s) { return adegan([satu(s.a, 21, 17, s.ia, s.oa), satu(s.b, 70, 26, s.ib, s.ob)]); };
@@ -487,7 +487,7 @@
       bahas: 'Kedua daun berputar ke arah yang berlawanan. Daun yang ' + BACA[isi] + ' berputar ' + p + '° ' + arah(d) + ', daun kosong berputar ' + q + '° ' + arah(-d) + '. Hitung satu per satu dari gambar ketiga.'
     };
   });
-  analogi('tiga', 3, function (r) {
+  analogi('tiga', 4, function (r) {
     var T = [[50, 24], [76, 72], [24, 72]], g = pick(r, [1, 2]), h = pick(r, [0, 3 - g]), putar = function (a, n) { return a.map(function (_, i) { return a[mod(i - n, 3)]; }); };
     var lukis = function (s) { return adegan(s.b.map(function (b, i) { return B(b, T[i][0], T[i][1], 19, s.f[i]); })); };
     var u = shuffle(r, SEDERHANA), A = { b: u.slice(0, 3), f: shuffle(r, ISI) }, C = { b: u.slice(3, 6), f: shuffle(r, ISI) }, ubah = function (s) { return { b: putar(s.b, g), f: putar(s.f, h) }; }, z = ubah(C);
@@ -496,7 +496,7 @@
       bahas: 'Bentuk dan isian bergerak sendiri-sendiri. Bentuk pindah satu tempat ' + arah(g === 1 ? 1 : -1) + ', sedangkan isian ' + (h ? 'pindah satu tempat ' + arah(h === 1 ? 1 : -1) : 'tetap di tempatnya') + '. Hasilnya: ' + z.b.map(function (b, i) { return nm(b) + ' ' + BACA[z.f[i]] + ' di ' + ['atas', 'kanan bawah', 'kiri bawah'][i]; }).join(', ') + '.'
     };
   });
-  analogi('rangka', 3, function (r) {
+  analogi('rangka', 4, function (r) {
     var acakSet = function () { return { s: acakIsi(r, 6, 2, 4), j: acakIsi(r, 6, 2, 4) }; }, A = acakSet(), C = acakSet(), ubah = function (s) { return { s: s.j, j: s.s }; }, z = ubah(C);
     var geser = function (a, n) { return a.map(function (_, i) { return a[mod(i - n, 6)]; }); };
     // Pastikan perubahannya tidak bisa dibaca sebagai putaran biasa
@@ -523,7 +523,7 @@
       [function (s) { s.b = ub[0]; }, function (s) { s.b = ub[1]; }, function (s) { s.isi = ui[0]; }, function (s) { s.isi = ui[1]; }],
       'Baca seperti tabel silang. Tiap kolom punya ' + (kolBentuk ? 'bentuk' : 'isian') + ' yang sama, tiap baris punya ' + (kolBentuk ? 'isian' : 'bentuk') + ' yang sama. Kotak kosong ada di ' + letak(n) + ', jadi isinya ' + nm(z.b) + ' yang ' + BACA[z.isi] + '.');
   });
-  matriks('ukuran', 1, function (r) {
+  matriks('ukuran', 2, function (r) {
     var u = shuffle(r, SEDERHANA).slice(0, 3), isi = shuffle(r, ISI), j = r() < 0.5 ? [14, 25, 40] : [40, 25, 14], g = pick(r, [1, 2]), n = int(r, 0, 8), kata = { 14: 'kecil', 25: 'sedang', 40: 'besar' };
     var st = kisi9(function (b, k) { return { b: u[b], r: j[k], isi: isi[(b * g + k) % 3] }; }), z = st[n];
     return matriksDari(r, st, n, function (s) { return adegan([B(s.b, 50, pusatY(s.b, s.r), s.r, s.isi)]); },
@@ -554,7 +554,7 @@
     return matriksDari(r, st, 8, function (s) { return tata(s.n, s.b, s.isi); }, [function (s) { s.n = z.n > 1 ? z.n - 1 : 2; }, function (s) { s.b = u[1]; }, function (s) { s.isi = z.isi === 'penuh' ? 'kosong' : 'penuh'; }, function (s) { s.n = z.n < 9 ? z.n + 1 : 7; }],
       'Hitung jumlah bentuknya per baris: kolom pertama ' + (tambah ? 'ditambah' : 'dikurangi') + ' kolom kedua sama dengan kolom ketiga. Di baris ketiga, ' + brs[2][0] + (tambah ? ' + ' : ' − ') + brs[2][1] + ' = ' + z.n + '. Bentuknya sama dalam satu baris dan isiannya sama dalam satu kolom.');
   });
-  matriks('putar', 1, function (r) {
+  matriks('putar', 2, function (r) {
     var u = shuffle(r, ARAH).slice(0, 3), a = pick(r, [45, 90, 135, -45, -90, -135]), awal = kali(3, function () { return int(r, 0, 7) * 45; }), isi = shuffle(r, ISI), n = pick(r, [2, 5, 8, 8, 6, 3]);
     var st = kisi9(function (b, k) { return { b: u[b], a: m360(awal[b] + a * k), isi: isi[k] }; }), z = st[n];
     return matriksDari(r, st, n, function (s) { return adegan([B(s.b, 50, 50, 36, s.isi, s.a)]); }, [function (s) { s.a = m360(z.a + a); }, function (s) { s.a = m360(z.a - 2 * a); }, function (s) { s.isi = lain(r, isi, z.isi); }],
@@ -584,7 +584,7 @@
     var st = [a, b, x(a, b), c, d, x(c, d), x(a, c), x(b, d), x(x(a, b), x(c, d))], ada = {};
     return st.every(function (s) { var k = s.join(''), j = jml(s), baru = !ada[k]; ada[k] = 1; return baru && j >= kecil && j <= besar; }) ? st : null;
   }
-  matriks('kotak', 2, function (r) {
+  matriks('kotak', 3, function (r) {
     var st = duaArah(r, 9, 2, 6), n = int(r, 0, 8); if (!st) return null;
     var z = st[n], b = Math.floor(n / 3) * 3, t = [b, b + 1, b + 2].filter(function (i) { return i !== n; }), i = shuffle(r, kali(9, function (x) { return x; }));
     var calon = [gab(st[t[0]], st[t[1]], ATAU), z.map(function (x) { return 1 - x; }), ganti(z, i[0]), ganti(z, i[1]), ganti(ganti(z, i[0]), i[2])];
@@ -600,14 +600,14 @@
     return matriksDari(r, st, n, lukis, pilihan(lukis(z), calon.map(lukis)),
       'Ikuti satu baris. Bentuk dalam di kolom pertama muncul sendirian di kolom kedua, lalu membesar menjadi bentuk luar di kolom ketiga. Bentuk luar kolom pertama ganti masuk ke dalam. Di baris ini pasangannya ' + nm(p[0]) + ' dan ' + nm(p[1]) + ', jadi jawabannya ' + (z[0] ? nm(z[0]) + ' berisi ' + nm(z[1]) : nm(z[1]) + ' kecil sendirian') + '.');
   });
-  matriks('cermin', 2, function (r) {
+  matriks('cermin', 3, function (r) {
     var u = shuffle(r, KIRAL).slice(0, 3), n = int(r, 0, 8), kkDulu = r() < 0.5, isi = shuffle(r, ISI), awal = kali(3, function () { return pick(r, DELAPAN); });
     var f = kkDulu ? [cerminKK, cerminAB] : [cerminAB, cerminKK], o = awal.map(function (a) { var b = f[0](a); return [a, b, f[1](b)]; });
     var st = kisi9(function (b, k) { return { b: b, o: o[b][k] }; }), z = st[n], lukis = function (s) { return adegan([B(u[s.b], 50, 50, 37, isi[s.b], s.o.rot, s.o.c)]); };
     return matriksDari(r, st, n, lukis, pilihan(lukis(z), shuffle(r, DELAPAN).map(function (x) { return lukis({ b: z.b, o: x }); })),
       'Tiap baris memakai satu bentuk. Kolom kedua adalah kolom pertama yang dicerminkan ' + (kkDulu ? 'kiri–kanan' : 'atas–bawah') + ', kolom ketiga adalah kolom kedua yang dicerminkan ' + (kkDulu ? 'atas–bawah' : 'kiri–kanan') + '. Terapkan pada ' + nm(u[z.b]) + ' di ' + letak(n) + '.');
   });
-  matriks('kolom', 2, function (r) {
+  matriks('kolom', 3, function (r) {
     var t = shuffle(r, TEGAK).slice(0, 3), b = shuffle(r, ['lingkaran', 'persegi', 'segienam', 'bintang', 'belahketupat', 'palang']).slice(0, 3), n = int(r, 0, 8);
     var lukis = function (s) { return adegan([s.t ? [B(s.t, 50, 27, 19, 'kosong', s.f ? 180 : 0)] : [], s.b ? [B(s.b, 50, 74, 19, 'arsir')] : []]); };
     var st = kisi9(function (i, k) { return i === 0 ? { t: t[k], f: 0, b: b[k] } : i === 1 ? { t: null, f: 0, b: b[k] } : { t: t[k], f: 1, b: null }; }), z = st[n], k = n % 3, i = Math.floor(n / 3), T = t[k], U = b[k], W = t[(k + 1) % 3], V = b[(k + 1) % 3];
@@ -616,7 +616,7 @@
     return matriksDari(r, st, n, lukis, pilihan(lukis(z), calon.map(lukis)),
       'Dari kiri ke kanan tidak ada hubungannya, jadi baca dari atas ke bawah. Baris kedua hanya menyisakan bentuk bawah dari baris pertama. Baris ketiga hanya menyisakan bentuk atasnya, dan dibalik. Jadi di ' + letak(n) + ' isinya ' + [nm(T) + ' di atas dan ' + nm(U) + ' di bawah', nm(U) + ' saja', nm(T) + ' terbalik saja'][i] + '.');
   });
-  matriks('sisi', 2, function (r) {
+  matriks('sisi', 3, function (r) {
     var a = pick(r, [3, 4]), c = pick(r, [3, 4]), naik = r() < 0.5, naikB = r() < 0.5, isi = shuffle(r, ['kosong', 'penuh', 'arsir']), n = int(r, 0, 8);
     var luar = [a, a + 1, a + 2], dalam = [c, c + 1, c + 2]; if (!naik) luar.reverse(); if (!naikB) dalam.reverse();
     var st = kisi9(function (b, k) { return { l: luar[k], d: dalam[b], isi: isi[(b + k) % 3] }; }), z = st[n];
@@ -631,14 +631,14 @@
       [function (s) { s.l = lain(r, l, z.l); }, function (s) { s.d = lain(r, d, z.d); }, function (s) { s.isi = lain(r, isi, z.isi); }],
       'Periksa tiga sifat satu per satu. Bentuk luar tidak berulang dalam satu baris maupun kolom, jadi di sini ' + nm(z.l) + '. Bentuk dalam juga tidak berulang, jadi ' + nm(z.d) + '. Isian bentuk dalam sama dalam satu ' + (kol ? 'kolom' : 'baris') + ', jadi ' + BACA[z.isi] + '.');
   });
-  matriks('paritas', 3, function (r) {
+  matriks('paritas', 4, function (r) {
     var st = duaArah(r, 8, 3, 5), n = int(r, 0, 8); if (!st) return null;
     var lukis = function (s) { return adegan([s.map(function (x, i) { if (!x) return null; var a = titikLingkar(i * 45, 13), z = titikLingkar(i * 45, 43); return { g: [a[0], a[1], z[0], z[1]], w: 5 }; }).filter(Boolean), B('lingkaran', 50, 50, 11, 'kosong')]); };
     var z = st[n], b = Math.floor(n / 3) * 3, t = [b, b + 1, b + 2].filter(function (i) { return i !== n; }), i = shuffle(r, kali(8, function (x) { return x; })), geser = z.map(function (_, j) { return z[mod(j - 1, 8)]; });
     return matriksDari(r, st, n, lukis, pilihan(lukis(z), [ganti(z, i[0]), geser, ganti(z, i[1]), gab(st[t[0]], st[t[1]], ATAU), ganti(ganti(z, i[0]), i[2])].map(lukis)),
       'Pilih satu arah garis, lalu hitung berapa kali arah itu muncul dalam satu baris. Jawabannya selalu nol atau dua kali, tidak pernah satu atau tiga. Hal yang sama berlaku di tiap kolom. Di kotak kosong, gambar garis untuk setiap arah yang baru muncul sekali di barisnya: ada ' + jml(z) + ' garis.');
   });
-  matriks('orbit', 3, function (r) {
+  matriks('orbit', 4, function (r) {
     var h = int(r, 0, 7), p = int(r, 0, 7), d = pick(r, [1, -1]), a = pick(r, [1, 2, 3]), b = pick(r, [1, 2]), u = shuffle(r, ['segitiga', 'persegi', 'lingkaran', 'bintang', 'palang', 'belahketupat']).slice(0, 3), g = pick(r, [1, 2]), n = int(r, 0, 8);
     // Antar kolom kedua titik berlawanan arah. Antar baris keduanya maju satu tempat supaya tiap baris berbeda.
     var st = kisi9(function (i, k) { return { h: mod(h + d * a * k + i, 8), p: mod(p - d * b * k + i, 8), b: u[(i * g + k) % 3] }; }), z = st[n];
@@ -647,7 +647,7 @@
     return matriksDari(r, st, n, lukis, [function (s) { s.h += pick(r, [1, -1]); }, function (s) { s.p += pick(r, [1, -1]); }, function (s) { s.b = lain(r, u, z.b); }],
       'Lacak satu per satu, dari kiri ke kanan. Titik penuh bergeser ' + a + ' tempat ' + arah(d) + ', titik kosong bergeser ' + b + ' tempat ' + arah(-d) + '. Bentuk di tengah tidak berulang dalam satu baris maupun kolom. Jadi titik penuh di ' + TEMPAT[z.h] + ', titik kosong di ' + TEMPAT[z.p] + ', dan di tengah ' + nm(z.b) + '.');
   });
-  matriks('aturan', 3, function (r) {
+  matriks('aturan', 4, function (r) {
     // 0 tidak ada, 1 penuh, 2 kosong. Penuh + penuh = kosong, kosong + kosong = penuh, penuh + kosong = hilang.
     var brs = kali(3, function () { var a = kali(4, function () { return int(r, 0, 2); }), b = kali(4, function () { return int(r, 0, 2); }); return [a, b, a.map(function (x, i) { return (x + b[i]) % 3; })]; });
     var pasang = function (x) { return x[0].map(function (a, i) { return Math.min(a, x[1][i]) + '' + Math.max(a, x[1][i]); }); }, lihat = pasang(brs[0]).concat(pasang(brs[1])), perlu = pasang(brs[2]);

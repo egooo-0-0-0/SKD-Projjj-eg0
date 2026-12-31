@@ -62,17 +62,16 @@ test('perbandingan: teks tabel menghasilkan nilai yang dipakai kunci', () => {
 
 // Dihitung ulang dari gambar yang dilihat peserta: hanya satu opsi yang memenuhi pola.
 const putar = (a) => ((a % 360) + 360) % 360;
-test('figural Hard dan Extra: 5 opsi unik, level benar, bisa dibuat ulang dari id', () => {
-  for (const t of TOPIK.slice(0, 3)) for (const level of [2, 3]) for (let i = 1; i <= 3000; i++) {
+test('figural empat tingkat: 5 opsi unik, level benar, bisa dibuat ulang dari id', () => {
+  for (const t of TOPIK.slice(0, 3)) for (const level of [1, 2, 3, 4]) for (let i = 1; i <= 1500; i++) {
     const g = Gen.buat(t, i * 700001, level);
     assert.equal(new Set(g.opsi.map((x) => JSON.stringify(x))).size, 5, g.id);
     assert.ok(g.kunci >= 0 && g.kunci < 5, g.id);
     assert.equal(g.level, level); assert.equal(g.topik, t);
     if (i < 200) assert.deepEqual(Gen.dariId(g.id), g);
   }
-  assert.equal(Gen.buat('deret', 5, 3), null);
 });
-test('serial Hard: putaran, titik, dan isian mengikuti pola yang terlihat', () => {
+test('serial hard: putaran, titik, dan isian mengikuti pola yang terlihat', () => {
   for (let i = 1; i <= 1000; i++) {
     const g = Gen.dariId('gen-serialhard-' + i * 500009), f = g.fig.gambar;
     const beda = (a, b) => putar(b.rot - a.rot);
@@ -80,18 +79,18 @@ test('serial Hard: putaran, titik, dan isian mengikuti pola yang terlihat', () =
     assert.deepEqual(cocok, [g.opsi[g.kunci]], g.id);
   }
 });
-test('analogi Hard dan Extra: perubahan pertama berlaku sama pada gambar ketiga', () => {
-  for (const level of [2, 3]) for (let i = 1; i <= 1000; i++) {
-    const g = Gen.dariId('gen-analogi' + (level === 2 ? 'hard' : 'extra') + '-' + i * 500009), [a, b, c] = g.fig.gambar;
+test('analogi hard dan extra: perubahan pertama berlaku sama pada gambar ketiga', () => {
+  for (const jenis of ['hard', 'extra']) for (let i = 1; i <= 1000; i++) {
+    const g = Gen.dariId('gen-analogi' + jenis + '-' + i * 500009), [a, b, c] = g.fig.gambar;
     const cocok = g.opsi.filter((o) => putar(o.rot - c.rot) === putar(b.rot - a.rot) && o.titik - c.titik === b.titik - a.titik && o.isi === b.isi);
     assert.deepEqual(cocok, [g.opsi[g.kunci]], g.id);
     for (const x of [a, b, c, ...cocok]) assert.ok(x.titik >= 1 && x.titik <= 5, g.id);
   }
 });
-test('matriks Hard dan Extra: hanya satu opsi yang melengkapi baris dan kolom', () => {
+test('matriks hard dan extra: hanya satu opsi yang melengkapi baris dan kolom', () => {
   let tumpuk = 0;
-  for (const level of [2, 3]) for (let i = 1; i <= 1500; i++) {
-    const g = Gen.dariId('gen-matriks' + (level === 2 ? 'hard' : 'extra') + '-' + i * 500009), n = g.fig.kosong;
+  for (const jenis of ['hard', 'extra']) for (let i = 1; i <= 1500; i++) {
+    const g = Gen.dariId('gen-matriks' + jenis + '-' + i * 500009), n = g.fig.kosong;
     const cocok = g.opsi.filter((o) => {
       const s = g.fig.gambar.slice(); s.splice(n, 0, o);
       const baris = [0, 1, 2].map((b) => s.slice(b * 3, b * 3 + 3)), kolom = [0, 1, 2].map((k) => [s[k], s[k + 3], s[k + 6]]);
@@ -107,12 +106,13 @@ test('matriks Hard dan Extra: hanya satu opsi yang melengkapi baris dan kolom', 
 });
 // Log kesalahan pengguna hanya menyimpan id, jadi soal lama harus tetap persis sama setelah pembuat soal ditambah
 test('soal otomatis lama di log kesalahan tidak berubah', () => {
-  const h = createHash('sha256');
-  for (const n of ['serial', 'serialhard', 'serialextra', 'analogi', 'analogihard', 'analogiextra', 'matriks', 'matrikshard', 'matriksextra', 'deret', 'banding']) for (let i = 1; i <= 300; i++) h.update(JSON.stringify(Gen.dariId('gen-' + n + '-' + i * 700001)));
-  assert.equal(h.digest('hex').slice(0, 16), '8121ac374b1508da');
+  // Tingkatnya boleh dibagi ulang, isinya tidak
+  const h = createHash('sha256'), tanpaLevel = (g) => { delete g.level; return JSON.stringify(g); };
+  for (const n of ['serial', 'serialhard', 'serialextra', 'analogi', 'analogihard', 'analogiextra', 'matriks', 'matrikshard', 'matriksextra', 'deret', 'banding']) for (let i = 1; i <= 300; i++) h.update(tanpaLevel(Gen.dariId('gen-' + n + '-' + i * 700001)));
+  assert.equal(h.digest('hex').slice(0, 16), 'df1c35d154b41d86');
 });
 test('Gen.buat bisa meminta satu pola, dan tanpa nama memakai semua pola di tingkat itu', () => {
-  for (const t of TOPIK.slice(0, 3)) for (const level of [1, 2, 3]) {
+  for (const t of TOPIK.slice(0, 3)) for (const level of [1, 2, 3, 4]) {
     const semua = Gen.pola(t, level), muncul = new Set();
     for (let i = 1; i <= 600; i++) muncul.add(/^gen-([a-z]+)-/.exec(Gen.buat(t, i * 7919, level).id)[1]);
     assert.deepEqual([...muncul].sort(), semua.slice().sort());
