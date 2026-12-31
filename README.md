@@ -8,7 +8,7 @@ dan dipakai offline setelah sekali dibuka. Bukan situs resmi pemerintah. Pegang 
 | Menu | Isi |
 | --- | --- |
 | Hari ini | Latihan 5 atau 10 menit, hitung mundur ujian, rencana belajar 6 minggu dengan dua sesi pendek per hari, timer fokus. Rencana mulai dari hari pertama orang membuka web dan memendek sendiri kalau ujiannya kurang dari 6 minggu lagi. |
-| Materi | 26 bab (121 slide) yang mengikuti 21 materi di kisi-kisi KepmenPANRB 674/2026. Tiap bab diakhiri uji diri 5 soal. Ada buku PDF. |
+| Materi | 26 bab (134 slide) yang mengikuti 21 materi di kisi-kisi KepmenPANRB 674/2026. Tiap bab diakhiri uji diri 5 soal. Ada buku PDF. |
 | Kartu | 102 kartu hafalan dengan jadwal ulang SM-2. |
 | Soal, mode santai | 2.604 soal (TWK 820, TIU 951, TKP 833) dengan pembahasan langsung, ditambah soal figural (55 pola: serial 19, analogi 17, matriks 19), deret, dan perbandingan yang dibuat otomatis. Tiap sesi mencampur empat tingkat, paling banyak tiga soal setingkat berurutan. Jawaban TWK dan TIU disertai cara berpikirnya. |
 | Soal, mode CAT | 15 sesi tryout tetap (1.650 soal yang tidak ada di mode santai), tryout penuh acak 110 soal / 100 menit, dan mini 37 soal / 34 menit. |
@@ -54,7 +54,7 @@ Berkas kunci tanda tangan tidak ada di repo. Tanpa kunci yang sama, APK baru tid
    TWK/TIU memakai `kunci` (indeks 0-4), TKP memakai `skor` (permutasi 1-5). Opsi diacak saat tampil.
    `level` (bank) dan `tingkat` (sesi): 1 mudah, 2 sedang, 3 sulit, 4 sangat sulit. Tiap topik minimal 20 soal per level. BKN tidak menerbitkan
    indeks kesukaran, jadi tingkat ini penilaian penyusun.
-   `kode`: alasan tiap pengecoh, satu huruf per opsi dan `-` untuk jawaban benar. Arti hurufnya, cara berpikir, dan perkiraan waktu ada di `data/cara.json`.
+   `kode`: alasan tiap pengecoh, satu huruf per opsi dan `-` untuk jawaban benar. Di bank wajib untuk TWK, silogisme, dan induktif. Arti hurufnya, cara berpikir, dan perkiraan waktu ada di `data/cara.json`.
    Panjang kelima opsi harus mirip supaya jawabannya tidak bisa ditebak. Aturan mutu ini dan yang lain ada di `scripts/cek_kriteria.py`.
    Kunci soal TIU baru dibuktikan lewat rumus di `scripts/bukti_tiu.json` (bank) dan `scripts/bukti_tryout.json` (sesi); cara menulisnya ada di awal `scripts/cek_bukti_tiu.py`.
    Pola figural: tambah di `assets/figural.js` beserta pemeriksanya di `tests/unit/figural.test.js`. Nama pola yang sudah terbit jangan diganti, karena log kesalahan menyimpannya.

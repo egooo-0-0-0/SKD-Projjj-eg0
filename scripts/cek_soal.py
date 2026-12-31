@@ -60,6 +60,8 @@ def cek_file(nama, subtes):
             if not isinstance(s.get("kunci"), int) or not 0 <= s["kunci"] < len(opsi):
                 err(f"{sid}: kunci di luar rentang")
         if not any(p.startswith(sid + ":") for p in salah):
+            if "kode" not in s and (subtes == "TWK" or s["topik"] in ("silogisme", "induktif")):
+                err(f"{s['id']}: alasan pengecoh (kode) belum ada")
             for pesan in kriteria(s, subtes, s.get("level")):
                 err(f"{sid}: {pesan}")
     return {s["id"]: s for s in data["soal"]}
