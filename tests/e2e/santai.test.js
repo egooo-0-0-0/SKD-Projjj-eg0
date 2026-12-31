@@ -56,6 +56,19 @@ for (const viewport of [undefined, PC]) skenario('perbandingan kuantitatif: tabe
   }
   assert.equal(baris.size, 2);
 });
+// Huruf tabel soal lebih kecil di HP daripada di PC, dan hampir semua tabel muat tanpa ditumpuk
+for (const [nama, viewport, px, tumpuk] of [['HP', { width: 360, height: 740 }, [12, 14], 4], ['desktop', PC, [15, 17], 0]]) skenario('tabel di dalam soal muat di ' + nama, { viewport }, async (a) => {
+  const id = Object.values(bank).filter((q) => q.tabel).map((q) => q.id).slice(0, 110);
+  await a.buka('#/log', { v: 2, salah: id, log: Object.fromEntries(id.map((i) => [i, { s: 1 }])) });
+  await a.p.evaluate(() => { document.querySelectorAll('.log details').forEach((d) => { d.open = true; }); window.dispatchEvent(new Event('resize')); });
+  await a.p.waitForTimeout(400);
+  const t = await a.p.evaluate(() => [...document.querySelectorAll('.log-isi .tabel-wrap table')].map((x) => [parseFloat(getComputedStyle(x).fontSize), x.classList.contains('tumpuk'), x.parentElement.scrollWidth > x.parentElement.clientWidth + 1]));
+  assert.ok(t.length > 60, String(t.length));
+  assert.ok(t.every(([f]) => f >= px[0] && f <= px[1]), JSON.stringify(t.map((x) => x[0])));
+  assert.ok(t.filter((x) => x[1]).length <= tumpuk, 'bertumpuk ' + t.filter((x) => x[1]).length);
+  assert.equal(t.filter((x) => x[2]).length, 0);
+  await a.tidakMeluber('tabel soal');
+});
 for (const viewport of [undefined, PC]) skenario('matriks 3x3 tampil dan bisa diperbesar' + (viewport ? ' (desktop)' : ' (HP)'), viewport ? { viewport } : {}, async (a) => {
   await a.buka(); await mulai(a, 'figural-matriks', 5);
   await a.p.waitForSelector('main .fig-matriks');

@@ -426,11 +426,12 @@
     var k = main.querySelector('.kepala'), p = PENJAGA[document.body.getAttribute('data-hal')];
     if (k && p && !k.querySelector('.tokoh')) k.insertAdjacentHTML('beforeend', Tokoh.svg(p[0], p[1]));
   }
-  // Tabel yang lebih lebar dari layar ditumpuk per baris. Kalau masih kelebaran, beri fokus keyboard dan label.
+  // Tabel yang lebih lebar dari layar dirapatkan dulu, lalu ditumpuk per baris. Kalau masih kelebaran, beri fokus keyboard dan label.
   function tandaiTabelGeser() {
     Array.prototype.forEach.call(main.querySelectorAll('.tabel-wrap'), function (w) {
       var t = w.querySelector('table');
-      t.classList.remove('tumpuk'); w.removeAttribute('tabindex'); w.removeAttribute('role'); w.removeAttribute('aria-label');
+      t.classList.remove('rapat', 'tumpuk'); w.removeAttribute('tabindex'); w.removeAttribute('role'); w.removeAttribute('aria-label');
+      if (w.scrollWidth > w.clientWidth + 1) t.classList.add('rapat');
       if (w.scrollWidth > w.clientWidth + 1) t.classList.add('tumpuk');
       if (w.scrollWidth > w.clientWidth + 1) { w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', 'Tabel, geser ke samping untuk melihat semua kolom'); }
     });
