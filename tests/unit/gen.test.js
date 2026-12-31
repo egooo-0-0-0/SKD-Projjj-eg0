@@ -1,7 +1,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 global.window = {};
 require('../../assets/gen.js');
+global.Gen = global.window.Gen;
+require('../../assets/figural.js');
 const { Gen } = global.window;
 const TOPIK = ['figural-serial', 'figural-analogi', 'figural-matriks', 'deret', 'perbandingan-kuantitatif'];
 
@@ -71,7 +74,7 @@ test('figural Hard dan Extra: 5 opsi unik, level benar, bisa dibuat ulang dari i
 });
 test('serial Hard: putaran, titik, dan isian mengikuti pola yang terlihat', () => {
   for (let i = 1; i <= 1000; i++) {
-    const g = Gen.buat('figural-serial', i * 500009, 2), f = g.fig.gambar;
+    const g = Gen.dariId('gen-serialhard-' + i * 500009), f = g.fig.gambar;
     const beda = (a, b) => putar(b.rot - a.rot);
     const cocok = g.opsi.filter((o) => beda(f[3], o) === beda(f[1], f[2]) && o.isi === f[1].isi && o.titik - f[3].titik === f[2].titik - f[1].titik);
     assert.deepEqual(cocok, [g.opsi[g.kunci]], g.id);
@@ -79,7 +82,7 @@ test('serial Hard: putaran, titik, dan isian mengikuti pola yang terlihat', () =
 });
 test('analogi Hard dan Extra: perubahan pertama berlaku sama pada gambar ketiga', () => {
   for (const level of [2, 3]) for (let i = 1; i <= 1000; i++) {
-    const g = Gen.buat('figural-analogi', i * 500009, level), [a, b, c] = g.fig.gambar;
+    const g = Gen.dariId('gen-analogi' + (level === 2 ? 'hard' : 'extra') + '-' + i * 500009), [a, b, c] = g.fig.gambar;
     const cocok = g.opsi.filter((o) => putar(o.rot - c.rot) === putar(b.rot - a.rot) && o.titik - c.titik === b.titik - a.titik && o.isi === b.isi);
     assert.deepEqual(cocok, [g.opsi[g.kunci]], g.id);
     for (const x of [a, b, c, ...cocok]) assert.ok(x.titik >= 1 && x.titik <= 5, g.id);
@@ -88,7 +91,7 @@ test('analogi Hard dan Extra: perubahan pertama berlaku sama pada gambar ketiga'
 test('matriks Hard dan Extra: hanya satu opsi yang melengkapi baris dan kolom', () => {
   let tumpuk = 0;
   for (const level of [2, 3]) for (let i = 1; i <= 1500; i++) {
-    const g = Gen.buat('figural-matriks', i * 500009, level), n = g.fig.kosong;
+    const g = Gen.dariId('gen-matriks' + (level === 2 ? 'hard' : 'extra') + '-' + i * 500009), n = g.fig.kosong;
     const cocok = g.opsi.filter((o) => {
       const s = g.fig.gambar.slice(); s.splice(n, 0, o);
       const baris = [0, 1, 2].map((b) => s.slice(b * 3, b * 3 + 3)), kolom = [0, 1, 2].map((k) => [s[k], s[k + 3], s[k + 6]]);
@@ -101,4 +104,18 @@ test('matriks Hard dan Extra: hanya satu opsi yang melengkapi baris dan kolom', 
     assert.deepEqual(cocok, [g.opsi[g.kunci]], g.id);
   }
   assert.ok(tumpuk > 500, String(tumpuk));
+});
+// Log kesalahan pengguna hanya menyimpan id, jadi soal lama harus tetap persis sama setelah pembuat soal ditambah
+test('soal otomatis lama di log kesalahan tidak berubah', () => {
+  const h = createHash('sha256');
+  for (const n of ['serial', 'serialhard', 'serialextra', 'analogi', 'analogihard', 'analogiextra', 'matriks', 'matrikshard', 'matriksextra', 'deret', 'banding']) for (let i = 1; i <= 300; i++) h.update(JSON.stringify(Gen.dariId('gen-' + n + '-' + i * 700001)));
+  assert.equal(h.digest('hex').slice(0, 16), '8121ac374b1508da');
+});
+test('Gen.buat bisa meminta satu pola, dan tanpa nama memakai semua pola di tingkat itu', () => {
+  for (const t of TOPIK.slice(0, 3)) for (const level of [1, 2, 3]) {
+    const semua = Gen.pola(t, level), muncul = new Set();
+    for (let i = 1; i <= 600; i++) muncul.add(/^gen-([a-z]+)-/.exec(Gen.buat(t, i * 7919, level).id)[1]);
+    assert.deepEqual([...muncul].sort(), semua.slice().sort());
+    for (const n of semua) assert.ok(Gen.buat(t, 77, level, n).id.startsWith('gen-' + n + '-'));
+  }
 });

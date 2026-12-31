@@ -1,7 +1,8 @@
 /* Pembuat soal otomatis: figural (serial, analogi, matriks), deret angka, dan perbandingan kuantitatif.
    Setiap fungsi mengembalikan objek soal dengan format yang sama seperti bank soal.
    Opsi figural berupa objek "gambar" yang digambar oleh Gen.svg().
-   level: 1 Medium, 2 Hard, 3 Extra. Hanya soal figural yang punya pembuat untuk level 2 dan 3. */
+   level: 1 Medium, 2 Hard, 3 Extra. Hanya soal figural yang punya pembuat untuk level 2 dan 3.
+   Pola figural lain ada di figural.js, yang mendaftar lewat Gen.daftar(). */
 (function () {
   'use strict';
 
@@ -34,6 +35,7 @@
   var SHAPES = ['lingkaran', 'persegi', 'segitiga', 'belahketupat', 'segilima'];
   var FILLS = ['kosong', 'arsir', 'penuh'];
   var uid = 0;
+  var LUKIS = {}; // penggambar tambahan per jenis gambar, diisi figural.js
 
   /* ---------- Gambar ---------- */
   function poly(shape) {
@@ -61,6 +63,8 @@
         var x = 50 - (n - 1) * 7 + i * 14;
         out += '<circle cx="' + x + '" cy="88" r="4.5" fill="currentColor"/>';
       }
+    } else if (LUKIS[f.jenis]) {
+      out += LUKIS[f.jenis](f, id);
     } else if (f.jenis === 'tumpuk') {
       // Dua bentuk saling menutup: yang digambar terakhir berada di depan dan diberi alas supaya garis di belakangnya tertutup
       var satu = function (bentuk, isi, geser) {
@@ -402,7 +406,13 @@
     'serialhard': serialSulit(2), 'serialextra': serialSulit(3), 'analogihard': analogiSulit(2), 'analogiextra': analogiSulit(3),
     'matrikshard': matriksHard, 'matriksextra': matriksExtra
   };
-  var NAMA = { 'figural-serial': 'serial', 'figural-analogi': 'analogi', 'figural-matriks': 'matriks', 'deret': 'deret', 'perbandingan-kuantitatif': 'banding' };
+  var NAMA = { 'deret': 'deret', 'perbandingan-kuantitatif': 'banding' };
+  // Nama pembuat per topik dan level. Nama tidak boleh diganti: id soal di log kesalahan pengguna memakainya.
+  var POLA = {
+    'figural-serial': { 1: ['serial'], 2: ['serialhard'], 3: ['serialextra'] },
+    'figural-analogi': { 1: ['analogi'], 2: ['analogihard'], 3: ['analogiextra'] },
+    'figural-matriks': { 1: ['matriks'], 2: ['matrikshard'], 3: ['matriksextra'] }
+  };
   window.Gen = {
     // Soal otomatis selalu sama untuk seed yang sama, jadi cukup id-nya yang disimpan di log kesalahan.
     dariId: function (id) {
@@ -410,8 +420,14 @@
       return m && Object.prototype.hasOwnProperty.call(PEMBUAT, m[1]) ? PEMBUAT[m[1]](+m[2]) : null;
     },
     svg: svg,
-    buat: function (topik, seed, level) {
-      var f = PEMBUAT[NAMA[topik] + ({ 2: 'hard', 3: 'extra' }[level] || '')];
+    alat: { rng: rng, pick: pick, int: int, shuffle: shuffle },
+    lukis: LUKIS,
+    daftar: function (nama, topik, level, buat) { PEMBUAT[nama] = buat; POLA[topik][level].push(nama); },
+    pola: function (topik, level) { return POLA[topik][level].slice(); },
+    // nama (opsional): pola tertentu. Tanpa nama, polanya ditentukan oleh seed.
+    buat: function (topik, seed, level, nama) {
+      var p = POLA[topik] && POLA[topik][level || 1];
+      var f = PEMBUAT[nama || (p ? p[seed * 48271 % 2147483647 % p.length] : (level || 1) === 1 ? NAMA[topik] : '')];
       return f ? f(seed) : null;
     }
   };

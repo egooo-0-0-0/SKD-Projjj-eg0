@@ -1,12 +1,12 @@
 /* Service worker: simpan semua file app supaya bisa dipakai offline.
    Ganti VERSI setiap kali isi app berubah. Awalan 'temanskd-' wajib: situs lain di domain github.io yang sama
    berbagi tempat simpan, jadi hanya simpanan berawalan ini yang boleh dihapus. */
-var VERSI = 'temanskd-v12';
+var VERSI = 'temanskd-v13';
 // Halaman utama disimpan sebagai './', bukan 'index.html': Cloudflare mengalihkan /index.html ke /,
 // dan browser menolak jawaban hasil pengalihan untuk membuka halaman.
 var FILE = [
   './', 'manifest.webmanifest',
-  'assets/app.css', 'assets/app.js', 'assets/skd.js', 'assets/gen.js', 'assets/tokoh.js', 'assets/ikon.svg', 'assets/ikon-192.png',
+  'assets/app.css', 'assets/app.js', 'assets/skd.js', 'assets/gen.js', 'assets/figural.js', 'assets/tokoh.js', 'assets/ikon.svg', 'assets/ikon-192.png',
   'assets/fonts/gabarito-latin-wght-normal.woff2',
   'assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2',
   'assets/fonts/plus-jakarta-sans-latin-wght-italic.woff2',

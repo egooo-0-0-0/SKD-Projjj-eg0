@@ -8,9 +8,15 @@ skenario('sesi kilat 5 dan 10 menit', async (a) => {
   assert.match(await a.teks('main'), /Latihan sesi kilat/);
   await a.ke('#/hari-ini'); await a.klik('[data-act=kilat][data-menit="10"]'); assert.equal((await a.latihan()).length, 9);
 });
-skenario('tiap topik 10 soal, campuran selalu memuat 3 tes', async (a) => {
+// Semua topik diuji, dibagi tiga bagian supaya bisa berjalan bersamaan
+for (const bagian of [0, 1, 2]) skenario('tiap topik 10 soal, bagian ' + (bagian + 1), async (a) => {
   await a.buka('#/soal');
-  for (const t of await a.p.$$eval('.chip[data-topik]', (e) => e.map((x) => x.dataset.topik))) { await mulai(a, t); assert.equal((await a.latihan()).length, 10, t); }
+  const semua = await a.p.$$eval('.chip[data-topik]', (e) => e.map((x) => x.dataset.topik));
+  assert.ok(semua.length >= 20, String(semua.length));
+  for (const t of semua.filter((_, i) => i % 3 === bagian)) { await mulai(a, t); assert.equal((await a.latihan()).length, 10, t); }
+});
+skenario('campuran selalu memuat 3 tes', async (a) => {
+  await a.buka('#/soal');
   for (const n of [5, 10, 15]) { await mulai(a, 'campur', n); assert.equal(new Set(await a.latihan()).size, 3, 'campur ' + n); }
 });
 skenario('tingkat soal: tercampur merata, urutannya acak, paling banyak tiga beruntun', async (a) => {
@@ -82,6 +88,22 @@ for (const viewport of [undefined, PC]) skenario('matriks 3x3 tampil dan bisa di
   await a.p.keyboard.press('Escape');
   await a.jumlah('dialog[open]', 0);
 });
+for (const topik of ['figural-serial', 'figural-analogi', 'figural-matriks']) for (const viewport of [undefined, PC]) skenario(topik + ': pola tidak berulang sebelum semua keluar, gambar tampil' + (viewport ? ' (desktop)' : ' (HP)'), viewport ? { viewport } : {}, async (a) => {
+  await a.buka('#/soal'); await mulai(a, topik, 10);
+  const kotak = { 'figural-serial': 4, 'figural-analogi': 3, 'figural-matriks': 8 }[topik];
+  await a.latihan(async () => {
+    assert.equal(await a.p.locator('main .fig-wadah svg').count(), kotak);
+    assert.equal(await a.p.locator('.op svg').count(), 5);
+    // Tiap gambar punya isi yang terlihat. Satu garis tegak punya lebar 0, jadi cukup salah satu ukurannya yang dicek
+    const isi = await a.p.locator('main .fig-wadah svg, .op svg').evaluateAll((s) => s.map((x) => { const b = x.getBBox(); return Math.max(b.width, b.height) > 10 && x.getBoundingClientRect().width > 40; }));
+    assert.ok(isi.every(Boolean));
+    await a.tidakMeluber(topik);
+  });
+  const pola = await a.p.evaluate((t) => { const s = JSON.parse(localStorage.getItem('temanskd')); return [s.salah.filter((x) => x.startsWith('gen-' + t)).map((x) => x.split('-')[1]), [1, 2, 3].map((l) => window.Gen.pola('figural-' + t, l))]; }, topik.slice(8));
+  // Sepuluh soal berarti paling banyak empat per tingkat, dan tiap tingkat punya minimal lima pola
+  assert.equal(new Set(pola[0]).size, pola[0].length, 'pola berulang: ' + pola[0]);
+  assert.ok(pola[1].every((x) => x.length >= 5));
+});
 skenario('TKP: rincian nilai 5, 4, 3 sesuai skor soal', async (a) => {
   await a.buka(); await mulai(a, 'adaptasi-tik', 5); await a.p.waitForSelector('.op');
   const teks = await a.teks('.soal-teks'), q = Object.values(bank).find((x) => x.q === teks);
@@ -106,7 +128,7 @@ skenario('umpan balik TKP bertingkat: 5 dan 4 hijau, 3 kuning, 2 dan 1 merah', a
 skenario('log: salah otomatis masuk, tebak dan ragu bisa ditandai, soal otomatis ikut', async (a) => {
   await a.buka(); await mulai(a, 'figural-matriks', 20); await a.latihan();
   const n = (await a.simpanan()).salah.length;
-  assert.ok(n > 5 && (await a.simpanan()).salah.every((id) => /^gen-matriks(hard|extra)?-/.test(id)));
+  assert.ok(n > 5 && (await a.simpanan()).salah.every((id) => /^gen-matriks[a-z]*-/.test(id)));
   assert.match(await a.teks('main'), new RegExp(n + ' soal masuk log'));
   await a.klik('main [data-topik=ulang]'); await a.p.waitForSelector('.fig-matriks');
   // Jawab benar tetapi menebak: tetap di log dengan tanda Tebak

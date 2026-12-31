@@ -237,7 +237,7 @@
     q.tabel = { kepala: ['Data', 'Nilai'], baris: data };
     q.q = sisa.join('\n').replace(/\n{3,}/g, '\n\n').trim();
   }
-  function itemGen(topik, level) { return { g: Gen.buat(topik, seed(), level) }; }
+  function itemGen(topik, level, pola) { return { g: Gen.buat(topik, seed(), level, pola) }; }
   function tampil(item) {
     if (item.g) { var g = item.g; return { id: g.id, subtes: 'TIU', topik: g.topik, q: g.q, fig: g.fig, tabel: g.tabel, opsi: g.opsi, kunci: g.kunci, bahas: g.bahas, level: g.level || 1 }; }
     var b = D.bank[item.r];
@@ -272,7 +272,16 @@
   // level: urutan giliran tingkat, sudah diacak oleh pemanggil
   function itemsTopik(topik, n, kecuali, level) {
     var out = [], lv = level;
-    if (GEN[topik]) { for (var i = 0; i < n; i++) out.push(itemGen(topik, lv[i % lv.length])); return out; }
+    if (GEN[topik]) {
+      // Pola diambil bergiliran dari kantong yang dikocok, jadi satu pola baru muncul lagi setelah semua pola di tingkat itu keluar
+      var kantong = {};
+      for (var i = 0; i < n; i++) {
+        var l = lv[i % lv.length];
+        if (!kantong[l] || !kantong[l].length) kantong[l] = acak(Gen.pola(topik, l));
+        out.push(itemGen(topik, l, kantong[l].pop()));
+      }
+      return out;
+    }
     // Pembuat otomatis untuk deret dan perbandingan hanya ada di tingkat Medium, jadi giliran Medium dari bank diambil terakhir
     var gen = SEBAGIAN_GEN[topik] ? Math.floor(n / (level.length + 1)) : 0;
     if (gen) lv = level.filter(function (l) { return l > 1; }).concat(1);
