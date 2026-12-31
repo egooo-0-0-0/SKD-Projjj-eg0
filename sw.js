@@ -1,7 +1,7 @@
 /* Service worker: simpan semua file app supaya bisa dipakai offline.
    Ganti VERSI setiap kali isi app berubah. Awalan 'temanskd-' wajib: situs lain di domain github.io yang sama
    berbagi tempat simpan, jadi hanya simpanan berawalan ini yang boleh dihapus. */
-var VERSI = 'temanskd-v17';
+var VERSI = 'temanskd-v18';
 // Halaman utama disimpan sebagai './', bukan 'index.html': Cloudflare mengalihkan /index.html ke /,
 // dan browser menolak jawaban hasil pengalihan untuk membuka halaman.
 var FILE = [
