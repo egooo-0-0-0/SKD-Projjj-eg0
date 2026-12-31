@@ -461,6 +461,11 @@ dialog::backdrop { background: rgba(9, 0, 64, .7); }
 .dlg-besar .fig-soal .sel { width: min(40%, 200px); height: auto; aspect-ratio: 1; }
 .dlg-alarm { max-width: 400px; border-top: 14px solid var(--pita-kuning); }
 .dlg-alarm p { margin: 8px 0 16px; }
+.dlg-kenalan { max-width: 420px; padding: 0; }
+.dlg-kenalan h2:focus { outline: none; }
+.dlg-kenalan form { padding: 18px 20px 22px; }
+.dlg-kenalan form > p { margin: 4px 0 16px; }
+.trio-kenalan { display: flex; justify-content: center; padding: 16px 20px 0; background: var(--pita-kuning); border-bottom: 3px solid var(--tepi); }
 
 /* ---------- Hasil ---------- */
 .skor-tes { display: grid; gap: 10px; }
@@ -518,6 +523,9 @@ dialog::backdrop { background: rgba(9, 0, 64, .7); }
 .lencana.salah { background: var(--salah-latar); color: var(--salah); }
 .lencana.ragu { background: var(--ragu-latar); color: var(--ragu); }
 .lencana.netral { background: var(--garis-latar); color: var(--tinta); }
+.level-soal { display: flex; align-items: center; gap: 8px; font-size: .88rem; font-weight: 600; margin-bottom: 8px; }
+.bintang { font-size: 1.15rem; line-height: 1; letter-spacing: 2px; color: var(--ragu); }
+.bintang i { font-style: normal; opacity: .28; }
 .syarat { list-style: none; padding: 0; display: grid; gap: 4px; }
 .fig-wadah { margin-bottom: 16px; }
 .fig-wadah > .fig-soal, .fig-wadah > .fig-matriks { margin-bottom: 10px; }
@@ -533,6 +541,8 @@ dialog::backdrop { background: rgba(9, 0, 64, .7); }
 .field label { font-weight: 600; font-size: .95rem; }
 .field input, .field select { width: 100%; min-width: 0; min-height: 48px; border: 2px solid var(--pudar); border-radius: var(--r); background: var(--lembar); padding: 0 14px; }
 .field input:focus-visible, .field select:focus-visible { border-color: var(--garis); outline: 4px solid var(--tinta); outline-offset: 2px; }
+.field input[aria-invalid="true"] { border-color: var(--salah); }
+.galat { color: var(--salah); font-weight: 600; font-size: .9rem; }
 .dua-kolom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: end; }
 .toggle { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; font-weight: 600; }
 .toggle input { flex: none; width: 24px; height: 24px; accent-color: var(--utama); }

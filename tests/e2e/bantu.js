@@ -33,7 +33,8 @@ test.after(async () => { await browser.close(); server.close(); });
 function skenario(nama, opsi, jalan) {
   if (typeof opsi === 'function') { jalan = opsi; opsi = {}; }
   test(nama, { timeout: 60000 }, async () => {
-    const { jam, ...konteks } = opsi;
+    // kenalan: true membiarkan form kenalan muncul; skenario lain dianggap sudah mengisinya
+    const { jam, kenalan, abaikanJaringan, ...konteks } = opsi;
     const c = await browser.newContext({ viewport: HP, serviceWorkers: 'block', ...konteks });
     const p = await c.newPage();
     const error = [];
@@ -42,6 +43,7 @@ function skenario(nama, opsi, jalan) {
     p.on('console', (m) => m.type() === 'error' && error.push(m.text()));
     p.on('response', (r) => r.status() >= 400 && error.push(r.status() + ' ' + r.url()));
     p.on('dialog', (d) => d.accept());
+    if (!kenalan) await c.addInitScript(() => { try { localStorage.setItem('temanskd-kenalan', '{"terkirim":true}'); } catch (e) { /* halaman kosong */ } });
     if (jam) await p.clock.install({ time: new Date(jam) });
     const a = {
       p, c, U,
@@ -76,19 +78,20 @@ function skenario(nama, opsi, jalan) {
         assert.deepEqual(o, [], `${di} meluber`);
       },
       // Kerjakan latihan sampai habis dengan opsi pertama; mengembalikan subtes tiap soal
-      async latihan(tiapSoal) {
+      async latihan(tiapSoal, sesudahJawab) {
         const tes = [];
         await p.waitForSelector('.op');
         while (await p.locator('.op').count()) {
           tes.push((await a.teks('.label-tes')).split(':')[0]);
           if (tiapSoal) await tiapSoal();
           await a.klik('.op');
+          if (sesudahJawab) { await p.waitForSelector('.umpan'); await sesudahJawab(); }
           await a.klik('[data-act=lanjut-latihan]');
         }
         return tes;
       }
     };
-    try { await jalan(a); assert.deepEqual(error, [], 'error di konsol'); } finally { await c.close(); }
+    try { await jalan(a); assert.deepEqual(abaikanJaringan ? error.filter((e) => !/Failed to load resource|^503 /.test(e)) : error, [], 'error di konsol'); } finally { await c.close(); }
   });
 }
 const data = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8'));

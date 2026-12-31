@@ -1,4 +1,5 @@
 const { bersamaan, skenario, assert, data, bank, PC } = require('./bantu.js');
+const bintang = (l) => l + ' dari 4 bintang, ' + { 1: 'mudah', 2: 'sedang', 3: 'sulit', 4: 'sangat sulit' }[l];
 const mulai = async (a, topik, n) => { await a.ke('#/soal'); if (n) await a.p.selectOption('#n-latihan', String(n)); await a.klik(`main [data-topik="${topik}"]`); };
 
 bersamaan(() => {
@@ -20,7 +21,7 @@ skenario('campuran selalu memuat 3 tes', async (a) => {
   for (const n of [5, 10, 15]) { await mulai(a, 'campur', n); assert.equal(new Set(await a.latihan()).size, 3, 'campur ' + n); }
 });
 skenario('tingkat soal: tercampur merata, urutannya acak, paling banyak tiga beruntun', async (a) => {
-  // Tingkat tidak ditampilkan di app, jadi uji ini menitipkan tandanya di teks soal
+  // Tingkat baru terlihat di pembahasan, jadi uji ini menitipkan tandanya di teks soal
   await a.p.route('**/data/soal-t*.json', async (r) => {
     const f = await (await r.fetch()).json();
     f.soal.forEach((q) => { q.q += ' [L' + (q.level || 1) + ']'; });
@@ -39,8 +40,8 @@ skenario('tingkat soal: tercampur merata, urutannya acak, paling banyak tiga ber
     const urut = [];
     await a.latihan(async () => {
       urut.push((await a.teks('main')).match(/\[L(\d)\]/)[1]);
-      assert.doesNotMatch(await a.teks('main'), /Medium|Hard|Extra|Sangat sulit/, 'tingkat tidak ditampilkan');
-    });
+      assert.doesNotMatch(await a.teks('main'), /Level soal|★/, 'level tidak tampil sebelum menjawab');
+    }, async () => assert.equal(await a.p.locator('.umpan .bintang').getAttribute('aria-label'), bintang(urut[urut.length - 1])));
     for (const l of '1234') assert.ok(urut.filter((x) => x === l).length >= 2, topik + ' ' + urut.join(''));
     assert.doesNotMatch(urut.join(''), /(.)\1\1\1/, topik);
     pola.add(urut.join(''));

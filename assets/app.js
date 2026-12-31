@@ -415,6 +415,11 @@
     });
     return h + '</ol><p class="catatan"><b>Cara memilih.</b> ' + esc(caraSoal(q)) + '</p><p class="catatan">Keterangan ini pola umum untuk membedakan opsi yang mirip, bukan rubrik resmi BKN.</p></details>';
   }
+  // Level hanya muncul di pembahasan, jadi peserta tetap menjawab tanpa tahu tingkat kesulitannya
+  function htmlLevel(q) {
+    var l = q.tingkat || q.level || 1;
+    return '<p class="level-soal">Level soal <span class="bintang" role="img" aria-label="' + l + ' dari 4 bintang, ' + Skd.TINGKAT[l].toLowerCase() + '">' + '★★★★'.slice(0, l) + '<i>' + '★★★★'.slice(l) + '</i></span></p>';
+  }
   function caraSoal(q) {
     var l = (q.tingkat || q.level || 1) - 1;
     return D.cara.cara[q.topik][l] + ' Targetkan selesai dalam ' + D.cara.waktu[l] + ' detik.';
@@ -877,7 +882,7 @@
     if (sudah) {
       var nilai = nilaiJawab(q, pilih), nada = nadaJawaban(q, nilai);
       var vonis = q.subtes === 'TKP' ? (nilai === 5 ? 'Nilai 5, pilihan terbaik.' : 'Nilai ' + nilai + ' dari 5. ' + (nilai === 4 ? 'Sudah baik, tinggal sedikit lagi.' : 'Lihat bedanya dengan pilihan terbaik.')) : (nada === 'ok' ? 'Benar.' : 'Belum tepat. Justru soal seperti ini yang paling berguna.');
-      h += '<div class="umpan ' + nada + '"><p class="vonis">' + Tokoh.svg(q.subtes, SUASANA[nada]) + '<span>' + { ok: '✓ ', sedang: '', no: '✕ ' }[nada] + vonis + '</span>' + '</p><p>' + esc(q.bahas) + '</p>' + htmlYakin(q.id) + '</div>' + htmlCara(q, pilih);
+      h += '<div class="umpan ' + nada + '"><p class="vonis">' + Tokoh.svg(q.subtes, SUASANA[nada]) + '<span>' + { ok: '✓ ', sedang: '', no: '✕ ' }[nada] + vonis + '</span>' + '</p>' + htmlLevel(q) + '<p>' + esc(q.bahas) + '</p>' + htmlYakin(q.id) + '</div>' + htmlCara(q, pilih);
     }
     h += '</div><div class="bar-aksi">';
     if (sudah) h += '<button class="btn" style="grid-column:1/-1" data-act="lanjut-latihan">' + (sesi.i === sesi.items.length - 1 ? 'Lihat hasil' : 'Soal berikutnya') + '</button>';
@@ -1095,7 +1100,7 @@
     h += '<h1 class="sr-only">Pembahasan soal ' + (i + 1) + '</h1>' + htmlFigur(q.fig) + '<p class="soal-teks">' + esc(q.q) + '</p>' + (q.tabel ? htmlTabel(q.tabel) : '') + htmlOpsi(q, t.jawab[i], true, 'bhs');
     var n = nilaiJawab(q, t.jawab[i]);
     var nada = nadaJawaban(q, n);
-    h += '<div class="umpan ' + nada + '"><p class="vonis">' + (t.jawab[i] == null ? 'Tidak dijawab (nilai 0)' : q.subtes === 'TKP' ? 'Nilai ' + n + ' dari 5' : nada === 'ok' ? '✓ Benar' : '✕ Salah') + (q.tingkat ? ' <span class="lencana netral">' + Skd.TINGKAT[q.tingkat] + '</span>' : '') + '</p><p>' + esc(q.bahas) + '</p>' + htmlYakin(q.id) + '</div>' + htmlCara(q, t.jawab[i]);
+    h += '<div class="umpan ' + nada + '"><p class="vonis">' + (t.jawab[i] == null ? 'Tidak dijawab (nilai 0)' : q.subtes === 'TKP' ? 'Nilai ' + n + ' dari 5' : nada === 'ok' ? '✓ Benar' : '✕ Salah') + '</p>' + htmlLevel(q) + '<p>' + esc(q.bahas) + '</p>' + htmlYakin(q.id) + '</div>' + htmlCara(q, t.jawab[i]);
     h += '<div class="bar-aksi"><a class="btn btn-dua" href="#/hasil/' + t.id + '/bahas/' + Math.max(0, i - 1) + '">Sebelumnya</a><a class="btn" href="#/hasil/' + t.id + '/bahas/' + Math.min(t.items.length - 1, i + 1) + '">Berikutnya</a></div>';
     h += '<div class="deret-btn" style="margin-top:12px"><button class="btn btn-tenang btn-kecil" data-act="lompat-salah" data-id="' + t.id + '" data-i="' + i + '">Lompat ke salah berikutnya</button></div>';
     render(h);
@@ -1196,7 +1201,7 @@
       if (q.topik === 'perbandingan-kuantitatif' && q.tabel) ringkas = (ringkas.replace(/(Perhatikan (dua|tiga) data|Hubungan .{1,12} yang tepat|Urutan nilai).*$/, '') + q.tabel.baris.map(function (b) { return b[0] + ' = ' + b[1]; }).join(', ')).trim();
       h += '<details><summary><span class="log-meta">' + q.subtes + ': ' + esc(namaTopik(q.topik)) + (l.s ? ' <span class="lencana salah">Salah</span>' : '') + (l.y ? ' <span class="lencana ragu">' + (l.y === 'ragu' ? 'Ragu' : 'Tebak') + '</span>' : '') + '</span><span class="log-teks">' + esc(ringkas.length > 110 ? ringkas.slice(0, 110) + '…' : ringkas) + '</span></summary>';
       h += '<div class="log-isi">' + htmlFigur(q.fig) + '<p class="soal-teks">' + esc(q.q) + '</p>' + (q.tabel ? htmlTabel(q.tabel) : '');
-      h += '<div class="umpan ok"><p class="vonis">' + (q.subtes === 'TKP' ? 'Jawaban bernilai 5' : 'Jawaban') + '</p>' + (typeof q.opsi[kunci] === 'object' ? '<span class="fig-op">' + Gen.svg(q.opsi[kunci], 'Jawaban benar') + '</span>' : '<p><b>' + esc(q.opsi[kunci]) + '</b></p>') + '<p>' + esc(q.bahas) + '</p></div>';
+      h += '<div class="umpan ok"><p class="vonis">' + (q.subtes === 'TKP' ? 'Jawaban bernilai 5' : 'Jawaban') + '</p>' + (typeof q.opsi[kunci] === 'object' ? '<span class="fig-op">' + Gen.svg(q.opsi[kunci], 'Jawaban benar') + '</span>' : '<p><b>' + esc(q.opsi[kunci]) + '</b></p>') + htmlLevel(q) + '<p>' + esc(q.bahas) + '</p></div>';
       h += '<button class="btn btn-tenang btn-kecil" data-act="hapus-log" data-id="' + esc(id) + '">Sudah paham, hapus dari log</button></div></details>';
     });
     render(h + '</div>');
@@ -1361,7 +1366,7 @@
       if (e.key === 'ArrowLeft' && +m[2] > 0) go('#/materi/' + m[1] + '/' + (+m[2] - 1));
     }
   });
-  function tutupDialog() { Array.prototype.forEach.call(document.querySelectorAll('dialog[open]'), function (d) { d.close(); }); }
+  function tutupDialog() { Array.prototype.forEach.call(document.querySelectorAll('dialog[open]:not(#dlg-kenalan)'), function (d) { d.close(); }); }
   function bukaDlg(id) {
     var d = document.getElementById(id);
     if (!d) return;

@@ -60,7 +60,7 @@ skenario('Sesi 1: urutan berkas, gambar, muat ulang, benar semua 550, rincian ti
   assert.deepEqual(await a.p.locator('#per-tingkat tbody tr').evaluateAll((r) => r.map((x) => [...x.children].map((c) => c.textContent))),
     [1, 2, 3, 4].map((t) => [TINGKAT[t], `${n('TWK', t)}/${n('TWK', t)}`, `${n('TIU', t)}/${n('TIU', t)}`, '5.0']));
   const id = (await a.simpanan()).tryout[0].id;
-  for (const i of [0, 45, 109]) { await a.ke(`#/hasil/${id}/bahas/${i}`); assert.equal(await a.teks('.umpan .vonis .lencana'), TINGKAT[soal[i].tingkat]); }
+  for (const i of [0, 45, 109]) { await a.ke(`#/hasil/${id}/bahas/${i}`); assert.equal(await a.p.locator('.umpan .bintang').getAttribute('aria-label'), soal[i].tingkat + ' dari 4 bintang, ' + TINGKAT[soal[i].tingkat].toLowerCase()); }
   await a.ke('#/soal/tryout');
   assert.match(await baris(a, 1).innerText(), /Selesai, skor 550/); assert.equal(await baris(a, 1).locator('button').innerText(), 'Ulangi');
   assert.match(await a.teks('.daftar .nama'), /^Sesi 1, 28 Des$/);

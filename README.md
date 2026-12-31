@@ -15,7 +15,24 @@ dan dipakai offline setelah sekali dibuka. Bukan situs resmi pemerintah. Pegang 
 | Log kesalahan | Terisi sendiri dari jawaban salah, ragu, dan tebakan. |
 | Progres | Grafik skor, akurasi per topik, tanggal ujian, tema, ukuran teks, ekspor/impor. |
 
-Progres disimpan di `localStorage` browser (kunci `temanskd`) dan tidak dikirim ke mana pun.
+Tingkat soal hanya tampil di pembahasan, berupa 1 sampai 4 bintang.
+
+Progres disimpan di `localStorage` browser (kunci `temanskd`) dan tidak dikirim ke mana pun. Yang dikirim hanya isian form kenalan di bawah.
+
+## Form kenalan
+
+Saat web pertama kali dibuka, muncul form berisi nama panggilan dan pertanyaan "Siapanya Ego yaa?". Form baru tertutup setelah diisi dan tidak muncul lagi
+di browser itu (kunci `temanskd-kenalan`). Isiannya dikirim ke `server/identitas.mjs`, Worker yang menambahkannya sebagai satu baris ke `pengunjung.csv`
+di repo privat pada `REPO_DATA` (`wrangler.jsonc`). GitHub menampilkan berkas itu sebagai tabel. Kalau pengiriman gagal, isian dicoba lagi setiap web dibuka.
+
+Supaya isian bisa tersimpan:
+
+1. Buat repo privat dengan nama yang sama seperti `REPO_DATA`.
+2. Buat fine-grained personal access token di GitHub: akses hanya ke repo itu, izin Contents "Read and write".
+3. Di dashboard Cloudflare buka Worker `teman-skd`, Settings, Variables and Secrets, lalu tambahkan Secret `GITHUB_TOKEN` berisi token tadi.
+
+`/api/identitas` di alamat Cloudflare menjawab `{"siap":true}` kalau token sudah terpasang. Token kedaluwarsa harus diganti di tempat yang sama.
+Jangan menaruh token atau isian form di repo ini, karena repo ini publik.
 
 Ambang batas (di `assets/skd.js`): umum TWK 65, TIU 80, TKP 166; cum laude dan diaspora total 311 dan TIU 85;
 disabilitas dan putra/putri Papua total 286 dan TIU 60. Angkanya dari Lampiran II KepmenPANRB 674/2026;
@@ -44,7 +61,8 @@ Berkas kunci tanda tangan tidak ada di repo. Tanpa kunci yang sama, APK baru tid
 ## Isi repo
 
 - `index.html`, `assets/app.css`, `assets/app.js`: app satu halaman.
-- `assets/skd.js`: skor, ambang batas, SM-2, pemendekan rencana. `assets/gen.js`: soal otomatis. `assets/figural.js`: pola figural. `assets/tokoh.js`: tokoh.
+- `assets/skd.js`: skor, ambang batas, SM-2, pemendekan rencana. `assets/gen.js`: soal otomatis. `assets/figural.js`: pola figural. `assets/tokoh.js`: tokoh. `assets/kenalan.js`: form kenalan.
+- `server/`: Worker Cloudflare yang menyimpan isian form kenalan.
 - `android/`: pembungkus Android.
 - `data/`: bank soal, sesi tryout, cara berpikir (`cara.json`), materi, kartu, rencana. `buku/`: buku PDF.
 

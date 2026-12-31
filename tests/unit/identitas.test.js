@@ -1,0 +1,84 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const ASAL = 'https://teman-skd.cpns-2026.workers.dev';
+const ENV = { GITHUB_TOKEN: 'rahasia', REPO_DATA: 'ego/data' };
+const d = (o) => ({ kode: 'abc123abc123abc1', nama: 'Dita', hubungan: 'teman kuliah', ...o });
+let Worker, Mod;
+test.before(async () => { Mod = await import('../../server/identitas.mjs'); Worker = Mod.default; });
+
+const minta = (isi, { method = 'POST', origin = ASAL, env = ENV, jalur = '/api/identitas' } = {}) =>
+  Worker.fetch(new Request(ASAL + jalur, { method, headers: origin ? { origin } : {}, body: method === 'POST' ? (typeof isi === 'string' ? isi : JSON.stringify(isi)) : undefined }), env);
+
+// GitHub tiruan: menyimpan satu berkas dan menolak tulisan yang sha-nya sudah basi, seperti aslinya
+function github(t, { awal = null, jeda = 0, status } = {}) {
+  const g = { isi: awal, versi: 0, tulis: 0, kepala: null };
+  const kirim = (s, o) => new Response(JSON.stringify(o || {}), { status: s });
+  t.mock.method(globalThis, 'fetch', async (url, o) => {
+    assert.equal(url, 'https://api.github.com/repos/ego/data/contents/pengunjung.csv');
+    g.kepala = o.headers;
+    if (status) return kirim(status);
+    if (o.method !== 'PUT') {
+      const r = g.isi == null ? kirim(404) : kirim(200, { sha: 'v' + g.versi, size: g.isi.length, content: Buffer.from(g.isi).toString('base64') });
+      await new Promise((ok) => setTimeout(ok, jeda));
+      return r;
+    }
+    const b = JSON.parse(o.body);
+    if (g.isi == null ? b.sha : b.sha !== 'v' + g.versi) return kirim(409);
+    g.isi = Buffer.from(b.content, 'base64').toString(); g.versi++; g.tulis++;
+    return kirim(200);
+  });
+  return g;
+}
+
+test('isian pertama membuat berkas beserta judul kolomnya, isian berikutnya menambah baris', async (t) => {
+  const g = github(t);
+  assert.equal((await minta(d())).status, 200);
+  assert.equal((await minta(d({ kode: 'xyz789xyz789', nama: 'Ayu 🌸', hubungan: 'sepupu, "yang bungsu"' }))).status, 200);
+  const b = g.isi.trim().split('\r\n');
+  assert.equal(b.length, 3);
+  assert.equal(b[0], 'Waktu (WIB),Nama panggilan,Siapanya Ego,Kode');
+  assert.match(b[1], /^"\d{4}-\d\d-\d\d \d\d:\d\d","Dita","teman kuliah","abc123abc123abc1"$/);
+  assert.match(b[2], /,"Ayu 🌸","sepupu, ""yang bungsu""","xyz789xyz789"$/);
+  assert.equal(g.kepala.authorization, 'Bearer rahasia');
+});
+test('kiriman ulang dari browser yang sama tidak dicatat dua kali', async (t) => {
+  const g = github(t);
+  await minta(d()); assert.equal((await minta(d())).status, 200);
+  assert.equal(g.tulis, 1);
+});
+test('empat orang mengisi bersamaan: semuanya tercatat', async (t) => {
+  const g = github(t, { jeda: 5 });
+  const r = await Promise.all([1, 2, 3, 4].map((i) => minta(d({ kode: 'kodeacak0000' + i, nama: 'Orang' + i }))));
+  assert.deepEqual(r.map((x) => x.status), [200, 200, 200, 200]);
+  for (const i of [1, 2, 3, 4]) assert.ok(g.isi.includes('"Orang' + i + '"'));
+});
+test('waktu ditulis dalam WIB, rumus dilumpuhkan, baris baru dan pembalik arah dibuang', () => {
+  assert.match(Mod.baris(d(), Date.UTC(2026, 11, 31, 18, 5)), /^"2027-01-01 01:05"/);
+  assert.match(Mod.baris(d({ nama: '=HYPERLINK("x")' }), 0), /"'=HYPERLINK\(""x""\)"/);
+  assert.deepEqual(Mod.periksa(d({ nama: '  Di\r\nta\u202E  ', hubungan: 'x'.repeat(200) })), { kode: 'abc123abc123abc1', nama: 'Di ta', hubungan: 'x'.repeat(80) });
+});
+test('isian kosong, rusak, terlalu besar, atau dari situs lain ditolak tanpa menyentuh GitHub', async (t) => {
+  const g = github(t);
+  for (const isi of [d({ nama: '   ' }), d({ hubungan: '' }), d({ nama: 5 }), d({ kode: '../../x' }), null, 'bukan json']) assert.equal((await minta(isi)).status, 400);
+  assert.equal((await minta('x'.repeat(3000))).status, 413);
+  assert.equal((await minta(d(), { origin: 'https://situs-lain.com' })).status, 403);
+  assert.equal((await minta(d(), { origin: null })).status, 403);
+  assert.equal((await minta(d(), { env: { ...ENV, PEMBATAS: { limit: async () => ({ success: false }) } } })).status, 429);
+  assert.equal(g.kepala, null);
+});
+test('belum dipasangi token atau GitHub gagal: dijawab gagal, tanpa membocorkan apa pun', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  assert.equal((await minta(d(), { env: { REPO_DATA: 'ego/data' } })).status, 503);
+  github(t, { status: 401 });
+  const r = await minta(d());
+  assert.equal(r.status, 502); assert.deepEqual(await r.json(), { ok: false });
+});
+test('GET hanya menyebut siap atau belum, alamat lain 404, izin lintas situs hanya untuk dua alamat web', async () => {
+  assert.deepEqual(await (await minta(null, { method: 'GET' })).json(), { siap: true });
+  assert.deepEqual(await (await minta(null, { method: 'GET', env: {} })).json(), { siap: false });
+  assert.equal((await minta(null, { method: 'GET', jalur: '/pengunjung.csv' })).status, 404);
+  const o = async (origin) => (await minta(null, { method: 'OPTIONS', origin })).headers.get('access-control-allow-origin');
+  assert.equal(await o('https://egooo-0-0-0.github.io'), 'https://egooo-0-0-0.github.io');
+  assert.equal(await o('https://situs-lain.com'), null);
+});

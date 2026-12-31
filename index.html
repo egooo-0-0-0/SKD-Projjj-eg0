@@ -40,11 +40,22 @@
 <dialog id="dlg-zoom" class="dlg-besar" aria-label="Gambar soal diperbesar"><div id="zoom-isi"></div><div class="deret-btn"><button class="btn btn-dua" data-act="tutup-dlg">Tutup</button></div></dialog>
 <dialog id="dlg-sesi" aria-labelledby="h-mulai"></dialog>
 <dialog id="dlg-alarm" class="dlg-alarm" aria-labelledby="h-alarm"></dialog>
+<dialog id="dlg-kenalan" class="dlg-kenalan" aria-labelledby="h-kenalan" aria-describedby="ket-kenalan" closedby="none">
+  <div class="trio-kenalan"></div>
+  <form novalidate>
+    <h2 id="h-kenalan" tabindex="-1">Kenalan dulu, yuk!</h2>
+    <p id="ket-kenalan">Cukup diisi sekali. Jawabanmu cuma bisa dilihat Ego.</p>
+    <div class="field"><label for="k-nama">Nama panggilan</label><input id="k-nama" name="nama" maxlength="40" autocomplete="nickname" aria-describedby="galat-nama"><p class="galat" id="galat-nama" hidden>Isi nama panggilanmu dulu.</p></div>
+    <div class="field"><label for="k-hubungan">Siapanya Ego yaa?</label><input id="k-hubungan" name="hubungan" maxlength="80" autocomplete="off" aria-describedby="galat-hubungan"><p class="galat" id="galat-hubungan" hidden>Isi dulu, misalnya teman kuliah.</p></div>
+    <button class="btn btn-lebar" type="submit">Simpan</button>
+  </form>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script src="assets/skd.js"></script>
 <script src="assets/gen.js"></script>
 <script src="assets/figural.js"></script>
 <script src="assets/tokoh.js"></script>
+<script src="assets/kenalan.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>
