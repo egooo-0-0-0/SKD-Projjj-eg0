@@ -68,7 +68,7 @@ function skenario(nama, opsi, jalan) {
           const bisaGeser = (e) => { for (let q = e.parentElement; q; q = q.parentElement) if (/auto|scroll/.test(getComputedStyle(q).overflowX) && q.scrollWidth > q.clientWidth) return true; return false; };
           const keluar = [...document.querySelectorAll('.isi *, .nav *, dialog[open] *')].filter((e) => {
             const k = e.getBoundingClientRect();
-            return k.width && k.height && (k.right > innerWidth + 1 || k.left < -1) && !e.closest('svg') && !e.closest('table.tumpuk thead') && !bisaGeser(e); // judul tabel bertumpuk memang disembunyikan
+            return k.width && k.height && (k.right > innerWidth + 1 || k.left < -1) && !e.closest('svg') && !bisaGeser(e);
           }).map((e) => `${e.tagName}.${e.className} ${e.textContent.slice(0, 30)}`);
           if (document.documentElement.scrollWidth > innerWidth) keluar.push('halaman');
           return keluar.slice(0, 5);

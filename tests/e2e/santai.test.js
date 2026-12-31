@@ -62,18 +62,32 @@ for (const viewport of [undefined, PC]) skenario('perbandingan kuantitatif: tabe
   }
   assert.equal(baris.size, 2);
 });
-// Huruf tabel soal lebih kecil di HP daripada di PC, dan hampir semua tabel muat tanpa ditumpuk
-for (const [nama, viewport, px, tumpuk] of [['HP', { width: 360, height: 740 }, [12, 14], 4], ['desktop', PC, [15, 17], 0]]) skenario('tabel di dalam soal muat di ' + nama, { viewport }, async (a) => {
+// Tabel harus selalu berbentuk tabel dan muat di layar: baris tetap baris, tidak ditumpuk, tidak perlu digeser, tidak ada kata yang terpotong
+const bacaTabel = (a) => a.p.evaluate(() => [...document.querySelectorAll('main .tabel-wrap')].filter((w) => w.getClientRects().length).map((w) => {
+  const t = w.querySelector('table'), r = document.createRange();
+  const patah = [...t.querySelectorAll('td, th')].some((c) => c.firstChild && [...c.firstChild.data.matchAll(/\p{L}{2,}/gu)].some((m) => {
+    r.setStart(c.firstChild, m.index); r.setEnd(c.firstChild, m.index + m[0].length);
+    return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1;
+  }));
+  const sebaris = [...t.rows].every((b) => getComputedStyle(b).display === 'table-row' && new Set([...b.cells].map((c) => Math.round(c.getBoundingClientRect().top))).size === 1);
+  return { huruf: parseFloat(getComputedStyle(t).fontSize), sebaris, patah, geser: w.scrollWidth > w.clientWidth + 1, isi: t.rows[0].textContent };
+}));
+const cekTabel = (t, min, maks) => t.forEach((x) => { assert.ok(x.sebaris && !x.patah && !x.geser && x.huruf >= min && x.huruf <= maks, JSON.stringify(x)); });
+const HP_KECIL = { width: 360, height: 740 };
+for (const [nama, viewport, teks, min, maks] of [['HP', HP_KECIL, '', 10.5, 14], ['HP, teks terbesar', HP_KECIL, 'sangat-besar', 11, 17], ['desktop', PC, '', 15, 17]]) skenario('tabel soal tetap berbentuk tabel dan muat: ' + nama, { viewport }, async (a) => {
   const id = Object.values(bank).filter((q) => q.tabel).map((q) => q.id).slice(0, 110);
-  await a.buka('#/log', { v: 2, salah: id, log: Object.fromEntries(id.map((i) => [i, { s: 1 }])) });
-  await a.p.evaluate(() => { document.querySelectorAll('.log details').forEach((d) => { d.open = true; }); window.dispatchEvent(new Event('resize')); });
+  await a.buka('#/log', { v: 2, set: { teks }, salah: id, log: Object.fromEntries(id.map((i) => [i, { s: 1 }])) });
+  await a.p.evaluate(() => document.querySelectorAll('.log details').forEach((d) => { d.open = true; }));
   await a.p.waitForTimeout(400);
-  const t = await a.p.evaluate(() => [...document.querySelectorAll('.log-isi .tabel-wrap table')].map((x) => [parseFloat(getComputedStyle(x).fontSize), x.classList.contains('tumpuk'), x.parentElement.scrollWidth > x.parentElement.clientWidth + 1]));
-  assert.ok(t.length > 60, String(t.length));
-  assert.ok(t.every(([f]) => f >= px[0] && f <= px[1]), JSON.stringify(t.map((x) => x[0])));
-  assert.ok(t.filter((x) => x[1]).length <= tumpuk, 'bertumpuk ' + t.filter((x) => x[1]).length);
-  assert.equal(t.filter((x) => x[2]).length, 0);
+  const t = await bacaTabel(a);
+  assert.ok(t.length > 60, String(t.length)); cekTabel(t, min, maks);
   await a.tidakMeluber('tabel soal');
+});
+skenario('tabel materi tetap berbentuk tabel dan muat di HP', { viewport: HP_KECIL }, async (a) => {
+  const slide = data('materi.json').bab.flatMap((b) => b.slide.flatMap((s, i) => (s.tabel ? [b.id + '/' + i] : [])));
+  await a.buka('#/materi');
+  assert.ok(slide.length > 30);
+  for (const s of slide) { await a.ke('#/materi/' + s); const t = await bacaTabel(a); assert.equal(t.length, 1, s); cekTabel(t, 12, 18); }
 });
 for (const viewport of [undefined, PC]) skenario('matriks 3x3 tampil dan bisa diperbesar' + (viewport ? ' (desktop)' : ' (HP)'), viewport ? { viewport } : {}, async (a) => {
   await a.buka(); await mulai(a, 'figural-matriks', 5);

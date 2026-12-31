@@ -435,18 +435,31 @@
     var k = main.querySelector('.kepala'), p = PENJAGA[document.body.getAttribute('data-hal')];
     if (k && p && !k.querySelector('.tokoh')) k.insertAdjacentHTML('beforeend', Tokoh.svg(p[0], p[1]));
   }
-  // Tabel yang lebih lebar dari layar dirapatkan dulu, lalu ditumpuk per baris. Kalau masih kelebaran, beri fokus keyboard dan label.
+  // Tabel tetap berbentuk tabel di layar mana pun. Yang belum muat: kolom pertama boleh turun baris, lalu huruf dan jarak
+  // kolomnya dikecilkan secukupnya. Batas bawahnya HURUF_MIN; kalau masih kelebaran, tabel bisa digeser ke samping.
+  var HURUF_MIN = 10; // px
   function tandaiTabelGeser() {
     Array.prototype.forEach.call(main.querySelectorAll('.tabel-wrap'), function (w) {
-      var t = w.querySelector('table');
-      t.classList.remove('rapat', 'tumpuk'); w.removeAttribute('tabindex'); w.removeAttribute('role'); w.removeAttribute('aria-label');
-      if (w.scrollWidth > w.clientWidth + 1) t.classList.add('rapat');
-      if (w.scrollWidth > w.clientWidth + 1) t.classList.add('tumpuk');
-      if (w.scrollWidth > w.clientWidth + 1) { w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', 'Tabel, geser ke samping untuk melihat semua kolom'); }
+      var t = w.querySelector('table'), lebih = function () { return w.scrollWidth > w.clientWidth + 1; };
+      t.classList.remove('rapat'); t.style.removeProperty('--skala'); w.removeAttribute('tabindex'); w.removeAttribute('role'); w.removeAttribute('aria-label');
+      if (lebih()) t.classList.add('rapat');
+      if (lebih()) {
+        var min = Math.min(1, HURUF_MIN / parseFloat(getComputedStyle(t).fontSize));
+        // Lebar minimum tabel sebanding dengan ukuran hurufnya, jadi skalanya langsung dihitung lalu dikoreksi sedikit
+        for (var k = 0, skala = 1; k < 4 && skala > min && lebih(); k++) {
+          skala = Math.max(min, Math.floor(skala * w.clientWidth / w.scrollWidth * 100) / 100 - (k ? 0.01 : 0));
+          t.style.setProperty('--skala', skala);
+        }
+      }
+      if (lebih()) { w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', 'Tabel, geser ke samping untuk melihat semua kolom'); }
     });
   }
   var jedaUkur;
   window.addEventListener('resize', function () { clearTimeout(jedaUkur); jedaUkur = setTimeout(tandaiTabelGeser, 150); });
+  // Tabel di lipatan yang tertutup (log kesalahan, riwayat skor) belum punya lebar, jadi diukur saat lipatannya dibuka.
+  // Diukur ulang juga setelah font selesai dimuat karena lebar hurufnya berubah.
+  document.addEventListener('toggle', function (e) { if (e.target.open && e.target.querySelector('.tabel-wrap')) tandaiTabelGeser(); }, true);
+  if (document.fonts) document.fonts.addEventListener('loadingdone', tandaiTabelGeser);
 
   /* ---------- Timer fokus (Pomodoro) ---------- */
   var audio = null, alarmT = null, judulAsli = document.title;
@@ -594,14 +607,12 @@
     render(h);
   }
   function htmlTabel(t) {
-    // Di layar sempit baris tabel bisa ditumpuk jadi blok (lihat tandaiTabelGeser). Peran ARIA dipasang
-    // eksplisit supaya pembaca layar tetap membacanya sebagai tabel walau tampilannya berubah.
     var panjang = t.baris.some(function (b) { return String(b[0]).length > 18; });
-    var h = '<div class="tabel-wrap"><table role="table"' + (panjang || t.kepala.length > 2 ? ' class="bungkus"' : '') + '><thead role="rowgroup"><tr role="row">';
-    t.kepala.forEach(function (k) { h += '<th scope="col" role="columnheader">' + esc(k) + '</th>'; });
-    h += '</tr></thead><tbody role="rowgroup">';
+    var h = '<div class="tabel-wrap"><table' + (panjang || t.kepala.length > 2 ? ' class="bungkus"' : '') + '><thead><tr>';
+    t.kepala.forEach(function (k) { h += '<th scope="col">' + esc(k) + '</th>'; });
+    h += '</tr></thead><tbody>';
     t.baris.forEach(function (b) {
-      h += '<tr role="row">' + b.map(function (c, j) { return '<td role="cell" data-k="' + esc(t.kepala[j] || '') + '">' + esc(c) + '</td>'; }).join('') + '</tr>';
+      h += '<tr>' + b.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>';
     });
     return h + '</tbody></table></div>';
   }
