@@ -226,7 +226,19 @@ def banding(s, dunia):
         benar = "P < Q"
     else:
         benar = "Hubungan P dan Q tidak dapat ditentukan"
-    return [] if s["opsi"][s["kunci"]] == benar else [f"hitungan '{benar}', kunci '{s['opsi'][s['kunci']]}'"]
+    kunci = s["opsi"][s["kunci"]]
+    salah = [] if kunci == benar else [f"hitungan '{benar}', kunci '{kunci}'"]
+    return salah + [f"opsi '{o}' ikut benar" for o in s["opsi"] if o != kunci and len(dunia[0]) == 2 and berlaku(o, dunia)]
+
+
+def berlaku(opsi, dunia):
+    """Apakah hubungan seperti 'P > Q' atau 'P = 2Q' benar di semua keadaan."""
+    m = re.fullmatch(r"(\d*)([PQ]) ([<>=]) (\d*)([PQ])", opsi)
+    if not m:
+        return False
+    ruas = lambda d, n, h: int(n or 1) * d["PQ".index(h)]
+    tanda = {"<": lambda a, b: a < b, ">": lambda a, b: a > b, "=": lambda a, b: a == b}[m[3]]
+    return all(tanda(ruas(d, m[1], m[2]), ruas(d, m[4], m[5])) for d in dunia)
 
 
 def kecukupan(s, b):

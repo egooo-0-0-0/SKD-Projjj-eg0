@@ -10,7 +10,7 @@ from collections import Counter
 from pathlib import Path
 
 from cek_bukti_tiu import periksa
-from cek_kriteria import beruntun, kembar, kriteria
+from cek_kriteria import beruntun, kembar, kriteria, persis
 
 ROOT = Path(__file__).resolve().parent.parent
 D = ROOT / "data" / "tryout"
@@ -90,6 +90,7 @@ salah += [f"{sid}: ada bukti, tetapi soalnya tidak ada" for sid in bukti]
 lama = [{**s, "subtes_": f.upper()} for f in ("twk", "tiu", "tkp") for s in baca(ROOT / "data" / f"soal-{f}.json")["soal"]]
 lama += [{**s, "subtes_": s["subtes"]} for s in baca(D / "arsip-1.json")["soal"]]
 salah += [f"{a}: hampir sama dengan {b}" for a, b in kembar(semua, lama)]
+salah += [f"{a}: sama persis dengan {b}" for a, b in persis(lama + semua)]
 for sub in total:
     p = 100 * terpanjang[sub] // total[sub]
     print(f"{sub}: jawaban terbaik = opsi terpanjang pada {p}% soal")

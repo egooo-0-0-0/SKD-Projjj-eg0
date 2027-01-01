@@ -16,6 +16,9 @@ USANG = re.compile(r"\b(sinonim|antonim|analogi kata|ketidaksamaan|padanan kata|
 # Hafalan murni hanya boleh di tingkat 1
 HAFALAN = re.compile(r"(tanggal berapa|tahun berapa|pasal berapa|ayat berapa|disahkan pada tanggal|siapakah nama|pada tahun…|pada tanggal…|dalam Pasal…)", re.I)
 
+# Opsi diacak saat tampil, jadi pembahasan harus menyebut isinya, bukan urutannya
+URUTAN = re.compile(r"\b(opsi|pilihan|jawaban) (pertama|kedua|ketiga|keempat|kelima|terakhir|[A-E])\b", re.I)
+
 
 def sejajar(opsi, baik):
     """Panjang kelima opsi harus mirip, supaya jawaban tidak bisa ditebak dari panjangnya. Opsi pendek (kata, angka, nama, simpulan ringkas) dilewati."""
@@ -40,6 +43,8 @@ def kriteria(s, subtes, tingkat):
         salah.append("topiknya belum punya cara berpikir di data/cara.json")
     if len(s["bahas"]) < 25:
         salah.append("pembahasan terlalu pendek")
+    if URUTAN.search(s["bahas"]):
+        salah.append("pembahasan menyebut urutan opsi, padahal opsinya diacak")
     if isinstance(op[0], dict):
         return salah
     baik = s["skor"].index(5) if subtes == "TKP" else s["kunci"]
@@ -99,4 +104,20 @@ def kembar(baru, lama, batas=0.62):
                 if x[2] == y[2] and len(x[1]) > 5 and n / (len(x[1]) + len(y[1]) - n) > batas and (len(x[2]) > 2 or s["subtes_"] != "TIU" or x[3] == y[3]):
                     hasil.append((x[0], y[0]))
             tambah(x)
+    return hasil
+
+
+def persis(daftar):
+    """Pasangan soal yang isinya sama persis, termasuk deret yang hanya berisi angka atau huruf."""
+    rak, hasil = {}, []
+    for s in daftar:
+        if "fig" in s:
+            continue
+        isi = s["q"] + json.dumps(s.get("tabel", ""), ensure_ascii=False)
+        if s["subtes_"] != "TIU":  # pertanyaan pendek boleh sama asalkan jawabannya berbeda
+            isi += s["opsi"][s["skor"].index(5) if "skor" in s else s["kunci"]]
+        isi = re.sub(r"\W+", " ", isi.lower())
+        if isi in rak:
+            hasil.append((s["id"], rak[isi]))
+        rak[isi] = s["id"]
     return hasil
