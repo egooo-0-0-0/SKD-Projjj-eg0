@@ -588,6 +588,8 @@
     var p = pick(r, [45, 90, 135]), q = pick(r, [45, 90, 135]), d = pick(r, [1, -1]), isi = pick(r, ['penuh', 'arsir']), acakDaun = function () { return { a: int(r, 0, 7) * 45, b: int(r, 0, 7) * 45, tukar: 0 }; };
     var ubah = function (s) { return { a: m360(s.a + d * p), b: m360(s.b - d * q), tukar: 0 }; }, A = acakDaun(), C = acakDaun(), z = ubah(C);
     if ([A, ubah(A), C, z].some(function (s) { return s.a === s.b; }) || m360(A.a - C.a) === m360(A.b - C.b)) return null;
+    // Dua daun yang hasil putarannya sama dengan hasil cermin bisa dibaca dua cara
+    if (mirip(A.a, d * p) && mirip(A.b, -d * q)) return null;
     var lukis = function (s) { return m360(s.a) === m360(s.b) ? null : adegan([B('daun', 50, 50, 44, s.tukar ? 'kosong' : isi, s.a), B('daun', 50, 50, 44, s.tukar ? isi : 'kosong', s.b), B('lingkaran', 50, 50, 4, 'penuh')]); };
     return {
       gambar: [A, ubah(A), C].map(lukis), benar: lukis(z),
