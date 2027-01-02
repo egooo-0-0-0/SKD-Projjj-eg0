@@ -25,7 +25,7 @@ Saat web pertama kali dibuka, muncul form berisi nama panggilan dan pertanyaan "
 di browser itu (kunci `temanskd-kenalan`). Isiannya dikirim ke `server/identitas.mjs`, Worker yang menambahkannya sebagai satu baris ke `pengunjung.csv`
 di repo privat pada `REPO_DATA` (`wrangler.jsonc`). GitHub menampilkan berkas itu sebagai tabel. Kalau pengiriman gagal, isian dicoba lagi setiap web dibuka.
 
-Form masukan (`assets/masukan.js`) memakai jalur yang sama dan masuk ke `masukan.csv`. Isiannya satu, boleh ditutup, dan boleh dikirim berkali-kali.
+Form masukan (`assets/masukan.js`) memakai jalur yang sama dan masuk ke `masukan.csv`. Isiannya satu, anonim, boleh ditutup, dan boleh dikirim berkali-kali.
 Form ini hanya dibuka lewat tombol "Ada masukan?" (Hari ini dan Progres), tidak pernah muncul sendiri.
 Tombol "Laporkan soal ini" di pembahasan membuka form yang sama. Dua kolom terisi otomatis:
 

@@ -16,9 +16,12 @@ const dariBase64 = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replac
 // Kolom "hubungan" dulu berisi jawaban "Siapanya Ego yaa?", sekarang "Tahu web ini dari mana?". Judul lama di berkas diganti saat ada isian baru.
 export const FORM = {
   '/api/identitas': { berkas: 'pengunjung.csv', kolom: ['nama', 'hubungan'], wajib: ['nama', 'hubungan'],
-    judul: 'Waktu (WIB),Nama panggilan,Siapanya Ego / tahu dari mana,Kode\r\n', judulLama: 'Waktu (WIB),Nama panggilan,Siapanya Ego,Kode\r\n' },
+    judul: 'Waktu (WIB),Nama panggilan,Siapanya Ego / tahu dari mana,Kode\r\n',
+    judulLama: 'Waktu (WIB),Nama panggilan,Siapanya Ego,Kode\r\n' },
+  // Masukan anonim: nama tidak diterima, dan kolom nama dari versi sebelumnya dibuang dari berkas.
   // soal dan urutan hanya terisi untuk laporan dari tombol "Laporkan soal ini"
-  '/api/masukan': { berkas: 'masukan.csv', kolom: ['nama', 'isi', 'soal', 'urutan'], wajib: ['isi'], judul: 'Waktu (WIB),Nama panggilan,Masukan,Nomor soal,Urutan pilihan,Kode\r\n' }
+  '/api/masukan': { berkas: 'masukan.csv', kolom: ['isi', 'soal', 'urutan'], wajib: ['isi'], judul: 'Waktu (WIB),Masukan,Nomor soal,Urutan pilihan,Kode\r\n',
+    judulLama: 'Waktu (WIB),Nama panggilan,Masukan,Nomor soal,Urutan pilihan,Kode\r\n', ubahBaris: (s) => s.replace(/^("[^"]*"),"(?:[^"]|"")*",/gm, '$1,') }
 };
 export function baris(f, d, ms) { return [waktuWib(ms), ...f.kolom.map((k) => d[k]), d.kode].map(sel).join(',') + '\r\n'; }
 export function periksa(f, d) {
@@ -37,7 +40,7 @@ async function tambahkan(f, d, env) {
     const lama = r.ok ? await r.json() : null;
     if (lama && lama.size && !lama.content) throw new Error('berkas terlalu besar');
     let isi = lama ? dariBase64(lama.content) : f.judul;
-    if (f.judulLama && isi.startsWith(f.judulLama)) isi = f.judul + isi.slice(f.judulLama.length);
+    if (f.judulLama && isi.startsWith(f.judulLama)) isi = f.judul + (f.ubahBaris || String)(isi.slice(f.judulLama.length));
     if (isi.includes(`"${d.kode}"`)) return; // kiriman ulang dari browser yang sama
     const t = await fetch(alamat, {
       method: 'PUT', headers: kepala,

@@ -11,12 +11,10 @@ async function penerima(a, status = () => 200) {
   return masuk;
 }
 const sampai = async (a, masuk, n) => { for (let i = 0; i < 100 && masuk.length < n; i++) await a.p.waitForTimeout(20); assert.equal(masuk.length, n); };
-const namai = (a, nama) => a.c.addInitScript((n) => localStorage.setItem('temanskd-kenalan', JSON.stringify({ terkirim: true, nama: n })), nama);
 
 bersamaan(() => {
 for (const [nama, viewport, set] of [['HP 360, terang', { width: 360, height: 640 }, { tema: 'terang' }], ['HP 320, gelap, teks terbesar', { width: 320, height: 568 }, { tema: 'gelap', teks: 'sangat-besar' }], ['HP miring', { width: 740, height: 360 }, {}]]) {
-  skenario(`form masukan muat di layar walau namanya panjang: ${nama}`, { viewport }, async (a) => {
-    await namai(a, 'Muhammadabdurrahmanalfarizikusumawardana');
+  skenario(`form masukan muat di layar: ${nama}`, { viewport }, async (a) => {
     await a.buka('', { v: 2, set });
     await a.klik('[data-act=masukan]'); await a.p.waitForSelector(DLG);
     await a.tidakMeluber('form masukan');
@@ -33,17 +31,18 @@ skenario('form tidak pernah muncul sendiri, hanya lewat tombol, dan bisa ditutup
   await a.klik('.balon'); await a.jumlah(DLG, 1);
   await a.klik('[data-tutup]'); await a.jumlah(DLG, 0);
 });
-skenario('masukan umum: kosong ditolak, lalu terkirim dengan nama dari form kenalan', { viewport: HP }, async (a) => {
+skenario('masukan umum: kosong ditolak, lalu terkirim tanpa nama', { viewport: HP }, async (a) => {
   const masuk = await penerima(a);
-  await namai(a, 'Dita');
+  await a.c.addInitScript(() => localStorage.setItem('temanskd-kenalan', '{"terkirim":true,"nama":"Dita","kode":"kodekenalan0000"}'));
   await a.buka('#/progres'); await a.klik('[data-act=masukan]'); await a.p.waitForSelector(DLG);
-  assert.equal(await a.teks(DLG + ' [type=submit]'), 'Kirim sebagai Dita');
+  assert.equal(await a.teks(DLG + ' [type=submit]'), 'Kirim');
   await a.p.fill('#m-isi', '  '); await a.klik(DLG + ' [type=submit]');
   assert.ok(await a.p.locator('#galat-isi').isVisible()); assert.equal(masuk.length, 0);
   await a.p.fill('#m-isi', ' Tambah soal deret '); await a.klik(DLG + ' [type=submit]');
   await a.jumlah(DLG, 0); await sampai(a, masuk, 1);
   await a.p.waitForFunction(() => /sudah terkirim/.test(document.getElementById('toast').textContent));
-  assert.deepEqual({ ...masuk[0], kode: '' }, { kode: '', nama: 'Dita', isi: 'Tambah soal deret', soal: '', urutan: '' });
+  assert.deepEqual({ ...masuk[0], kode: '' }, { kode: '', isi: 'Tambah soal deret', soal: '', urutan: '' });
+  assert.notEqual(masuk[0].kode, 'kodekenalan0000');
   assert.deepEqual(await antrean(a), []);
   await a.klik('[data-act=masukan]'); assert.equal(await a.p.inputValue('#m-isi'), '');
 });

@@ -52,15 +52,26 @@ test('judul kolom lama diganti tanpa menyentuh baris yang sudah ada', async (t) 
 });
 test('masukan umum dan laporan soal masuk ke masukan.csv, lengkap dengan nomor soal dan urutan pilihannya', async (t) => {
   const g = github(t, { berkas: 'masukan.csv' }), jalur = { jalur: '/api/masukan' };
+  // Versi web yang masih tersimpan di HP bisa tetap mengirim nama; nama itu tidak boleh tercatat
   const m = (o) => ({ kode: 'abc123abc123abc1', nama: 'Dita', isi: 'Tambah\nsoal deret', ...o });
   assert.equal((await minta(m(), jalur)).status, 200);
-  assert.equal((await minta(m({ kode: 'xyz789xyz789', nama: '', isi: 'Harusnya B', soal: 'to04-tiu-27', urutan: 'DBACE' }), jalur)).status, 200);
+  assert.equal((await minta(m({ kode: 'xyz789xyz789', isi: 'Harusnya B', soal: 'to04-tiu-27', urutan: 'DBACE' }), jalur)).status, 200);
   const b = g.isi.trim().split('\r\n');
-  assert.equal(b[0], 'Waktu (WIB),Nama panggilan,Masukan,Nomor soal,Urutan pilihan,Kode');
-  assert.match(b[1], /,"Dita","Tambah soal deret","","","abc123abc123abc1"$/);
-  assert.match(b[2], /,"","Harusnya B","to04-tiu-27","DBACE","xyz789xyz789"$/);
+  assert.equal(b[0], 'Waktu (WIB),Masukan,Nomor soal,Urutan pilihan,Kode');
+  assert.match(b[1], /^"[^"]+","Tambah soal deret","","","abc123abc123abc1"$/);
+  assert.match(b[2], /^"[^"]+","Harusnya B","to04-tiu-27","DBACE","xyz789xyz789"$/);
+  assert.ok(!g.isi.includes('Dita'));
   assert.equal((await minta(m({ isi: ' ' }), jalur)).status, 400);
-  assert.equal((await minta(m({ kode: 'panjang00000', isi: '"'.repeat(500), nama: 'x'.repeat(40), soal: 'y'.repeat(80) }), jalur)).status, 200);
+  assert.equal((await minta(m({ kode: 'panjang00000', isi: '"'.repeat(500), soal: 'y'.repeat(80) }), jalur)).status, 200);
+});
+test('kolom nama di masukan.csv versi lama dibuang, isi lainnya tetap', async (t) => {
+  const g = github(t, { berkas: 'masukan.csv', awal: 'Waktu (WIB),Nama panggilan,Masukan,Nomor soal,Urutan pilihan,Kode\r\n"2027-01-02 10:25","Budi ""B"", S","Bagus, ""lanjut""","","","aaaaaaaaaaaa"\r\n"2027-01-02 10:26","","Tes","twk-x15","ABCDE","bbbbbbbbbbbb"\r\n' });
+  await minta({ kode: 'cccccccccccc', isi: 'Baru' }, { jalur: '/api/masukan' });
+  const b = g.isi.trim().split('\r\n');
+  assert.deepEqual(b.slice(0, 3), ['Waktu (WIB),Masukan,Nomor soal,Urutan pilihan,Kode', '"2027-01-02 10:25","Bagus, ""lanjut""","","","aaaaaaaaaaaa"', '"2027-01-02 10:26","Tes","twk-x15","ABCDE","bbbbbbbbbbbb"']);
+  assert.match(b[3], /^"[^"]+","Baru","","","cccccccccccc"$/); assert.equal(b.length, 4);
+  await minta({ kode: 'dddddddddddd', isi: 'Lagi' }, { jalur: '/api/masukan' });
+  assert.ok(g.isi.startsWith(b.join('\r\n')), 'baris yang sudah benar tidak diubah lagi');
 });
 test('kiriman ulang dari browser yang sama tidak dicatat dua kali', async (t) => {
   const g = github(t);
