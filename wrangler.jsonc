@@ -7,7 +7,7 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "assets": { "directory": "./" },
-  // Isian form kenalan ditulis ke repo privat ini. Token-nya disimpan sebagai Secret GITHUB_TOKEN di dashboard.
+  // Isian form kenalan dan form masukan ditulis ke repo privat ini. Token-nya disimpan sebagai Secret GITHUB_TOKEN di dashboard.
   "vars": { "REPO_DATA": "egooo-0-0-0/teman-skd-data" },
   "ratelimits": [{ "name": "PEMBATAS", "namespace_id": "2026", "simple": { "limit": 10, "period": 60 } }]
 }

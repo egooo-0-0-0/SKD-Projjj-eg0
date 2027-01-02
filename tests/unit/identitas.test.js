@@ -11,11 +11,11 @@ const minta = (isi, { method = 'POST', origin = ASAL, env = ENV, jalur = '/api/i
   Worker.fetch(new Request(ASAL + jalur, { method, headers: origin ? { origin } : {}, body: method === 'POST' ? (typeof isi === 'string' ? isi : JSON.stringify(isi)) : undefined }), env);
 
 // GitHub tiruan: menyimpan satu berkas dan menolak tulisan yang sha-nya sudah basi, seperti aslinya
-function github(t, { awal = null, jeda = 0, status } = {}) {
+function github(t, { awal = null, jeda = 0, status, berkas = 'pengunjung.csv' } = {}) {
   const g = { isi: awal, versi: 0, tulis: 0, kepala: null };
   const kirim = (s, o) => new Response(JSON.stringify(o || {}), { status: s });
   t.mock.method(globalThis, 'fetch', async (url, o) => {
-    assert.equal(url, 'https://api.github.com/repos/ego/data/contents/pengunjung.csv');
+    assert.equal(url, 'https://api.github.com/repos/ego/data/contents/' + berkas);
     g.kepala = o.headers;
     if (status) return kirim(status);
     if (o.method !== 'PUT') {
@@ -37,10 +37,30 @@ test('isian pertama membuat berkas beserta judul kolomnya, isian berikutnya mena
   assert.equal((await minta(d({ kode: 'xyz789xyz789', nama: 'Ayu 🌸', hubungan: 'sepupu, "yang bungsu"' }))).status, 200);
   const b = g.isi.trim().split('\r\n');
   assert.equal(b.length, 3);
-  assert.equal(b[0], 'Waktu (WIB),Nama panggilan,Siapanya Ego,Kode');
+  assert.equal(b[0], 'Waktu (WIB),Nama panggilan,Siapanya Ego / tahu dari mana,Kode');
   assert.match(b[1], /^"\d{4}-\d\d-\d\d \d\d:\d\d","Dita","teman kuliah","abc123abc123abc1"$/);
   assert.match(b[2], /,"Ayu 🌸","sepupu, ""yang bungsu""","xyz789xyz789"$/);
   assert.equal(g.kepala.authorization, 'Bearer rahasia');
+});
+test('judul kolom lama diganti tanpa menyentuh baris yang sudah ada', async (t) => {
+  const lama = '"2027-01-02 08:00","Budi","sepupu","abcabcabcabc"\r\n';
+  const g = github(t, { awal: 'Waktu (WIB),Nama panggilan,Siapanya Ego,Kode\r\n' + lama });
+  await minta(d({ hubungan: 'Threads' }));
+  const b = g.isi.split('\r\n');
+  assert.equal(b[0], 'Waktu (WIB),Nama panggilan,Siapanya Ego / tahu dari mana,Kode');
+  assert.equal(b[1] + '\r\n', lama); assert.match(b[2], /"Dita","Threads"/); assert.equal(b.length, 4);
+});
+test('masukan umum dan laporan soal masuk ke masukan.csv, lengkap dengan nomor soal dan urutan pilihannya', async (t) => {
+  const g = github(t, { berkas: 'masukan.csv' }), jalur = { jalur: '/api/masukan' };
+  const m = (o) => ({ kode: 'abc123abc123abc1', nama: 'Dita', isi: 'Tambah\nsoal deret', ...o });
+  assert.equal((await minta(m(), jalur)).status, 200);
+  assert.equal((await minta(m({ kode: 'xyz789xyz789', nama: '', isi: 'Harusnya B', soal: 'to04-tiu-27', urutan: 'DBACE' }), jalur)).status, 200);
+  const b = g.isi.trim().split('\r\n');
+  assert.equal(b[0], 'Waktu (WIB),Nama panggilan,Masukan,Nomor soal,Urutan pilihan,Kode');
+  assert.match(b[1], /,"Dita","Tambah soal deret","","","abc123abc123abc1"$/);
+  assert.match(b[2], /,"","Harusnya B","to04-tiu-27","DBACE","xyz789xyz789"$/);
+  assert.equal((await minta(m({ isi: ' ' }), jalur)).status, 400);
+  assert.equal((await minta(m({ kode: 'panjang00000', isi: '"'.repeat(500), nama: 'x'.repeat(40), soal: 'y'.repeat(80) }), jalur)).status, 200);
 });
 test('kiriman ulang dari browser yang sama tidak dicatat dua kali', async (t) => {
   const g = github(t);
@@ -54,9 +74,10 @@ test('empat orang mengisi bersamaan: semuanya tercatat', async (t) => {
   for (const i of [1, 2, 3, 4]) assert.ok(g.isi.includes('"Orang' + i + '"'));
 });
 test('waktu ditulis dalam WIB, rumus dilumpuhkan, baris baru dan pembalik arah dibuang', () => {
-  assert.match(Mod.baris(d(), Date.UTC(2026, 11, 31, 18, 5)), /^"2027-01-01 01:05"/);
-  assert.match(Mod.baris(d({ nama: '=HYPERLINK("x")' }), 0), /"'=HYPERLINK\(""x""\)"/);
-  assert.deepEqual(Mod.periksa(d({ nama: '  Di\r\nta\u202E  ', hubungan: 'x'.repeat(200) })), { kode: 'abc123abc123abc1', nama: 'Di ta', hubungan: 'x'.repeat(80) });
+  const F = Mod.FORM['/api/identitas'];
+  assert.match(Mod.baris(F, d(), Date.UTC(2026, 11, 31, 18, 5)), /^"2027-01-01 01:05"/);
+  assert.match(Mod.baris(F, d({ nama: '=HYPERLINK("x")' }), 0), /"'=HYPERLINK\(""x""\)"/);
+  assert.deepEqual(Mod.periksa(F, d({ nama: '  Di\r\nta\u202E  ', hubungan: 'x'.repeat(200) })), { kode: 'abc123abc123abc1', nama: 'Di ta', hubungan: 'x'.repeat(80) });
 });
 test('isian kosong, rusak, terlalu besar, atau dari situs lain ditolak tanpa menyentuh GitHub', async (t) => {
   const g = github(t);

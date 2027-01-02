@@ -96,6 +96,7 @@
     t.textContent = msg; t.hidden = false;
     clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 3200);
   }
+  window.pesanSingkat = toast; // dipakai assets/masukan.js
 
   /* ---------- Data ---------- */
   function ambil(url) { return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(url); return r.json(); }); }
@@ -437,6 +438,11 @@
     }
     return h + '</details>';
   }
+  // Opsi diacak tiap tampil, jadi "jawabannya B" baru bermakna kalau urutan yang dilihat pelapor ikut dikirim.
+  // DBACE berarti pilihan A di layar adalah opsi keempat di berkas soal.
+  function htmlLapor(id, item) {
+    return '<button class="btn btn-tenang btn-kecil lapor" data-act="lapor" data-id="' + esc(id) + '" data-urutan="' + (item && item.p ? item.p.map(function (i) { return HURUF[i]; }).join('') : '') + '">Laporkan soal ini</button>';
+  }
   function htmlYakin(id) {
     var y = (S.log[id] || {}).y || '';
     return '<div class="yakin" role="group" aria-label="Seberapa yakin kamu tadi?"><span>Seberapa yakin kamu tadi?</span>' + [['', 'Yakin'], ['ragu', 'Ragu'], ['tebak', 'Tebak']].map(function (x) {
@@ -605,7 +611,8 @@
       h += '<p class="catatan" style="margin-top:10px">Bolong sehari bukan masalah. Lanjutkan dari hari ini, jangan mengejar tugas yang terlewat.</p></section>';
     }
     if (!window.AndroidSKD && /Android/.test(navigator.userAgent)) h += htmlUnduhApk();
-    render(h + '</div>');
+    render(h + '<div class="papan-penuh"><button class="btn btn-dua tulis-masukan" data-act="masukan">Tulis masukan</button></div></div>');
+    window.Masukan.tawarkan(Object.keys(S.stat).reduce(function (n, k) { return n + (S.stat[k].n || 0); }, 0), !!S.aktif);
   }
   // Tidak ditampilkan di dalam aplikasinya sendiri.
   function htmlUnduhApk() {
@@ -882,7 +889,7 @@
     if (sudah) {
       var nilai = nilaiJawab(q, pilih), nada = nadaJawaban(q, nilai);
       var vonis = q.subtes === 'TKP' ? (nilai === 5 ? 'Nilai 5, pilihan terbaik.' : 'Nilai ' + nilai + ' dari 5. ' + (nilai === 4 ? 'Sudah baik, tinggal sedikit lagi.' : 'Lihat bedanya dengan pilihan terbaik.')) : (nada === 'ok' ? 'Benar.' : 'Belum tepat. Justru soal seperti ini yang paling berguna.');
-      h += '<div class="umpan ' + nada + '"><p class="vonis">' + Tokoh.svg(q.subtes, SUASANA[nada]) + '<span>' + { ok: '✓ ', sedang: '', no: '✕ ' }[nada] + vonis + '</span>' + '</p>' + htmlLevel(q) + '<p>' + esc(q.bahas) + '</p>' + htmlYakin(q.id) + '</div>' + htmlCara(q, pilih);
+      h += '<div class="umpan ' + nada + '"><p class="vonis">' + Tokoh.svg(q.subtes, SUASANA[nada]) + '<span>' + { ok: '✓ ', sedang: '', no: '✕ ' }[nada] + vonis + '</span>' + '</p>' + htmlLevel(q) + '<p>' + esc(q.bahas) + '</p>' + htmlYakin(q.id) + '</div>' + htmlCara(q, pilih) + htmlLapor(q.id, sesi.items[sesi.i]);
     }
     h += '</div><div class="bar-aksi">';
     if (sudah) h += '<button class="btn" style="grid-column:1/-1" data-act="lanjut-latihan">' + (sesi.i === sesi.items.length - 1 ? 'Lihat hasil' : 'Soal berikutnya') + '</button>';
@@ -1100,7 +1107,7 @@
     h += '<h1 class="sr-only">Pembahasan soal ' + (i + 1) + '</h1>' + htmlFigur(q.fig) + '<p class="soal-teks">' + esc(q.q) + '</p>' + (q.tabel ? htmlTabel(q.tabel) : '') + htmlOpsi(q, t.jawab[i], true, 'bhs');
     var n = nilaiJawab(q, t.jawab[i]);
     var nada = nadaJawaban(q, n);
-    h += '<div class="umpan ' + nada + '"><p class="vonis">' + (t.jawab[i] == null ? 'Tidak dijawab (nilai 0)' : q.subtes === 'TKP' ? 'Nilai ' + n + ' dari 5' : nada === 'ok' ? '✓ Benar' : '✕ Salah') + '</p>' + htmlLevel(q) + '<p>' + esc(q.bahas) + '</p>' + htmlYakin(q.id) + '</div>' + htmlCara(q, t.jawab[i]);
+    h += '<div class="umpan ' + nada + '"><p class="vonis">' + (t.jawab[i] == null ? 'Tidak dijawab (nilai 0)' : q.subtes === 'TKP' ? 'Nilai ' + n + ' dari 5' : nada === 'ok' ? '✓ Benar' : '✕ Salah') + '</p>' + htmlLevel(q) + '<p>' + esc(q.bahas) + '</p>' + htmlYakin(q.id) + '</div>' + htmlCara(q, t.jawab[i]) + htmlLapor(q.id, t.items[i]);
     h += '<div class="bar-aksi"><a class="btn btn-dua" href="#/hasil/' + t.id + '/bahas/' + Math.max(0, i - 1) + '">Sebelumnya</a><a class="btn" href="#/hasil/' + t.id + '/bahas/' + Math.min(t.items.length - 1, i + 1) + '">Berikutnya</a></div>';
     h += '<div class="deret-btn" style="margin-top:12px"><button class="btn btn-tenang btn-kecil" data-act="lompat-salah" data-id="' + t.id + '" data-i="' + i + '">Lompat ke salah berikutnya</button></div>';
     render(h);
@@ -1138,7 +1145,7 @@
     h += '<label class="toggle"><input type="checkbox" id="s-bunyi"' + (S.set.bunyi === false ? '' : ' checked') + ' data-act="set-bunyi">Bunyikan alarm saat timer selesai</label>';
     h += '<hr class="putus"><h3 style="margin-bottom:6px">Data progres</h3><p class="catatan" style="margin-bottom:12px">Progres hanya tersimpan di browser ini. Ekspor untuk cadangan atau pindah ke perangkat lain.</p>';
     h += '<div class="deret-btn"><button class="btn btn-dua" data-act="ekspor">Ekspor data</button><label class="btn btn-dua" for="impor">Impor data</label><input type="file" id="impor" accept="application/json" class="sr-only" data-act="impor"><button class="btn btn-tenang" data-act="hapus-semua">Hapus semua progres</button></div>';
-    h += '<hr class="putus"><a href="#/tentang">Tentang app, sumber materi, dan cara kerja</a></section>';
+    h += '<hr class="putus"><p style="margin-bottom:14px"><button class="btn btn-dua tulis-masukan" data-act="masukan">Tulis masukan</button></p><a href="#/tentang">Tentang app, sumber materi, dan cara kerja</a></section>';
     if (!window.AndroidSKD) h += htmlUnduhApk();
     render(h);
     pasangGrafik(penuh);
@@ -1202,7 +1209,7 @@
       h += '<details><summary><span class="log-meta">' + q.subtes + ': ' + esc(namaTopik(q.topik)) + (l.s ? ' <span class="lencana salah">Salah</span>' : '') + (l.y ? ' <span class="lencana ragu">' + (l.y === 'ragu' ? 'Ragu' : 'Tebak') + '</span>' : '') + '</span><span class="log-teks">' + esc(ringkas.length > 110 ? ringkas.slice(0, 110) + '…' : ringkas) + '</span></summary>';
       h += '<div class="log-isi">' + htmlFigur(q.fig) + '<p class="soal-teks">' + esc(q.q) + '</p>' + (q.tabel ? htmlTabel(q.tabel) : '');
       h += '<div class="umpan ok"><p class="vonis">' + (q.subtes === 'TKP' ? 'Jawaban bernilai 5' : 'Jawaban') + '</p>' + (typeof q.opsi[kunci] === 'object' ? '<span class="fig-op">' + Gen.svg(q.opsi[kunci], 'Jawaban benar') + '</span>' : '<p><b>' + esc(q.opsi[kunci]) + '</b></p>') + htmlLevel(q) + '<p>' + esc(q.bahas) + '</p></div>';
-      h += '<button class="btn btn-tenang btn-kecil" data-act="hapus-log" data-id="' + esc(id) + '">Sudah paham, hapus dari log</button></div></details>';
+      h += '<div class="deret-btn"><button class="btn btn-tenang btn-kecil" data-act="hapus-log" data-id="' + esc(id) + '">Sudah paham, hapus dari log</button>' + htmlLapor(id) + '</div></div></details>';
     });
     render(h + '</div>');
   }
@@ -1243,6 +1250,8 @@
     if (a === 'mulai-tugas') return jalankanTugas(el.getAttribute('data-kode'));
     if (a === 'fokus-mulai') return mulaiFokus(S.set.fokus, 'fokus');
     if (a === 'fokus-stop') return hentikanFokus();
+    if (a === 'masukan') return window.Masukan.buka();
+    if (a === 'lapor') return window.Masukan.buka({ id: el.getAttribute('data-id'), urutan: el.getAttribute('data-urutan') });
     if (a === 'alarm-fokus') { tutupDialog(); return mulaiFokus(S.set.fokus, 'fokus'); }
     if (a === 'alarm-rehat') { tutupDialog(); return mulaiFokus(+el.getAttribute('data-n'), 'istirahat'); }
     if (a === 'kilat') return mulaiLatihan('kilat', KILAT[el.getAttribute('data-menit')], null);

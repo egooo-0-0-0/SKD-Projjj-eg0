@@ -17,13 +17,20 @@ dan dipakai offline setelah sekali dibuka. Bukan situs resmi pemerintah. Pegang 
 
 Tingkat soal hanya tampil di pembahasan, berupa 1 sampai 4 bintang.
 
-Progres disimpan di `localStorage` browser (kunci `temanskd`) dan tidak dikirim ke mana pun. Yang dikirim hanya isian form kenalan di bawah.
+Progres disimpan di `localStorage` browser (kunci `temanskd`) dan tidak dikirim ke mana pun. Yang dikirim hanya isian form kenalan dan form masukan di bawah.
 
-## Form kenalan
+## Form kenalan dan form masukan
 
-Saat web pertama kali dibuka, muncul form berisi nama panggilan dan pertanyaan "Siapanya Ego yaa?". Form baru tertutup setelah diisi dan tidak muncul lagi
+Saat web pertama kali dibuka, muncul form berisi nama panggilan dan pertanyaan "Tahu web ini dari mana?". Form baru tertutup setelah diisi dan tidak muncul lagi
 di browser itu (kunci `temanskd-kenalan`). Isiannya dikirim ke `server/identitas.mjs`, Worker yang menambahkannya sebagai satu baris ke `pengunjung.csv`
 di repo privat pada `REPO_DATA` (`wrangler.jsonc`). GitHub menampilkan berkas itu sebagai tabel. Kalau pengiriman gagal, isian dicoba lagi setiap web dibuka.
+
+Form masukan (`assets/masukan.js`) memakai jalur yang sama dan masuk ke `masukan.csv`. Isiannya satu, boleh ditutup, dan boleh dikirim berkali-kali.
+Form ini dibuka lewat tombol "Tulis masukan" (Hari ini dan Progres), dan muncul sendiri satu kali setelah peserta menjawab 10 soal.
+Tombol "Laporkan soal ini" di pembahasan membuka form yang sama. Dua kolom terisi otomatis:
+
+- `Nomor soal`: id soal. `to04-tiu-27` ada di `data/tryout/sesi-4.json`, `twk-pn113` ada di `data/soal-twk.json`. Yang berawalan `gen-` dibuat otomatis; soalnya bisa dibuka lagi dengan `Gen.dariId(id)` di konsol browser.
+- `Urutan pilihan`: pilihan diacak setiap tampil. `DBACE` berarti pilihan A di layar pelapor adalah opsi keempat di berkas soal. Kosong untuk soal otomatis dan laporan dari log kesalahan.
 
 Supaya isian bisa tersimpan:
 
@@ -61,8 +68,8 @@ Berkas kunci tanda tangan tidak ada di repo. Tanpa kunci yang sama, APK baru tid
 ## Isi repo
 
 - `index.html`, `assets/app.css`, `assets/app.js`: app satu halaman.
-- `assets/skd.js`: skor, ambang batas, SM-2, pemendekan rencana. `assets/gen.js`: soal otomatis. `assets/figural.js`: pola figural. `assets/tokoh.js`: tokoh. `assets/kenalan.js`: form kenalan.
-- `server/`: Worker Cloudflare yang menyimpan isian form kenalan.
+- `assets/skd.js`: skor, ambang batas, SM-2, pemendekan rencana. `assets/gen.js`: soal otomatis. `assets/figural.js`: pola figural. `assets/tokoh.js`: tokoh. `assets/kenalan.js`: form kenalan. `assets/masukan.js`: form masukan dan laporan soal.
+- `server/`: Worker Cloudflare yang menyimpan isian form kenalan dan form masukan.
 - `android/`: pembungkus Android.
 - `data/`: bank soal, sesi tryout, cara berpikir (`cara.json`), materi, kartu, rencana. `buku/`: buku PDF.
 

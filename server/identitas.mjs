@@ -1,10 +1,9 @@
-/* Worker Cloudflare untuk satu tugas: menerima isian form kenalan dan menambahkannya ke pengunjung.csv di repo GitHub privat.
+/* Worker Cloudflare untuk satu tugas: menerima isian form kenalan dan form masukan, lalu menambahkannya sebagai baris CSV
+   di repo GitHub privat (pengunjung.csv dan masukan.csv).
    Berkas web tetap dilayani langsung sebagai aset; Worker hanya dipanggil kalau alamatnya bukan berkas.
    GITHUB_TOKEN disimpan sebagai Secret di dashboard Cloudflare, jangan pernah ditulis di repo ini. */
 const ASAL = ['https://teman-skd.cpns-2026.workers.dev', 'https://egooo-0-0-0.github.io'];
-const BERKAS = 'pengunjung.csv';
-const JUDUL = 'Waktu (WIB),Nama panggilan,Siapanya Ego,Kode\r\n';
-export const BATAS = { nama: 40, hubungan: 80 };
+const BATAS = { nama: 40, hubungan: 80, isi: 500, soal: 80, urutan: 5 };
 
 // Baris baru, karakter kendali, dan pembalik arah tulisan dibuang supaya satu isian selalu satu baris
 const rapikan = (s, maks) => (typeof s === 'string' ? [...s.replace(/[\p{Cc}\u2028\u2029\u202a-\u202e\u2066-\u2069]+/gu, ' ').replace(/\s+/g, ' ').trim()].slice(0, maks).join('') : '');
@@ -14,14 +13,22 @@ const waktuWib = (ms) => new Date(ms + 7 * 3600000).toISOString().slice(0, 16).r
 const keBase64 = (s) => { let b = ''; for (const x of new TextEncoder().encode(s)) b += String.fromCharCode(x); return btoa(b); };
 const dariBase64 = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
 
-export function baris(d, ms) { return [waktuWib(ms), d.nama, d.hubungan, d.kode].map(sel).join(',') + '\r\n'; }
-export function periksa(d) {
-  const o = { kode: d && /^[a-z0-9]{12,32}$/.test(d.kode) ? d.kode : '', nama: rapikan(d && d.nama, BATAS.nama), hubungan: rapikan(d && d.hubungan, BATAS.hubungan) };
-  return o.kode && o.nama && o.hubungan ? o : null;
+// Kolom "hubungan" dulu berisi jawaban "Siapanya Ego yaa?", sekarang "Tahu web ini dari mana?". Judul lama di berkas diganti saat ada isian baru.
+export const FORM = {
+  '/api/identitas': { berkas: 'pengunjung.csv', kolom: ['nama', 'hubungan'], wajib: ['nama', 'hubungan'],
+    judul: 'Waktu (WIB),Nama panggilan,Siapanya Ego / tahu dari mana,Kode\r\n', judulLama: 'Waktu (WIB),Nama panggilan,Siapanya Ego,Kode\r\n' },
+  // soal dan urutan hanya terisi untuk laporan dari tombol "Laporkan soal ini"
+  '/api/masukan': { berkas: 'masukan.csv', kolom: ['nama', 'isi', 'soal', 'urutan'], wajib: ['isi'], judul: 'Waktu (WIB),Nama panggilan,Masukan,Nomor soal,Urutan pilihan,Kode\r\n' }
+};
+export function baris(f, d, ms) { return [waktuWib(ms), ...f.kolom.map((k) => d[k]), d.kode].map(sel).join(',') + '\r\n'; }
+export function periksa(f, d) {
+  const o = { kode: d && /^[a-z0-9]{12,32}$/.test(d.kode) ? d.kode : '' };
+  for (const k of f.kolom) o[k] = rapikan(d && d[k], BATAS[k]);
+  return o.kode && f.wajib.every((k) => o[k]) ? o : null;
 }
 
-async function tambahkan(d, env) {
-  const alamat = `https://api.github.com/repos/${env.REPO_DATA}/contents/${BERKAS}`;
+async function tambahkan(f, d, env) {
+  const alamat = `https://api.github.com/repos/${env.REPO_DATA}/contents/${f.berkas}`;
   const kepala = { authorization: 'Bearer ' + env.GITHUB_TOKEN, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', 'user-agent': 'teman-skd-worker' };
   // Dua orang bisa mengisi bersamaan. GitHub menolak tulisan yang berangkat dari isi lama (409), jadi isinya dibaca ulang.
   for (let i = 0; i < 5; i++) {
@@ -29,11 +36,12 @@ async function tambahkan(d, env) {
     if (!r.ok && r.status !== 404) throw new Error('baca ' + r.status);
     const lama = r.ok ? await r.json() : null;
     if (lama && lama.size && !lama.content) throw new Error('berkas terlalu besar');
-    const isi = lama ? dariBase64(lama.content) : JUDUL;
+    let isi = lama ? dariBase64(lama.content) : f.judul;
+    if (f.judulLama && isi.startsWith(f.judulLama)) isi = f.judul + isi.slice(f.judulLama.length);
     if (isi.includes(`"${d.kode}"`)) return; // kiriman ulang dari browser yang sama
     const t = await fetch(alamat, {
       method: 'PUT', headers: kepala,
-      body: JSON.stringify({ message: 'Tambah satu isian form kenalan', content: keBase64(isi + baris(d, Date.now())), ...(lama ? { sha: lama.sha } : {}) })
+      body: JSON.stringify({ message: 'Tambah satu isian ke ' + f.berkas, content: keBase64(isi + baris(f, d, Date.now())), ...(lama ? { sha: lama.sha } : {}) })
     });
     if (t.ok) return;
     if (t.status !== 409 && t.status !== 422) throw new Error('tulis ' + t.status);
@@ -44,7 +52,8 @@ async function tambahkan(d, env) {
 
 export default {
   async fetch(q, env) {
-    if (new URL(q.url).pathname !== '/api/identitas') return new Response('Halaman tidak ditemukan', { status: 404 });
+    const jalur = new URL(q.url).pathname, f = Object.hasOwn(FORM, jalur) ? FORM[jalur] : null;
+    if (!f) return new Response('Halaman tidak ditemukan', { status: 404 });
     const asal = q.headers.get('origin');
     const kepala = { 'cache-control': 'no-store', vary: 'Origin' };
     if (ASAL.includes(asal)) Object.assign(kepala, { 'access-control-allow-origin': asal, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' });
@@ -58,10 +67,10 @@ export default {
     const teks = await q.text();
     if (teks.length > 2000) return jawab(413, { ok: false });
     let d = null;
-    try { d = periksa(JSON.parse(teks)); } catch (e) { /* bukan JSON */ }
+    try { d = periksa(f, JSON.parse(teks)); } catch (e) { /* bukan JSON */ }
     if (!d) return jawab(400, { ok: false });
     if (!env.GITHUB_TOKEN || !env.REPO_DATA) return jawab(503, { ok: false });
-    try { await tambahkan(d, env); } catch (e) { console.error('Gagal menyimpan isian:', e.message); return jawab(502, { ok: false }); }
+    try { await tambahkan(f, d, env); } catch (e) { console.error('Gagal menyimpan isian:', e.message); return jawab(502, { ok: false }); }
     return jawab(200, { ok: true });
   }
 };
