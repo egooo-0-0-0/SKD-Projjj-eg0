@@ -106,7 +106,8 @@
   function muatSesi(nama) {
     if (!D.muat[nama]) {
       D.muat[nama] = ambil('data/tryout/' + nama + '.json').then(function (f) {
-        f.soal.forEach(masukBank);
+        // f.lama: soal yang sudah diganti. Tidak keluar lagi, tetapi hasil dan log lama masih merujuknya
+        f.soal.concat(f.lama || []).forEach(masukBank);
         if (D.sesiById[nama]) D.sesiById[nama].soal = f.soal.map(function (q) { return q.id; });
       });
       D.muat[nama].catch(function () { delete D.muat[nama]; });
