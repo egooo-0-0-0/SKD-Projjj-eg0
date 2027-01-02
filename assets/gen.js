@@ -1,9 +1,9 @@
 /* Pembuat soal otomatis: figural (serial, analogi, matriks), deret angka, dan perbandingan kuantitatif.
    Setiap fungsi mengembalikan objek soal dengan format yang sama seperti bank soal.
    Opsi figural berupa objek "gambar" yang digambar oleh Gen.svg().
-   Tingkat: 1 mudah (satu aturan), 2 sedang, 3 sulit (dua atau tiga sifat berubah bersamaan), 4 sangat sulit
-   (aturan berlapis; pada matriks, aturan baris dan kolom sekaligus). Tingkat tiap pola ada di POLA di bawah.
-   Pola figural lain ada di figural.js, yang mendaftar lewat Gen.daftar(). */
+   Tingkat figural: 1 mudah (satu hal berubah), 2 sedang (dua hal atau dua benda dilacak sendiri-sendiri), 3 sulit (bertukar,
+   saling menghapus, bercermin, atau tiga hal sekaligus), 4 sangat sulit (aturan berlapis; pada matriks, aturan baris dan kolom sekaligus).
+   Semua pola figural yang keluar sekarang ada di figural.js, yang mendaftar lewat Gen.daftar(). */
 (function () {
   'use strict';
 
@@ -409,13 +409,11 @@
   };
   var NAMA = { 'deret': 'deret', 'perbandingan-kuantitatif': 'banding' };
   // Nama pembuat per topik dan tingkat. Nama tidak boleh diganti: id soal di log kesalahan pengguna memakainya.
-  var POLA = {
-    'figural-serial': { 1: [], 2: ['serial'], 3: ['serialhard'], 4: ['serialextra'] },
-    'figural-analogi': { 1: ['analogi'], 2: [], 3: ['analogihard'], 4: ['analogiextra'] },
-    'figural-matriks': { 1: ['matriks'], 2: ['matrikshard'], 3: [], 4: ['matriksextra'] }
-  };
-  var LEVEL = {};
-  Object.keys(POLA).forEach(function (t) { Object.keys(POLA[t]).forEach(function (l) { POLA[t][l].forEach(function (n) { LEVEL[n] = +l; }); }); });
+  var POLA = { 'figural-serial': { 1: [], 2: [], 3: [], 4: [] }, 'figural-analogi': { 1: [], 2: [], 3: [], 4: [] }, 'figural-matriks': { 1: [], 2: [], 3: [], 4: [] } };
+  /* Sembilan pola pertama tidak keluar lagi. Tiap pengecohnya hanya meleset di satu sifat, jadi kuncinya bisa ditebak dari ciri yang
+     paling sering muncul di pilihan, dan sebagian soalnya punya dua jawaban yang sama-sama masuk akal.
+     Pembuatnya tetap ada supaya soal lama di log kesalahan bisa dibuka. */
+  var LEVEL = { 'serial': 2, 'serialhard': 3, 'serialextra': 4, 'analogi': 2, 'analogihard': 3, 'analogiextra': 4, 'matriks': 2, 'matrikshard': 4, 'matriksextra': 4 };
   function jalankan(nama, seed) {
     var q = PEMBUAT[nama](seed);
     if (LEVEL[nama]) q.level = LEVEL[nama];

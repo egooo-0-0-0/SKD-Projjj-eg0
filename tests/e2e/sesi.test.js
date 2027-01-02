@@ -127,6 +127,16 @@ skenario('soal sesi diganti: hasil lama tetap bisa dibuka, sesinya dianggap belu
   await mulai(a, 'sesi-2'); const s = await aktif(a); assert.deepEqual([s.ulangan, s.edisi, s.items[0].r], [false, 2, 'to02-twk-01']);
   await selesai(a); await a.ke('#/progres'); await a.jumlah('#grafik .titik', 2);
 });
+skenario('satu soal sesi diganti: hasil dan log lama utuh, sesi yang baru memakai soal pengganti', { jam: '2026-12-29T08:00' }, async (a) => {
+  const s = sesi[4], lama = s.lama[1], baru = s.soal.find((q) => q.no === lama.no), h = jadi(5, 300);
+  assert.ok(lama.id !== baru.id && lama.topik === baru.topik);
+  h.items[lama.no - 1].r = lama.id;
+  await a.buka('#/hasil/t5', { v: 2, tryout: [h], salah: [lama.id], log: { [lama.id]: { n: 1 } } });
+  const d = await a.simpanan(); assert.equal(d.tryout[0].items.length, 110); assert.deepEqual(d.salah, [lama.id]);
+  await a.ke('#/soal/tryout'); assert.doesNotMatch(await baris(a, 5).innerText(), /soal lama|Belum dikerjakan/);
+  await baris(a, 5).locator('[data-act=mulai-sesi]').click(); await a.klik('[data-act=sesi-ya]'); await a.p.waitForSelector('.cat-atas');
+  assert.deepEqual((await aktif(a)).items.map((x) => x.r), s.soal.map((q) => q.id));
+});
 skenario('pembahasan: cara berpikir untuk semua tes, alasan pengecoh sejajar dengan opsinya', async (a) => {
   const arti = data('cara.json'), soal = sesi[2].soal, i = soal.findIndex((q) => q.kode), f = soal.findIndex((q) => q.fig), k = 65;
   await a.buka('', { v: 2, tryout: [jadi(3, 300, { items: soal.map((q) => ({ r: q.id, p: [4, 3, 2, 1, 0] })) })] });

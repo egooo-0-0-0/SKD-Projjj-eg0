@@ -52,6 +52,12 @@ for info in indeks["sesi"]:
             salah.append(f"{nama}: tingkat {sub} tidak rata {jumlah}")
         if beruntun([s["tingkat"] for s in bag]) > 3:
             salah.append(f"{nama}: tingkat {sub} yang sama lebih dari tiga kali beruntun")
+    ada = {s["id"] for s in soal}
+    for s in d.get("lama", []):
+        # Soal yang sudah diganti: hanya untuk membuka hasil lama, jadi id-nya tidak boleh dipakai lagi
+        if s["id"] in ada or not s["id"].startswith(f"to{urut:02d}-"):
+            salah.append(f"{s['id']}: id soal lama bentrok atau salah awalan")
+        ada.add(s["id"])
     for s in soal:
         sid, op = s["id"], s["opsi"]
         gambar = isinstance(op[0], dict)

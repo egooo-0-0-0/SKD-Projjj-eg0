@@ -7,6 +7,7 @@ require('../../assets/gen.js');
 global.Gen = global.window.Gen;
 require('../../assets/figural.js');
 const { Gen } = global.window;
+const { pembela, tebakan, KHUSUS, SIFAT, PETAK } = require('./tafsir.js');
 
 const mod = (a, n) => ((a % n) + n) % n;
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -43,8 +44,16 @@ const kenaGrid = (op, s) => urut(s.map((i) => { const [b, k] = GRID[op](Math.flo
 const isiMedia = (f) => (f.el.some((e) => e.k) ? [9, petak(f)] : f.el.length === 6 && f.el.every((e) => e.b) ? [6, petak(f)] : [8, juring(f)]);
 const selisihTetap = (a, n) => { const d = mod(a[1] - a[0], n); return a.every((x, i) => !i || mod(x - a[i - 1], n) === d); };
 
+const rot = (f) => f.el[0].rot || 0;
+// Panah dengan deretan titik: besar putaran, perubahan jumlah titik, dan isian yang berulang tiap tiga gambar
+const langkahPanah = (f, cocok) => { const d = f.slice(1).map((x, i) => mod(rot(x) - rot(f[i]), 360)), n = f.slice(1).map((x, i) => x.el.length - f[i].el.length); return cocok(d) && n[2] === n[0] && n[3] === n[1] && f.every((x, i) => x.el[0].isi === f[i % 3].el[0].isi); };
 // serial: f = empat gambar soal ditambah pilihan yang diuji
 const SERIAL = {
+  putar: (f) => selisihTetap(f.map((x) => rot(x) / 45), 8) && sama(f.map((x) => [x.el[0].b, x.el[0].isi])),
+  pindah: (f) => selisihTetap(f.map((x) => tempat(x.el[0])), 8) && sama(f.map((x) => [x.el[0].b, x.el[0].isi])),
+  tambah: (f) => { const n = f.map((x) => x.el.length); return n.every((x, i) => !i || x - n[i - 1] === n[1] - n[0]) && sama(f.flatMap((x) => x.el.map((e) => [e.b, e.isi]))); },
+  langkah: (f) => langkahPanah(f, (d) => d[0] === d[2] && d[1] === d[3] && d[0] !== d[1]),
+  maju: (f) => langkahPanah(f, (d) => d.every((x, i) => !i || mod(x - d[i - 1], 360) === mod(d[1] - d[0], 360)) && d[0] !== d[1]),
   lintas: (f) => { const e = f.map((x) => x.el[0]); return sama(e.map((x) => x.b)) && selisihTetap(e.map(tempat), 8) && e.every((x, i) => x.isi === e[i % 2].isi); },
   siklus: (f) => { const e = f.map((x) => x.el[0]); return e.every((x, i) => x.b === e[i % 3].b && x.isi === e[i % 2].isi); },
   jumlah: (f) => selisihTetap(f.map((x) => x.el.length), 99) && f.every((x, i) => x.el.every((e) => e.isi === f[i % 2].el[0].isi && e.b === f[0].el[0].b)),
@@ -74,6 +83,14 @@ const SERIAL = {
 // analogi: a menjadi b, c menjadi o
 const nama = (f) => f.el.map((e) => e.b);
 const ANALOGI = {
+  putar: (a, b, c, o) => mod(rot(o) - rot(c), 360) === mod(rot(b) - rot(a), 360) && o.el[0].b === c.el[0].b && o.el[0].isi === c.el[0].isi,
+  tambah: (a, b, c, o) => o.el.length - c.el.length === b.el.length - a.el.length && sama([...c.el, ...o.el].map((e) => [e.b, e.isi])),
+  segi: (a, b, c, o) => SISI[o.el[0].b] - SISI[c.el[0].b] === SISI[b.el[0].b] - SISI[a.el[0].b] && o.el[0].isi === c.el[0].isi && b.el[0].isi === a.el[0].isi,
+  panah: (a, b, c, o) => mod(rot(o) - rot(c), 360) === mod(rot(b) - rot(a), 360) && o.el.length - c.el.length === b.el.length - a.el.length && o.el[0].isi === b.el[0].isi && a.el[0].isi === c.el[0].isi,
+  bingkai: (a, b, c, o) => {
+    const pojok = (f) => arah(f.el[2].x, f.el[2].y, 90), f = (x, y) => y.el[0].b === x.el[1].b && y.el[1].b === x.el[0].b && y.el[0].isi !== x.el[0].isi && y.el[1].isi !== x.el[1].isi;
+    assert.ok(f(a, b)); return f(c, o) && mod(pojok(o) - pojok(c), 4) === mod(pojok(b) - pojok(a), 4);
+  },
   balik: (a, b, c, o) => o.el[0].b === c.el[0].b && a.el[0].b === b.el[0].b && o.el[0].isi === b.el[0].isi && o.el.length - c.el.length === b.el.length - a.el.length,
   luardalam: (a, b, c, o) => eq(nama(b), nama(a).reverse()) && eq(nama(o), nama(c).reverse()) && eq(o.el.map((e) => e.isi), b.el.map((e) => e.isi)),
   cermin: (a, b, c, o) => pas(kena(cariOp(titik(a), titik(b)), titik(c)), titik(o)) && o.el[0].isi === c.el[0].isi,
@@ -93,6 +110,9 @@ const ANALOGI = {
 const el0 = (s, p) => s.map((f) => f.el[0][p]), el1 = (s, p) => s.map((f) => (f.el[1] || {})[p]);
 const xorDua = (s) => [...baris(s), ...kolom(s)].every(([a, b, c]) => eq(xor(a, b), urut(c)));
 const MATRIKS = {
+  arah: (s) => [baris, kolom].every((g) => sama(g(s.map(rot)).flatMap(([a, b, c]) => [mod(b - a, 360), mod(c - b, 360)]))) && sama(s.map((f) => [f.el[0].b, f.el[0].isi])),
+  urut: (s) => [baris, kolom].every((g) => sama(g(s.map((f) => f.el.length)).flatMap(([a, b, c]) => [b - a, c - b]))) && sama(s.flatMap((f) => f.el.map((e) => [e.b, e.isi]))),
+  latin: (s) => latin(el0(s, 'b')) && latin(el0(s, 'isi')),
   silang: (s) => [[baris, kolom], [kolom, baris]].some(([p, q]) => p(el0(s, 'b')).every(sama) && q(el0(s, 'isi')).every(sama)),
   ukuran: (s) => baris(el0(s, 'b')).every(sama) && kolom(el0(s, 'r')).every(sama) && latin(el0(s, 'isi')),
   gabung: (s) => baris(s.map(garis)).every(([a, b, c]) => eq([...new Set([...a, ...b])].sort(), c)),
@@ -116,29 +136,33 @@ const MATRIKS = {
   }
 };
 
+// Pola yang tidak keluar lagi karena kuncinya bisa ditebak
 const LAMA = ['serial', 'serialhard', 'serialextra', 'analogi', 'analogihard', 'analogiextra', 'matriks', 'matrikshard', 'matriksextra'];
 const semua = [];
 for (const jenis of ['serial', 'analogi', 'matriks']) for (const level of [1, 2, 3, 4]) for (const n of Gen.pola('figural-' + jenis, level)) semua.push([n, jenis, level]);
 
-test('tiap tingkat punya minimal 4 pola, dan semua pola baru punya pemeriksa', () => {
+test('tiap tingkat punya minimal 4 pola, dan semua pola punya pemeriksa', () => {
   for (const jenis of ['serial', 'analogi', 'matriks']) for (const level of [1, 2, 3, 4]) assert.ok(Gen.pola('figural-' + jenis, level).length >= 4, jenis + level);
   const diperiksa = [['serial', SERIAL], ['analogi', ANALOGI], ['matriks', MATRIKS]].flatMap(([j, o]) => Object.keys(o).map((k) => j + k));
-  assert.deepEqual(semua.map((x) => x[0]).filter((n) => !LAMA.includes(n)).sort(), diperiksa.sort());
+  assert.deepEqual(semua.map((x) => x[0]).sort(), diperiksa.sort());
+  for (const n of LAMA) assert.ok(Gen.dariId('gen-' + n + '-5').q, 'soal lama di log kesalahan harus tetap bisa dibuka');
 });
-for (const [n, jenis, level] of semua) if (!LAMA.includes(n)) test('pola ' + n + ': tepat satu pilihan memenuhi aturan', () => {
-  const periksa = { serial: SERIAL, analogi: ANALOGI, matriks: MATRIKS }[jenis][n.slice(jenis.length)], kunci = [0, 0, 0, 0, 0];
+// Nomor pilihan yang memenuhi aturan polanya
+function memenuhi(g, n, jenis) {
+  const periksa = { serial: SERIAL, analogi: ANALOGI, matriks: MATRIKS }[jenis][n.slice(jenis.length)];
+  return g.opsi.flatMap((o, j) => {
+    const f = g.fig.gambar.slice(); f.splice(jenis === 'matriks' ? g.fig.kosong : f.length, 0, o);
+    return (jenis === 'analogi' ? periksa(...f) : periksa(f)) ? [j] : [];
+  });
+}
+for (const [n, jenis, level] of semua) test('pola ' + n + ': tepat satu pilihan memenuhi aturan', () => {
+  const kunci = [0, 0, 0, 0, 0];
   for (let i = 1; i <= 400; i++) {
     const g = Gen.dariId('gen-' + n + '-' + i * 500009);
     assert.equal(g.level, level); assert.equal(g.topik, 'figural-' + jenis); assert.equal(g.fig.pola, jenis);
     assert.equal(g.fig.gambar.length, { serial: 4, analogi: 3, matriks: 8 }[jenis]);
     assert.equal(new Set(g.opsi.map(Gen.kunciAdegan)).size, 5, g.id);
-    const cocok = g.opsi.filter((o) => {
-      if (jenis === 'serial') return periksa([...g.fig.gambar, o]);
-      if (jenis === 'analogi') return periksa(...g.fig.gambar, o);
-      const s = g.fig.gambar.slice(); s.splice(g.fig.kosong, 0, o); return periksa(s);
-    });
-    assert.equal(cocok.length, 1, g.id + ' pilihan cocok: ' + cocok.length);
-    assert.equal(cocok[0], g.opsi[g.kunci], g.id);
+    assert.deepEqual(memenuhi(g, n, jenis), [g.kunci], g.id);
     assert.doesNotMatch(g.bahas + g.opsi.map((o) => Gen.svg(o)).join(''), /undefined|NaN|null/, g.id);
     // Semua titik gambar berada di dalam kotak
     for (const o of [...g.fig.gambar, ...g.opsi]) for (const [, d] of Gen.svg(o).matchAll(/ d="([^"]+)"/g)) if (!d.includes('A')) for (const x of d.match(/-?[\d.]+/g)) assert.ok(+x >= 1.5 && +x <= 98.5, g.id + ' ' + x);
@@ -146,4 +170,68 @@ for (const [n, jenis, level] of semua) if (!LAMA.includes(n)) test('pola ' + n +
     kunci[g.kunci]++;
   }
   assert.ok(Math.min(...kunci) > 40, 'letak kunci merata ' + kunci);
+});
+
+// Semua aturan lain yang wajar dicoba juga. Kalau ada pilihan kedua yang bisa dibela, soalnya punya dua jawaban.
+test('tidak ada pilihan lain yang bisa dibela dengan aturan wajar mana pun', () => {
+  for (const [n] of semua) {
+    if (KHUSUS.includes(n)) continue;
+    assert.ok(SIFAT[n] || PETAK[n], n + ' belum punya pembaca sifat');
+    for (let i = 1; i <= 700; i++) {
+      const g = Gen.dariId('gen-' + n + '-' + i * 611953), p = pembela(g, n);
+      assert.deepEqual(p.flatMap((x, j) => (x.length ? [j] : [])), [g.kunci], g.id + ' ' + JSON.stringify(p));
+    }
+  }
+});
+test('kunci tidak bisa ditebak dari ciri yang paling sering muncul di pilihan', () => {
+  for (const [n] of semua) {
+    let benar = 0;
+    for (let i = 1; i <= 400; i++) benar += tebakan(Gen.dariId('gen-' + n + '-' + i * 500009)) / 400;
+    assert.ok(benar < 0.4, n + ' bisa ditebak ' + Math.round(benar * 100) + '%');
+  }
+});
+
+// Soal figural di sesi tryout sudah dibekukan, jadi diperiksa satu per satu. `asal` adalah nama polanya.
+test('135 soal figural tryout: satu jawaban, tidak bisa ditebak, tingkatnya sesuai pola', () => {
+  const level = Object.fromEntries(semua.map(([n, , l]) => [n, l])), jenisnya = Object.fromEntries(semua.map(([n, j]) => [n, j]));
+  let n = 0;
+  for (let i = 1; i <= 15; i++) {
+    const figural = require('../../data/tryout/sesi-' + i + '.json').soal.filter((q) => q.fig);
+    assert.equal(new Set(figural.map((q) => q.asal)).size, figural.length, 'sesi ' + i + ' memakai satu pola dua kali');
+    for (const q of figural) {
+      n++;
+      assert.equal(q.tingkat, level[q.asal], q.id); assert.equal(q.topik, 'figural-' + jenisnya[q.asal], q.id);
+      assert.deepEqual(memenuhi(q, q.asal, jenisnya[q.asal]), [q.kunci], q.id);
+      if (!KHUSUS.includes(q.asal)) assert.deepEqual(pembela(q, q.asal).flatMap((x, j) => (x.length ? [j] : [])), [q.kunci], q.id);
+      assert.ok(tebakan(q) < 0.5, q.id + ' bisa ditebak dari ciri pilihannya');
+    }
+  }
+  assert.equal(n, 135);
+});
+
+// Angka, arah, dan tempat yang disebut pembahasan dihitung ulang dari gambarnya
+const DERAJAT = {
+  serialputar: (g, f) => [[rot(f[1]) - rot(f[0]), rot(f[4]) - rot(f[3])]], analogiputar: (g, f) => [[rot(f[1]) - rot(f[0]), rot(f[3]) - rot(f[2])]], analogipanah: (g, f) => [[rot(f[1]) - rot(f[0]), rot(f[3]) - rot(f[2])]],
+  serialtiga: (g, f) => [[rot(f[1]) - rot(f[0]), rot(f[4]) - rot(f[3])]], matriksputar: (g, f) => [[rot(f[1]) - rot(f[0]), rot(f[5]) - rot(f[4])]], matriksarah: (g, f) => [[rot(f[1]) - rot(f[0]), rot(f[8]) - rot(f[7])], [rot(f[3]) - rot(f[0]), rot(f[8]) - rot(f[5])]],
+  analogipecah: (g, f) => [[rot(f[1]) - rot(f[0]), rot(f[3]) - rot(f[2])]], serialjam: (g, f) => [0, 1].map((i) => [(jarum(f[1].el.filter((e) => e.g)[i]) - jarum(f[0].el.filter((e) => e.g)[i])) * 45]),
+  analogidaun: (g, f) => [(e) => e.isi !== 'kosong', (e) => e.isi === 'kosong'].map((s) => { const a = (x) => x.el.find((e) => e.b === 'daun' && s(e)).rot || 0; return [a(f[1]) - a(f[0]), a(f[3]) - a(f[2])]; })
+};
+const TEMPATNYA = ['tengah atas', 'kanan atas', 'tengah kanan', 'kanan bawah', 'tengah bawah', 'kiri bawah', 'tengah kiri', 'kiri atas'];
+test('pembahasan menyebut angka, arah, dan tempat yang sama dengan gambarnya', () => {
+  const bertanda = (n, a) => (a === 'searah' ? 1 : -1) * n;
+  for (const [n, jenis] of semua) for (let i = 1; i <= 250; i++) {
+    const g = Gen.dariId('gen-' + n + '-' + i * 700001), f = g.fig.gambar.slice(), t = g.bahas, z = g.opsi[g.kunci]; f.splice(jenis === 'matriks' ? g.fig.kosong : f.length, 0, z);
+    if (DERAJAT[n]) {
+      const tulis = [...t.matchAll(/(\d+)° (?:(searah|berlawanan)|)/g)].map((m) => bertanda(+m[1], m[2] || 'searah')), nyata = DERAJAT[n](g, f);
+      assert.equal(tulis.length, nyata.length, g.id + ' ' + t);
+      nyata.forEach((a, j) => a.forEach((x) => assert.equal(mod(x - tulis[j], 360), 0, g.id + ' ' + t)));
+    }
+    if (n === 'seriallangkah' || n === 'serialmaju') { const m = /(searah|berlawanan) arah jarum jam|(searah) jarum jam/.exec(t), d = +/giliran (\d+)°/.exec(t)[1]; assert.equal(mod(rot(f[4]) - rot(f[3]) - bertanda(d, m[1] || m[2]), 360), 0, g.id + ' ' + t); }
+    if (/^serial(lintas|pindah)$/.test(n)) { const m = /(searah|berlawanan).*?, (\d) tempat.*ada di ([a-z ]+)\./.exec(t); assert.equal(mod(tempat(f[1].el[0]) - tempat(f[0].el[0]) - bertanda(+m[2], m[1]), 8), 0, g.id); assert.equal(TEMPATNYA[tempat(z.el[0])], m[3], g.id); }
+    const letak = /baris (pertama|kedua|ketiga) kolom (pertama|kedua|ketiga)/.exec(t), U = ['pertama', 'kedua', 'ketiga'];
+    if (letak) assert.equal(U.indexOf(letak[1]) * 3 + U.indexOf(letak[2]), g.fig.kosong, g.id);
+    const deret = /[Jj]umlah(?:nya|nya:| titiknya)?:? ((?:\d+, )+\d+)/.exec(t);
+    if (jenis === 'serial' && deret) assert.deepEqual(deret[1].split(', ').map(Number), f.slice(0, 4).map((x) => x.el.length - (/langkah|maju/.test(n) ? 1 : 0)), g.id + ' ' + t);
+    const akhir = /berikutnya (\d+)/.exec(t); if (akhir) assert.equal(+akhir[1], z.el.length - (/langkah|maju/.test(n) ? 1 : 0), g.id + ' ' + t);
+  }
 });
