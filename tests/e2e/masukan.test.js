@@ -24,14 +24,14 @@ for (const [nama, viewport, set] of [['HP 360, terang', { width: 360, height: 64
     assert.ok(await a.p.locator(DLG + ' [type=submit]').isVisible());
   });
 }
-skenario('muncul sendiri sekali setelah 10 soal, bisa ditutup, dan tidak muncul saat tryout berjalan', { viewport: HP, masukan: true }, async (a) => {
-  await a.buka('', { v: 2, stat: { bahasa: { n: 9, b: 5 } } }); await a.p.waitForSelector('.papan'); await a.jumlah(DLG, 0);
-  await a.buka('', { v: 2, stat: { bahasa: { n: 6, b: 5 }, deret: { n: 4, b: 1 } } }); await a.jumlah(DLG, 1);
+skenario('form tidak pernah muncul sendiri, hanya lewat tombol, dan bisa ditutup', { viewport: HP }, async (a) => {
+  await a.buka('', { v: 2, stat: { bahasa: { n: 60, b: 50 } } }); await a.p.waitForSelector('.papan');
+  await a.ke('#/soal'); await a.ke('#/hari-ini'); await a.p.waitForSelector('.papan'); await a.p.waitForTimeout(150); await a.jumlah('dialog[open]', 0);
+  // Tombolnya terlihat tanpa menggulir dan tidak menimpa tombol latihan
+  const k = await a.p.locator('.balon').boundingBox(), l = await a.p.locator('[data-act=kilat]').last().boundingBox(), t = await a.p.locator('.kepala-utama .trio').boundingBox();
+  assert.ok(k.y >= l.y + l.height && k.y + k.height <= t.y + 8 && k.y + k.height < HP.height - 70, 'letak balon');
+  await a.klik('.balon'); await a.jumlah(DLG, 1);
   await a.klik('[data-tutup]'); await a.jumlah(DLG, 0);
-  await a.p.reload(); await a.p.waitForSelector('.papan'); await a.ke('#/soal'); await a.ke('#/hari-ini'); await a.jumlah(DLG, 0);
-  await a.p.evaluate(() => localStorage.removeItem('temanskd-masukan'));
-  await a.ke('#/soal/tryout'); await a.klik('[data-act=mulai-tryout][data-mode=mini]'); await a.p.waitForSelector('.cat-atas');
-  await a.ke('#/hari-ini'); await a.p.waitForSelector('.papan'); await a.jumlah(DLG, 0);
 });
 skenario('masukan umum: kosong ditolak, lalu terkirim dengan nama dari form kenalan', { viewport: HP }, async (a) => {
   const masuk = await penerima(a);

@@ -20,6 +20,7 @@ test('kontras teks minimal 4,5:1 di tema terang dan gelap', () => {
       ...['twk', 'tiu', 'tkp'].map((w) => ['tinta', w + '-latar']), ...['kuning', 'merah-muda', 'jingga', 'biru', 'hijau'].map((w) => ['pita-tinta', 'pita-' + w])]) assert.ok(kontras(t[a], t[b]) >= 4.5, `${nama}: ${a} di atas ${b}`);
     for (const b of ['kertas', 'lembar']) assert.ok(kontras(t.tinta, t[b]) >= 7, `${nama}: teks utama di ${b} harus 7:1`);
   }
+  assert.ok(kontras(terang['balon-tinta'], terang.balon) >= 4.5);
   for (const t of [terang, gelap]) assert.ok(kontras('#FFFFFF', t.hijau) >= 4.5);
 });
 test('tema ikut sistem sama persis dengan tema gelap', () => assert.deepEqual(sistem, gelap));

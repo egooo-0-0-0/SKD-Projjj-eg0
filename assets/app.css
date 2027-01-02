@@ -30,6 +30,7 @@
   --pita-kuning: #FFD24A; --pita-merah-muda: #FFA9CB; --pita-jingga: #FFBE7A; --pita-biru: #93D2FF; --pita-hijau: #8CE5BD; --pita-tinta: #1B2559;
   --twk-latar: #FFDCEA; --twk-tinta: #8A0F48; --tiu-latar: #D6EEFF; --tiu-tinta: #0A4A78; --tkp-latar: #FFE6C8; --tkp-tinta: #7A3E00;
   --aksen: #FF6FA5;        /* bayangan panel Simulasi CAT */
+  --balon: #FF8DBB; --balon-tinta: #1B2559; /* tombol masukan, sama di kedua tema */
   --tepi: #1B2559;         /* garis tepi dan bayangan keras */
   --judul: 'Gabarito', 'Trebuchet MS', system-ui, sans-serif;
   --sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -190,7 +191,11 @@ body[data-hal="progres"] { --pita: var(--pita-hijau); }
 .kepala-trio { padding-right: 0; padding-bottom: 112px; }
 .kepala > .trio { position: absolute; left: 0; bottom: -3px; }
 .kepala-trio .trio .tokoh { width: 72px; }
-.kepala-utama { padding: 28px 0 132px; }
+.kepala-utama { padding: 28px 0 200px; }
+/* Tombol masukan: balon ucapan di atas kepala tokoh kotak */
+.btn.btn-masukan { background: var(--balon); color: var(--balon-tinta); }
+.kepala-utama > .balon { position: absolute; left: 62px; bottom: 132px; z-index: 1; }
+.balon::after { content: ""; position: absolute; left: 64px; bottom: -9.5px; width: 14px; height: 14px; background: inherit; border: solid var(--tepi); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
 .kepala-utama h1 { font-size: clamp(2.3rem, 9.5vw, 3.6rem); font-weight: 800; letter-spacing: -.015em; max-width: 13ch; }
 .kepala .tanggal { font-weight: 700; padding-right: 60px; }
 .kepala-utama .deret-btn { margin-top: 12px; }
@@ -206,6 +211,7 @@ body[data-hal="progres"] { --pita: var(--pita-hijau); }
   .kepala-utama { padding: 48px 460px 52px 0; }
   .kepala-utama h1 { font-size: 3.8rem; }
   .kepala-utama > .trio { left: auto; right: 0; }
+  .kepala-utama > .balon { left: auto; right: 132px; bottom: 208px; }
   .kepala-utama .trio .tokoh { width: 134px; }
   .kepala-utama .trio .tokoh:nth-child(2) { width: 168px; }
   .kepala-utama .deret-btn > .btn { flex: 0 1 auto; padding-inline: 28px; }
@@ -469,7 +475,6 @@ dialog::backdrop { background: rgba(9, 0, 64, .7); }
 .dlg-kenalan .deret-btn { flex-direction: row-reverse; margin-top: 16px; }
 .dlg-kenalan .btn { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .umpan ~ .lapor { margin-top: 12px; }
-.tulis-masukan { width: 100%; max-width: 360px; }
 .trio-kenalan { display: flex; justify-content: center; padding: 16px 20px 0; background: var(--pita-kuning); border-bottom: 3px solid var(--tepi); }
 
 /* ---------- Hasil ---------- */
@@ -582,6 +587,7 @@ hr.putus { border: 0; border-top: 2px solid var(--rule); margin: 22px 0; }
   .nav-ikon { width: 40px; height: 30px; }
   .kepala-utama { padding: 20px 290px 24px 0; }
   .kepala-utama h1 { font-size: 2.2rem; }
+  .kepala-utama > .balon { left: auto; right: 62px; }
   .kepala-utama h1 + p { display: none; } /* supaya tombol latihan langsung terlihat */
   .kepala-utama > .trio { left: auto; right: 0; }
   .cat-bawah { padding-block: 6px calc(6px + env(safe-area-inset-bottom)); }

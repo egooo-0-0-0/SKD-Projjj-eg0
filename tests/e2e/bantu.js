@@ -33,8 +33,8 @@ test.after(async () => { await browser.close(); server.close(); });
 function skenario(nama, opsi, jalan) {
   if (typeof opsi === 'function') { jalan = opsi; opsi = {}; }
   test(nama, { timeout: 60000 }, async () => {
-    // kenalan dan masukan: true membiarkan formnya muncul sendiri; skenario lain dianggap sudah melewatinya
-    const { jam, kenalan, masukan, abaikanJaringan, ...konteks } = opsi;
+    // kenalan: true membiarkan form kenalan muncul; skenario lain dianggap sudah mengisinya
+    const { jam, kenalan, abaikanJaringan, ...konteks } = opsi;
     const c = await browser.newContext({ viewport: HP, serviceWorkers: 'block', ...konteks });
     const p = await c.newPage();
     const error = [];
@@ -44,7 +44,6 @@ function skenario(nama, opsi, jalan) {
     p.on('response', (r) => r.status() >= 400 && error.push(r.status() + ' ' + r.url()));
     p.on('dialog', (d) => d.accept());
     if (!kenalan) await c.addInitScript(() => { try { localStorage.setItem('temanskd-kenalan', '{"terkirim":true}'); } catch (e) { /* halaman kosong */ } });
-    if (!masukan) await c.addInitScript(() => { try { if (!localStorage.getItem('temanskd-masukan')) localStorage.setItem('temanskd-masukan', '{"tampil":true}'); } catch (e) { /* halaman kosong */ } });
     if (jam) await p.clock.install({ time: new Date(jam) });
     const a = {
       p, c, U,

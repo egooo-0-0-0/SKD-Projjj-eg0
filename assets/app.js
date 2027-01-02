@@ -570,7 +570,7 @@
     var sisa = selisihHari(t, S.set.skd), jatuh = kartuJatuhTempo().length, ujian = r.jenis === 'ujian';
     var mg = r.minggu ? R.minggu[r.minggu - 1] : null;
     var h = '<header class="kepala kepala-utama"><p class="tanggal">' + tglPanjang(t) + '</p><h1>Punya waktu sebentar? Latihan, yuk!</h1><p>Soalnya dipilihkan dari topik terlemah dan jawabanmu yang pernah salah. Pembahasan langsung muncul.</p><div class="deret-btn">'
-      + Object.keys(KILAT).map(function (m) { return '<button class="btn' + (m === '5' ? '' : ' btn-dua') + '" data-act="kilat" data-menit="' + m + '">Latihan ' + m + ' menit</button>'; }).join('') + '</div>' + Tokoh.trio('senang') + '</header><div class="papan">';
+      + Object.keys(KILAT).map(function (m) { return '<button class="btn' + (m === '5' ? '' : ' btn-dua') + '" data-act="kilat" data-menit="' + m + '">Latihan ' + m + ' menit</button>'; }).join('') + '</div><button class="btn btn-masukan balon" data-act="masukan">Ada masukan?</button>' + Tokoh.trio('senang') + '</header><div class="papan">';
 
     h += '<section class="hitung-mundur" aria-label="Hitung mundur SKD">' + (ujian ? '<p><b>Hari ujian sudah tiba atau lewat.</b> Semoga lancar, dan sampai jumpa di tahap berikutnya.</p>'
       : '<p><b class="angka-besar">' + sisa + '</b> <span>hari lagi menuju SKD,<br><b>' + tglPanjang(S.set.skd).replace(/^\w+, /, '') + '</b></span></p>') + '<a href="#/progres/atur">' + (ujian ? 'Ubah tanggal' : 'Jadwalmu beda? Ubah tanggal') + '</a></section>';
@@ -611,8 +611,7 @@
       h += '<p class="catatan" style="margin-top:10px">Bolong sehari bukan masalah. Lanjutkan dari hari ini, jangan mengejar tugas yang terlewat.</p></section>';
     }
     if (!window.AndroidSKD && /Android/.test(navigator.userAgent)) h += htmlUnduhApk();
-    render(h + '<div class="papan-penuh"><button class="btn btn-dua tulis-masukan" data-act="masukan">Tulis masukan</button></div></div>');
-    window.Masukan.tawarkan(Object.keys(S.stat).reduce(function (n, k) { return n + (S.stat[k].n || 0); }, 0), !!S.aktif);
+    render(h + '</div>');
   }
   // Tidak ditampilkan di dalam aplikasinya sendiri.
   function htmlUnduhApk() {
@@ -1145,7 +1144,7 @@
     h += '<label class="toggle"><input type="checkbox" id="s-bunyi"' + (S.set.bunyi === false ? '' : ' checked') + ' data-act="set-bunyi">Bunyikan alarm saat timer selesai</label>';
     h += '<hr class="putus"><h3 style="margin-bottom:6px">Data progres</h3><p class="catatan" style="margin-bottom:12px">Progres hanya tersimpan di browser ini. Ekspor untuk cadangan atau pindah ke perangkat lain.</p>';
     h += '<div class="deret-btn"><button class="btn btn-dua" data-act="ekspor">Ekspor data</button><label class="btn btn-dua" for="impor">Impor data</label><input type="file" id="impor" accept="application/json" class="sr-only" data-act="impor"><button class="btn btn-tenang" data-act="hapus-semua">Hapus semua progres</button></div>';
-    h += '<hr class="putus"><p style="margin-bottom:14px"><button class="btn btn-dua tulis-masukan" data-act="masukan">Tulis masukan</button></p><a href="#/tentang">Tentang app, sumber materi, dan cara kerja</a></section>';
+    h += '<hr class="putus"><p style="margin-bottom:14px"><button class="btn btn-masukan" data-act="masukan">Ada masukan?</button></p><a href="#/tentang">Tentang app, sumber materi, dan cara kerja</a></section>';
     if (!window.AndroidSKD) h += htmlUnduhApk();
     render(h);
     pasangGrafik(penuh);

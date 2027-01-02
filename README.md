@@ -26,7 +26,7 @@ di browser itu (kunci `temanskd-kenalan`). Isiannya dikirim ke `server/identitas
 di repo privat pada `REPO_DATA` (`wrangler.jsonc`). GitHub menampilkan berkas itu sebagai tabel. Kalau pengiriman gagal, isian dicoba lagi setiap web dibuka.
 
 Form masukan (`assets/masukan.js`) memakai jalur yang sama dan masuk ke `masukan.csv`. Isiannya satu, boleh ditutup, dan boleh dikirim berkali-kali.
-Form ini dibuka lewat tombol "Tulis masukan" (Hari ini dan Progres), dan muncul sendiri satu kali setelah peserta menjawab 10 soal.
+Form ini hanya dibuka lewat tombol "Ada masukan?" (Hari ini dan Progres), tidak pernah muncul sendiri.
 Tombol "Laporkan soal ini" di pembahasan membuka form yang sama. Dua kolom terisi otomatis:
 
 - `Nomor soal`: id soal. `to04-tiu-27` ada di `data/tryout/sesi-4.json`, `twk-pn113` ada di `data/soal-twk.json`. Yang berawalan `gen-` dibuat otomatis; soalnya bisa dibuka lagi dengan `Gen.dariId(id)` di konsol browser.
